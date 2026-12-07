@@ -48,6 +48,8 @@ window.SFX = (function () {
     boom: function () { noise(1.4, 0.9, 0, 180, 0.4); noise(0.6, 0.6, 0, 900, 0.5); tone(90, 1.2, 'sine', 0.6, 0, 30); buzz([300, 80, 300]); },
     spin: function () { for (var i = 0; i < 26; i++) tone(700, 0.03, 'square', 0.04, Math.pow(i / 26, 1.8) * 4); },
     win: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.22, 'triangle', 0.16, i * 0.11); }); buzz([60, 40, 60, 40, 160]); },
+    event: function () { [392, 523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.28, 'triangle', 0.14, i * 0.09); tone(f * 1.5, 0.2, 'sine', 0.05, i * 0.09); }); noise(0.5, 0.25, 0.45, 5000, 0.4); },
+    wheel: function (dur) { var n = 34, d = dur || 4.2; for (var i = 0; i < n; i++) tone(900, 0.025, 'square', 0.035, d * (1 - Math.pow(1 - i / n, 0.55)) * 0.98); },
     alarm: function () { for (var i = 0; i < 4; i++) tone(i % 2 ? 880 : 660, 0.16, 'square', 0.08, i * 0.17); buzz([200, 100, 200]); }
   };
 })();

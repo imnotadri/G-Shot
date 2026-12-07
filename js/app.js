@@ -1,22 +1,54 @@
 /* G-SHOT · app */
 (function () {
   'use strict';
-  var app = document.getElementById('app');
-  var sheetRoot = document.getElementById('sheet-root');
-  var toastEl = document.getElementById('toast');
-  var INK = '#140e0c';
-  var PCOLS = ['#ff3b2f', '#2b59ff', '#ffd23f', '#11c4a6', '#b69cff', '#ff8a1f', '#ff86b0', '#8b5a2b', '#5ad1ff', '#c3e85a'];
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var app = $('#app'), layer = $('#layer'), toastEl = $('#toast'), bgEl = $('#bg');
+  var INK = '#16121b';
   var KEY = 'gshot.v2';
+  var COLORS = ['#ff2e63', '#3d7bff', '#ffb020', '#14c8a8', '#8b5cf6', '#ff7a2f', '#ec4899', '#22c55e', '#06b6d4', '#e11d48', '#a855f7', '#64748b'];
+  var MAXP = 15;
+
+  /* ---------- fichas (15, no se repiten) ---------- */
+  var TOKENS = {
+    peon: { n: 'Peón', d: '<circle cx="12" cy="6.8" r="3.3"/><path d="M8.6 12.4c0-1.5 1.5-2.6 3.4-2.6s3.4 1.1 3.4 2.6h-1.5l1.3 5.4H8.8l1.3-5.4Z"/><rect x="6.5" y="17.6" width="11" height="2.9" rx="1.45"/>' },
+    oca: { n: 'Oca', d: '<path transform="scale(.5)" d="M14 41C6 41 3.5 33 9.5 28.5 14.5 25 21 27 25.5 26 27.5 22 25.5 17 26.5 12.5 27.5 8 33.5 7.5 35.5 11.5 36 16 33.5 20 34 27.5 38.5 31 38.5 41 30 41Z"/><path transform="scale(.5)" d="M35 11 43 13.2 35 15.4Z" fill="#ffc93c"/><circle cx="15.8" cy="5.9" r=".9" fill="var(--pc)"/>' },
+    chupito: { n: 'Chupito', d: '<path d="M6 3.5h12l-1.8 17H7.8Z"/><path d="M7.2 10h9.6l-1.1 9.6H8.3Z" fill="var(--pc)" opacity=".45"/>' },
+    corona: { n: 'Corona', d: '<path d="M3.5 8.5l4.3 3.4L12 5l4.2 6.9 4.3-3.4-1.6 9.6H5.1Z"/><rect x="5" y="18.6" width="14" height="2.2" rx="1.1"/>' },
+    corazon: { n: 'Corazón', d: '<path d="M12 20.5S3.5 15.6 3.5 9.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.6c0 6-8.5 10.9-8.5 10.9Z"/>' },
+    estrella: { n: 'Estrella', d: '<path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8Z"/>' },
+    rayo: { n: 'Rayo', d: '<path d="M13.5 2 5 13.6h5.6L9.4 22 19 9.8h-5.7Z"/>' },
+    calavera: { n: 'Calavera', d: '<path d="M12 3C7.3 3 4.5 6.3 4.5 10.2c0 2.4 1.1 4.2 2.7 5.2V20h9.6v-4.6c1.6-1 2.7-2.8 2.7-5.2C19.5 6.3 16.7 3 12 3Z"/><circle cx="9" cy="10.6" r="2" fill="var(--pc)"/><circle cx="15" cy="10.6" r="2" fill="var(--pc)"/><path d="M12 13.4l-1.2 2h2.4Z" fill="var(--pc)"/><path d="M10.4 17.5v2.4M13.6 17.5v2.4" stroke="var(--pc)" stroke-width="1.2"/>' },
+    diamante: { n: 'Diamante', d: '<path d="M7 4h10l4 5-9 11.5L3 9Z"/><path d="M3 9h18M9.5 4 8 9l4 11.5L16 9l-1.5-5" fill="none" stroke="var(--pc)" stroke-width="1.1" opacity=".55"/>' },
+    dado: { n: 'Dado', d: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8.5" cy="8.5" r="1.6" fill="var(--pc)"/><circle cx="12" cy="12" r="1.6" fill="var(--pc)"/><circle cx="15.5" cy="15.5" r="1.6" fill="var(--pc)"/>' },
+    luna: { n: 'Luna', d: '<path d="M15.5 3.2A9 9 0 1 0 20.8 16 7.6 7.6 0 0 1 15.5 3.2Z"/>' },
+    cereza: { n: 'Cerezas', d: '<circle cx="8" cy="16" r="3.8"/><circle cx="16.6" cy="17" r="3.4"/><path d="M8 12.3C9 8 12 5 17 3.5M16.6 13.7c-.6-3.2-1.4-6.5.4-10.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>' },
+    fuego: { n: 'Fuego', d: '<path d="M12 21.5c-4.2 0-7-2.8-7-6.6 0-3.6 2.4-5.3 3.5-8.4 1 1.7 1.4 2.8 2.5 3.1 0-2.8 1.7-5.2 3.8-7.1 0 3.2 4.2 5.9 4.2 11.5 0 4.6-2.8 7.5-7 7.5Z"/>' },
+    cohete: { n: 'Cohete', d: '<path d="M12 2.5c3.4 2.3 5 6 5 10.3l2.6 2.9-1 4-3.7-1.9H9.1l-3.7 1.9-1-4L7 12.8c0-4.3 1.6-8 5-10.3Z"/><circle cx="12" cy="10" r="2" fill="var(--pc)"/>' },
+    trebol: { n: 'Trébol', d: '<circle cx="12" cy="7.6" r="3.7"/><circle cx="7.5" cy="12.8" r="3.7"/><circle cx="16.5" cy="12.8" r="3.7"/><path d="M12 12.5v8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' }
+  };
+  var TOKEN_IDS = Object.keys(TOKENS);
 
   /* ---------- estado ---------- */
   var S = (function () {
     var d = null;
     try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
-    return Object.assign({ players: [], drink: 'normal', sound: true, adult: false, couplesOnly: true, mix: ['previa', 'yonunca', 'salseo', 'retos'], mixRamp: false }, d || {});
+    var s = Object.assign({ players: [], drink: 'normal', sound: true, adult: false, couplesOnly: true, events: true, tab: 'fiesta', mix: ['previa', 'yonunca', 'salseo', 'retos'], mixRamp: false }, d || {});
+    s.players.forEach(function (p, i) {
+      if (p.on === undefined) p.on = true;
+      if (!p.token || !TOKENS[p.token]) p.token = null;
+    });
+    s.players.forEach(function (p) { if (!p.token) p.token = freeToken(s.players, p); });
+    return s;
   })();
+  function freeToken(list, me) {
+    var used = list.filter(function (o) { return o !== me && o.token; }).map(function (o) { return o.token; });
+    return TOKEN_IDS.find(function (t) { return used.indexOf(t) < 0; }) || TOKEN_IDS[0];
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
   SFX.set(S.sound);
   var hotSeen = false;
+  var lastChoice = {}; // verdad/reto alterno por jugador
 
   /* ---------- utilidades ---------- */
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -26,171 +58,195 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
   function uid() { return Math.random().toString(36).slice(2, 9); }
   var tT;
-  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { toastEl.classList.remove('on'); }, 2400); }
-  function setBg(c, title) { document.body.style.setProperty('--bg', c); document.body.style.setProperty('--title', title || INK); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = c; }
+  function toast(msg) { toastEl.textContent = msg; toastEl.classList.add('on'); clearTimeout(tT); tT = setTimeout(function () { toastEl.classList.remove('on'); }, 2600); }
+  function setBg(grad, b1, b2) {
+    bgEl.style.setProperty('--grad', grad || 'var(--bg)');
+    bgEl.style.setProperty('--b1', b1 || 'rgba(255,46,99,.35)');
+    bgEl.style.setProperty('--b2', b2 || 'rgba(139,92,246,.35)');
+  }
 
   /* ---------- jugadores ---------- */
-  function players() { return S.players; }
+  function act() { return S.players.filter(function (p) { return p.on !== false; }); }
   function byId(id) { return S.players.find(function (p) { return p.id === id; }); }
   function partnerOf(p) { var q = p && p.partner ? byId(p.partner) : null; return q && q.partner === p.id ? q : null; }
   function likesOk(x, y) { if (x.likes === 'h') return y.g === 'h'; if (x.likes === 'm') return y.g === 'm'; return true; }
   function compatible(a, b) { return a && b && a.id !== b.id && likesOk(a, b) && likesOk(b, a); }
-  function b(p) { return '<b style="--pc:' + p.color + '">' + esc(p.name) + '</b>'; }
-  function sipsN(base) {
-    if (S.drink === 'suave') return base;
-    if (S.drink === 'saco') return base + 1 + rnd(2);
-    return base + rnd(2);
-  }
+  function tokenSVG(p) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg viewBox="0 0 24 24" fill="#fff">' + t.d + '</svg>'; }
+  function avatar(p, size) { return '<span class="av" style="--pc:' + p.color + (size ? ';--avs:' + size : '') + '">' + tokenSVG(p) + '</span>'; }
+  function b(p) { return '<span class="nm" style="--pc:' + p.color + '">' + avatar(p) + esc(p.name) + '</span>'; }
+  function sipsN(base) { if (S.drink === 'suave') return base; if (S.drink === 'saco') return base + 1 + rnd(2); return base + rnd(2); }
   function sipsTxt(n) { return n === 1 ? '1 trago' : n + ' tragos'; }
   function sips(base) { return '<span class="sips">' + sipsTxt(sipsN(base || 1)) + '</span>'; }
-  function addPlayer(name) {
-    name = name.trim().slice(0, 18); if (!name) return;
-    var used = S.players.map(function (p) { return p.color; });
-    var col = PCOLS.find(function (c) { return used.indexOf(c) < 0; }) || pick(PCOLS);
-    S.players.push({ id: uid(), name: name, color: col, g: 'x', likes: 't', partner: null, sub: false });
-    save();
-  }
   function setPartner(p, id) {
     var old = partnerOf(p); if (old) old.partner = null;
     p.partner = null;
     if (id) { var q = byId(id); if (q) { var oq = partnerOf(q); if (oq) oq.partner = null; q.partner = p.id; p.partner = q.id; } }
-    save();
   }
 
-  /* ---------- iconos ---------- */
+  /* ---------- iconos de interfaz ---------- */
   function icon(n) {
-    var st = 'fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"';
     var I = {
       x: '<path d="M6 6l12 12M18 6L6 18"/>',
+      back: '<path d="M15 5l-7 7 7 7"/>',
       help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .8-1 1.5v.4M12 17h.01"/>',
-      eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
-      prev: '<path d="M15 5l-7 7 7 7"/>',
-      next: '<path d="M9 5l7 7-7 7"/>',
+      zoom: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/>',
+      target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+      prev: '<path d="M14.5 5.5 8 12l6.5 6.5"/>',
+      next: '<path d="M9.5 5.5 16 12l-6.5 6.5"/>',
       sound: '<path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
       mute: '<path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M17 9l5 5M22 9l-5 5"/>',
       plus: '<path d="M12 5v14M5 12h14"/>',
-      heart: '<path d="M12 20s-8-4.6-8-10.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.4 12 20 12 20Z"/>',
-      rules: '<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'
+      heart: '<path d="M12 20s-8-4.6-8-10.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.4 12 20 12 20Z" fill="currentColor"/>',
+      gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/>',
+      lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+      check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+      // tipos de carta
+      T: '<circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2.5-5 5-5s5 2 5 5M11 19c0-3 2.5-5 5-5s5 2 5 5"/>',
+      N: '<path d="M6 3.5h12v17l-6-3.5-6 3.5Z"/>',
+      V: '<circle cx="12" cy="12" r="4.5"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/>',
+      D: '<path d="M4 4l10 10M20 4 10 14M13 17l4 4M11 17l-4 4M15 13l4 4M9 13l-4 4"/>',
+      Q: '<path d="M9.2 9a2.9 2.9 0 1 1 4.1 2.7c-.8.4-1.3 1-1.3 1.8v.6M12 17.5h.01"/><circle cx="12" cy="12" r="9.5"/>',
+      J: '<path d="M8.5 18s-5.5-3.2-5.5-7a3 3 0 0 1 5.5-1.7A3 3 0 0 1 14 11c0 3.8-5.5 7-5.5 7Z"/><path d="M15.5 6.5a3 3 0 0 1 5.5 1.7c0 3.4-4.3 6.3-5.3 6.9"/>',
+      R: '<path d="M13.5 2.5 5 13.5h6l-1 8 8.5-11h-6Z"/>',
+      Y: '<path d="M8 20v-8.5c0-1.5 2.5-1.5 2.5 0V5.5c0-1.6 2.5-1.6 2.5 0v6-7.5c0-1.6 2.5-1.6 2.5 0V12v-5c0-1.6 2.5-1.6 2.5 0v7.5c0 4.5-2.5 6.5-6 6.5s-6-2-6-6"/>',
+      E: '<path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8Z"/>'
     };
-    return '<svg viewBox="0 0 24 24" ' + st + '>' + (I[n] || '') + '</svg>';
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (I[n] || '') + '</svg>';
   }
-  var W = 'stroke="' + INK + '" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"';
+
+  /* ---------- iconos de modos (dos tonos) ---------- */
   function modeIcon(id) {
+    var F = 'fill="rgba(255,255,255,.26)" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+    var L = 'fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"';
+    var W = 'fill="#fff"';
     var M = {
-      mezcla: '<rect x="8" y="14" width="26" height="36" rx="5" transform="rotate(-14 21 32)" fill="#ff86b0" ' + W + '/><rect x="20" y="12" width="26" height="36" rx="5" fill="#2b59ff" ' + W + '/><rect x="31" y="15" width="26" height="36" rx="5" transform="rotate(12 44 33)" fill="#fffaf2" ' + W + '/><path d="M40 27l6 6-6 6M50 33H35" fill="none" ' + W + '/>',
-      previa: '<g transform="rotate(-12 20 34)"><path d="M9 16h22l-4 36H13Z" fill="#fffaf2" ' + W + '/><path d="M11.5 30h17l-2.5 22H13Z" fill="#ff8a1f" ' + W + '/></g><g transform="rotate(12 44 34)"><path d="M33 16h22l-4 36H37Z" fill="#fffaf2" ' + W + '/><path d="M35.5 30h17l-2.5 22H37Z" fill="#ff3b2f" ' + W + '/></g><path d="M30 6v6M22 9l3 4M38 9l-3 4" fill="none" ' + W + '/>',
-      yonunca: '<path d="M20 58V34c0-3 6-3 6 0V12c0-3.5 6-3.5 6 0v18-22c0-3.5 6-3.5 6 0v22-16c0-3.5 6-3.5 6 0v26c0 12-6 16-15 16s-15-6-15-12Z" fill="#fffaf2" ' + W + '/><path d="M8 26l6 3M6 16l7 1" fill="none" ' + W + '/>',
-      verdad: '<circle cx="21" cy="30" r="16" fill="#fffaf2" ' + W + '/><circle cx="44" cy="36" r="16" fill="#ffd23f" ' + W + '/><text x="21" y="38" text-anchor="middle" font-family="Bowlby One,Arial Black" font-size="22" fill="' + INK + '">?</text><text x="44" y="44" text-anchor="middle" font-family="Bowlby One,Arial Black" font-size="22" fill="' + INK + '">!</text>',
-      probable: '<circle cx="14" cy="40" r="8" fill="#fffaf2" ' + W + '/><circle cx="32" cy="34" r="9" fill="#ffd23f" ' + W + '/><circle cx="50" cy="40" r="8" fill="#fffaf2" ' + W + '/><path d="M24 20l4-10 4 6 4-6 4 10Z" fill="#ff3b2f" ' + W + '/><path d="M6 58c1-6 5-9 8-9s7 3 8 9M23 58c1-7 5-11 9-11s8 4 9 11M42 58c1-6 5-9 8-9s7 3 8 9" fill="none" ' + W + '/>',
-      salseo: '<path d="M6 12h32v20H20l-8 7v-7H6Z" fill="#fffaf2" ' + W + '/><path d="M26 30h32v18h-6v7l-8-7H26Z" fill="#ff86b0" ' + W + '/><path d="M13 22h18M33 39h18" fill="none" ' + W + '/>',
-      bomba: '<circle cx="28" cy="38" r="18" fill="#3a2f2b" ' + W + '/><path d="M38 22l6-6" fill="none" ' + W + '/><path d="M44 16c4-4 8-2 9 2" fill="none" ' + W + '/><path d="M54 12l4-4M56 18h5M52 8l-1-5" fill="none" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round"/><path d="M19 32a10 10 0 0 1 8-6" fill="none" stroke="#fffaf2" stroke-width="3" stroke-linecap="round"/>',
-      impostor: '<path d="M6 24c8-6 18-6 26 0 8-6 18-6 26 0-1 12-8 18-14 18-5 0-8-3-12-6-4 3-7 6-12 6-6 0-13-6-14-18Z" fill="#fffaf2" ' + W + '/><ellipse cx="20" cy="30" rx="5" ry="3.5" fill="' + INK + '"/><ellipse cx="44" cy="30" rx="5" ry="3.5" fill="' + INK + '"/><path d="M32 42v14" fill="none" ' + W + '/>',
-      botella: '<g transform="rotate(-35 32 32)"><path d="M26 4h12v8c0 4 6 6 6 14v30c0 3-2 5-5 5H25c-3 0-5-2-5-5V26c0-8 6-10 6-14Z" fill="#2f9e5b" ' + W + '/><path d="M20 32h24v14H20Z" fill="#fffaf2" ' + W + '/><path d="M26 18c-2 2-2 6-2 8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>',
-      oca: (window.GSOca ? GSOca.ICON.oca.replace('<svg viewBox="0 0 48 48">', '<g transform="scale(1.33)">').replace('</svg>', '</g>') : ''),
-      dados: '<rect x="6" y="18" width="26" height="26" rx="6" transform="rotate(-12 19 31)" fill="#fffaf2" ' + W + '/><rect x="30" y="22" width="26" height="26" rx="6" transform="rotate(14 43 35)" fill="#ff3b2f" ' + W + '/><circle cx="14" cy="27" r="2.6" fill="' + INK + '"/><circle cx="20" cy="31" r="2.6" fill="' + INK + '"/><circle cx="25" cy="35" r="2.6" fill="' + INK + '"/><circle cx="39" cy="30" r="2.6" fill="#fff"/><circle cx="47" cy="40" r="2.6" fill="#fff"/>',
-      sutil: '<path d="M4 34s11-14 28-14 28 14 28 14-11 14-28 14S4 34 4 34Z" fill="#fffaf2" ' + W + '/><circle cx="32" cy="34" r="8" fill="' + INK + '"/><circle cx="35" cy="31" r="2.5" fill="#fff"/><path d="M14 22l-3-6M24 18l-1-7M40 18l1-7M50 22l3-6" fill="none" ' + W + '/>',
-      guarreo: '<path d="M4 32c6-8 12-12 18-12 4 0 7 3 10 3s6-3 10-3c6 0 12 4 18 12-7 9-16 16-28 16S11 41 4 32Z" fill="#ff3b2f" ' + W + '/><path d="M8 32c8 3 16 4 24 4s16-1 24-4" fill="none" ' + W + '/>',
-      xxx: '<path d="M32 60c-12 0-20-8-20-19 0-10 7-15 10-24 3 5 4 8 7 9 0-8 5-15 11-20 0 9 12 17 12 33 0 13-8 21-20 21Z" fill="#ff8a1f" ' + W + '/><path d="M32 58c-6 0-10-4-10-10 0-5 4-8 6-12 2 4 4 5 6 6 1-3 3-5 5-6 1 6 3 8 3 13 0 5-4 9-10 9Z" fill="#ffd23f" ' + W + '/>',
-      bestia: '<path d="M10 8c2 10 6 16 12 18M54 8c-2 10-6 16-12 18" fill="none" ' + W + '/><path d="M10 8c0 10 2 15 8 19l4-4C17 19 13 14 10 8ZM54 8c0 10-2 15-8 19l-4-4c5-4 9-9 12-15Z" fill="#ff1f3d" ' + W + '/><circle cx="32" cy="38" r="18" fill="#ff1f3d" ' + W + '/><path d="M23 35l6 3M41 35l-6 3M24 46c5 4 11 4 16 0" fill="none" ' + W + '/>',
-      dadopicante: '<rect x="10" y="10" width="44" height="44" rx="10" transform="rotate(-8 32 32)" fill="#fffaf2" ' + W + '/><path d="M32 46s-12-7-12-15a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 44 31c0 8-12 15-12 15Z" fill="#e3135f" ' + W + '/>',
-      pareja: '<path d="M22 50S6 41 6 29a9 9 0 0 1 16-6 9 9 0 0 1 16 6c0 12-16 21-16 21Z" fill="#ff86b0" ' + W + '/><path d="M42 56s-14-8-14-18a8 8 0 0 1 14-5 8 8 0 0 1 14 5c0 10-14 18-14 18Z" fill="#e3135f" ' + W + '/>'
+      mezcla: '<rect x="6" y="12" width="17" height="25" rx="4" transform="rotate(-15 14.5 24.5)" ' + F + '/><rect x="25" y="12" width="17" height="25" rx="4" transform="rotate(15 33.5 24.5)" ' + F + '/><rect x="15.5" y="8" width="17" height="27" rx="4" ' + W + '/><path d="M20 19.5c2-3 6-3 8 0M28 19.5v-3.2M20 24.5c2 3 6 3 8 0M20 24.5v3.2" stroke="var(--mc)" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+      previa: '<g transform="rotate(-14 17 27)"><path d="M9 13h16l-2.4 25H11.4Z" ' + F + '/><path d="M10.2 23h13.6l-1.4 13H11.6Z" ' + W + '/></g><g transform="rotate(14 31 27)"><path d="M23 13h16l-2.4 25H25.4Z" ' + F + '/><path d="M24.2 23h13.6l-1.4 13H25.6Z" ' + W + '/></g><path d="M24 4v5M16.5 6.5l2.6 3.6M31.5 6.5l-2.6 3.6" ' + L + '/>',
+      yonunca: '<path d="M14 43V25c0-2.6 4.5-2.6 4.5 0V10c0-2.8 4.5-2.8 4.5 0v13-15c0-2.8 4.5-2.8 4.5 0v15-11c0-2.8 4.5-2.8 4.5 0v18c0 9-4.5 13-11 13S11 41 11 35v-5c0-2.4 3-3 3-.5" ' + F + '/><path d="M6 17l4 1.6M5 25.5h4.4" ' + L + '/>',
+      verdad: '<path d="M6 9h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H15l-6 5v-5H6a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3Z" ' + F + '/><path d="M22 20h20a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-3v5l-6-5H22a3 3 0 0 1-3-3V23a3 3 0 0 1 3-3Z" ' + W + '/><text x="17" y="24" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="12" fill="#fff">?</text><text x="32" y="33.5" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="12" fill="var(--mc)">!</text>',
+      probable: '<path d="M14 13l4-6 6 5 6-5 4 6-2.5 6h-15Z" ' + W + '/><circle cx="11" cy="29" r="5" ' + F + '/><circle cx="24" cy="27" r="6" ' + W + '/><circle cx="37" cy="29" r="5" ' + F + '/><path d="M3 44c.8-4.5 4-7 8-7s7.2 2.5 8 7M15 44c1-5.5 4.6-8.5 9-8.5s8 3 9 8.5M29 44c.8-4.5 4-7 8-7s7.2 2.5 8 7" ' + L + '/>',
+      salseo: '<path d="M10 14c0-2 1.6-3.5 3.5-3.5h21A3.5 3.5 0 0 1 38 14v11a3.5 3.5 0 0 1-3.5 3.5H20l-7 6v-6A3.5 3.5 0 0 1 10 25Z" ' + F + '/><circle cx="18" cy="19.5" r="2.3" ' + W + '/><circle cx="24" cy="19.5" r="2.3" ' + W + '/><circle cx="30" cy="19.5" r="2.3" ' + W + '/><path d="M33 33.5c3 2.2 6.5 3.3 10 3-1.8-1.6-2.6-3.6-2.5-6" ' + L + '/>',
+      bomba: '<circle cx="21" cy="29" r="13" ' + F + '/><path d="M15 24.5a7.5 7.5 0 0 1 5.5-4.4" ' + L + '/><path d="M28.5 18l4-4" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M33 13.5c2.8-3.2 6-2.6 7.2.3" ' + L + '/><path d="M42 8l2.5-2.5M43 12.5h3.5M40 5.5l-.6-3" stroke="#ffe08a" stroke-width="2.6" stroke-linecap="round"/>',
+      impostor: '<path d="M5 20c5.5-5 12.5-5 19 0 6.5-5 13.5-5 19 0-.5 9.5-5.5 15-11 15-4 0-6.5-2.4-8-4.5C22.5 32.6 20 35 16 35 10.5 35 5.5 29.5 5 20Z" ' + F + '/><path d="M12 24.5c1.8-1.6 4.2-1.6 6 0M30 24.5c1.8-1.6 4.2-1.6 6 0" stroke="#fff" stroke-width="3.2" stroke-linecap="round" fill="none"/><path d="M24 39v5" ' + L + '/>',
+      botella: '<g transform="rotate(-38 24 24)"><path d="M20 3.5h8v7c0 3 5 5 5 11v20c0 2.2-1.8 4-4 4H19c-2.2 0-4-1.8-4-4v-20c0-6 5-8 5-11Z" ' + F + '/><path d="M15 25h18v10H15Z" ' + W + '/><path d="M19.5 14c-1.5 2-1.8 4.5-1.8 6.5" ' + L + '/></g>',
+      ruleta: '<circle cx="24" cy="25" r="17" ' + F + '/><path d="M24 25V8M24 25l14.7-8.5M24 25l14.7 8.5M24 25v17M24 25 9.3 33.5M24 25 9.3 16.5" ' + L + '/><circle cx="24" cy="25" r="4.5" ' + W + '/><path d="M24 2.5l-3.5 6h7Z" ' + W + '/>',
+      oca: '<path transform="translate(1 1)" d="M14 41C6 41 3.5 33 9.5 28.5 14.5 25 21 27 25.5 26 27.5 22 25.5 17 26.5 12.5 27.5 8 33.5 7.5 35.5 11.5 36 16 33.5 20 34 27.5 38.5 31 38.5 41 30 41Z" ' + F + '/><path transform="translate(1 1)" d="M35.5 11.5 43 13.4 35.4 15.6Z" ' + W + '/><path transform="translate(1 1)" d="M13 34c6 3 12 3 16-1" ' + L + '/><circle cx="32.5" cy="12.8" r="1.8" ' + W + '/>',
+      dados: '<rect x="4" y="15" width="22" height="22" rx="5.5" transform="rotate(-12 15 26)" ' + F + '/><rect x="22" y="11" width="22" height="22" rx="5.5" transform="rotate(12 33 22)" ' + W + '/><circle cx="11" cy="22" r="2" ' + W + '/><circle cx="15.5" cy="26.5" r="2" ' + W + '/><circle cx="19.5" cy="31" r="2" ' + W + '/><circle cx="29" cy="17" r="2" fill="var(--mc)"/><circle cx="37" cy="27" r="2" fill="var(--mc)"/><circle cx="35" cy="17.8" r="2" fill="var(--mc)"/><circle cx="31" cy="26.2" r="2" fill="var(--mc)"/>',
+      pareja: '<path d="M18 40S5 32.5 5 22.8A7.3 7.3 0 0 1 18 18a7.3 7.3 0 0 1 13 4.8C31 32.5 18 40 18 40Z" ' + F + '/><path d="M31.5 35S43 28.5 43 20.2a6.4 6.4 0 0 0-11.5-4 6.4 6.4 0 0 0-11.5 4c0 1 .1 1.8.4 2.7" ' + W + '/>',
+      sutil: '<path d="M3 26s8.5-11 21-11 21 11 21 11-8.5 11-21 11S3 26 3 26Z" ' + F + '/><circle cx="24" cy="26" r="6.5" ' + W + '/><circle cx="24" cy="26" r="2.6" fill="var(--mc)"/><path d="M11 16.5 8.5 12M18 13.5l-1-5M30 13.5l1-5M37 16.5l2.5-4.5" ' + L + '/>',
+      guarreo: '<path d="M3 24c4.5-6.5 9.5-9.5 14.5-9.5 3 0 5 2.3 6.5 2.3s3.5-2.3 6.5-2.3c5 0 10 3 14.5 9.5-5.5 7.5-12.5 12-21 12S8.5 31.5 3 24Z" ' + F + '/><path d="M6.5 24c6 2.3 11.5 3.3 17.5 3.3s11.5-1 17.5-3.3c-4.5 6-10.5 9-17.5 9s-13-3-17.5-9Z" ' + W + '/>',
+      xxx: '<path d="M24 45c-9 0-15-6-15-14.5 0-7.6 5.2-11.3 7.5-18 2.2 3.6 3 6 5.4 6.8 0-6.2 3.7-11.4 8.3-15.3 0 7 9 12.7 9 24.8C39.2 38.8 33 45 24 45Z" ' + F + '/><path d="M24 43c-4.6 0-7.6-3-7.6-7.3 0-3.8 2.7-5.7 3.9-9 1.4 2.3 2.4 3 3.8 3.6.6-2.5 2-4.2 3.6-5.3.9 4.4 3.9 6.3 3.9 10.7 0 4.3-3 7.3-7.6 7.3Z" ' + W + '/>',
+      bestia: '<path d="M7.5 5c.5 8.5 3.5 13 8.5 15.5M40.5 5c-.5 8.5-3.5 13-8.5 15.5" ' + L + '/><path d="M7.5 5c-1 8 1.5 13 6.8 16.6l3.3-3.3C12.8 15.3 9.6 11 7.5 5ZM40.5 5c1 8-1.5 13-6.8 16.6l-3.3-3.3c4.8-3 8-7.3 10.1-13.3Z" ' + W + '/><circle cx="24" cy="29" r="14" ' + F + '/><path d="M16.5 26.5l5 2.4M31.5 26.5l-5 2.4" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M17.5 35c4 3.5 9 3.5 13 0" ' + L + '/>',
+      dadopicante: '<rect x="7" y="7" width="34" height="34" rx="9" transform="rotate(-8 24 24)" ' + F + '/><path d="M24 36s-10-5.8-10-12.4a5.5 5.5 0 0 1 10-3.1 5.5 5.5 0 0 1 10 3.1C34 30.2 24 36 24 36Z" ' + W + '/>'
     };
-    return '<svg class="ic" viewBox="0 0 64 64" aria-hidden="true">' + (M[id] || '') + '</svg>';
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' + (M[id] || '') + '</svg>';
   }
 
   /* ---------- modos ---------- */
   var MODES = [
-    { id: 'mezcla', g: 'fiesta', name: 'Mezcla a tu rollo', desc: 'Elige qué modos entran en la baraja y, si quieres, que suba de tono sola.', c: '#5ad1ff', wide: true, min: 2 },
-    { id: 'previa', g: 'fiesta', name: 'La Previa', desc: 'Retos, duelos, normas y virus para calentar.', c: '#ffd23f', min: 2 },
-    { id: 'yonunca', g: 'fiesta', name: 'Yo nunca', desc: 'Si lo has hecho, bebes. Normal o picante.', c: '#2b59ff', k: '#fffaf2', min: 2 },
-    { id: 'verdad', g: 'fiesta', name: 'Verdad o reto', desc: 'Tres niveles: suave, picante y +18.', c: '#ff8a1f', min: 2 },
-    { id: 'probable', g: 'fiesta', name: '¿Quién es más probable?', desc: 'A la de tres, todos señaláis.', c: '#b69cff', min: 3 },
-    { id: 'salseo', g: 'fiesta', name: 'Salseo', desc: 'Preguntas incómodas. Respondes o bebes.', c: '#11c4a6', min: 2 },
-    { id: 'bomba', g: 'fiesta', name: 'La Bomba', desc: 'Di cosas del tema y pasa el móvil antes de que explote.', c: '#140e0c', k: '#fffaf2', min: 0 },
-    { id: 'impostor', g: 'fiesta', name: 'El Impostor', desc: 'Todos saben la palabra menos uno.', c: '#fffaf2', min: 3 },
-    { id: 'botella', g: 'fiesta', name: 'La Botella 3D', desc: 'Gírala y a quien apunte le toca.', c: '#9fd3ff', min: 2 },
-    { id: 'oca', g: 'tablero', name: 'La Oca 3D', desc: 'Tablero 3D que cambia cada ronda, dado y retos que suben de tono.', c: '#ffd23f', wide: true, min: 2 },
-    { id: 'dados', g: 'tablero', name: 'Dados locos', desc: 'Dos dados 3D y una regla para cada tirada.', c: '#fffaf2', wide: true, min: 2 },
-    { id: 'pareja', g: 'hot', name: 'Pareja', desc: 'Solo vosotros dos. De romántico a fuego, sin cosas de grupo.', c: '#ff86b0', wide: true, heat: 3, min: 2 },
-    { id: 'sutil', g: 'hot', name: 'Sutil', desc: 'Miradas, cumplidos y cercanía. Nada de besos en la boca.', c: '#ffc2d6', heat: 1, min: 2 },
-    { id: 'guarreo', g: 'hot', name: 'Guarreo', desc: 'Besos, morreos, roces y prendas.', c: '#e3135f', k: '#fffaf2', heat: 2, min: 2 },
-    { id: 'xxx', g: 'hot', name: 'XXX', desc: 'Preliminares y sexo. Para parejas o confianza total.', c: '#7d0a2c', k: '#fffaf2', heat: 3, min: 2 },
-    { id: 'bestia', g: 'hot', name: 'Bestia', desc: 'Lo más fuerte: atar, mandar, juguetes.', c: '#0a0606', k: '#ff1f3d', heat: 4, min: 2 },
-    { id: 'dadopicante', g: 'hot', name: 'Dado picante 3D', desc: 'Acción + zona + cómo, con temporizador.', c: '#fffaf2', wide: true, heat: 2, min: 2 }
+    { id: 'mezcla', t: 'fiesta', name: 'Mezcla a tu rollo', desc: 'Tú eliges qué mazos entran en la baraja.', g: ['#3d7bff', '#8b5cf6'], w: true, min: 2 },
+    { id: 'previa', t: 'fiesta', name: 'La Previa', desc: 'Retos, duelos, normas y virus.', g: ['#ff7a2f', '#ff2e63'], min: 2 },
+    { id: 'yonunca', t: 'fiesta', name: 'Yo nunca', desc: 'Si lo has hecho, bebes.', g: ['#06b6d4', '#3d7bff'], min: 2 },
+    { id: 'verdad', t: 'fiesta', name: 'Verdad o reto', desc: 'Suave, picante o +18.', g: ['#ffb020', '#ff7a2f'], min: 2 },
+    { id: 'probable', t: 'fiesta', name: '¿Quién es más probable?', desc: 'A la de tres, todos señaláis.', g: ['#a855f7', '#6d28d9'], min: 3 },
+    { id: 'salseo', t: 'fiesta', name: 'Salseo', desc: 'Respondes o bebes doble.', g: ['#14c8a8', '#0e7490'], min: 2 },
+    { id: 'bomba', t: 'fiesta', name: 'La Bomba', desc: 'Pasa el móvil antes de que explote.', g: ['#3a3340', '#16121b'], min: 0, accent: '#ff2e63' },
+    { id: 'impostor', t: 'fiesta', name: 'El Impostor', desc: 'Todos saben la palabra menos uno. Pillad al que disimula.', g: ['#475569', '#1e293b'], w: true, min: 3 },
+    { id: 'oca', t: 'mesa', name: 'La Oca', desc: 'Tablero que cambia cada ronda, fichas a elegir y retos que suben de tono.', g: ['#f59e0b', '#ea580c'], w: true, min: 2 },
+    { id: 'botella', t: 'mesa', name: 'La Botella', desc: 'Gírala y a quien apunte le toca.', g: ['#22c55e', '#047857'], min: 2 },
+    { id: 'ruleta', t: 'mesa', name: 'La Ruleta', desc: 'Gira y cumple lo que salga.', g: ['#ec4899', '#8b5cf6'], min: 2 },
+    { id: 'dados', t: 'mesa', name: 'Dados locos', desc: 'Dos dados y una regla para cada tirada.', g: ['#ef4444', '#991b1b'], w: true, min: 2 },
+    { id: 'pareja', t: 'hot', name: 'Pareja', desc: 'Solo vosotros dos: de romántico a fuego.', g: ['#ff5c8a', '#be185d'], w: true, heat: 3, min: 2 },
+    { id: 'sutil', t: 'hot', name: 'Sutil', desc: 'Miradas, cumplidos y cercanía.', g: ['#f9a8d4', '#ec4899'], heat: 1, min: 2 },
+    { id: 'guarreo', t: 'hot', name: 'Guarreo', desc: 'Besos, morreos, roces y prendas.', g: ['#ff2e63', '#be123c'], heat: 2, min: 2 },
+    { id: 'xxx', t: 'hot', name: 'XXX', desc: 'Preliminares y sexo.', g: ['#9f1239', '#4c0519'], heat: 3, min: 2 },
+    { id: 'bestia', t: 'hot', name: 'Bestia', desc: 'Atar, mandar, juguetes.', g: ['#450a0a', '#0a0405'], heat: 4, min: 2, accent: '#ff1f3d' },
+    { id: 'dadopicante', t: 'hot', name: 'Dado picante', desc: 'Acción, zona y cómo, con cronómetro.', g: ['#db2777', '#7e22ce'], w: true, heat: 2, min: 2 }
   ];
   function mode(id) { return MODES.find(function (m) { return m.id === id; }); }
-
+  function grad(m) { return 'linear-gradient(150deg,' + m.g[0] + ',' + m.g[1] + ')'; }
   var HELP = {
-    mezcla: 'Marca los mazos que quieras y se barajan juntos. Con «que suba de tono sola», empieza por lo suave y cada pocas cartas entra lo siguiente.',
-    previa: 'Cada carta es para quien tiene el turno. Las normas se quedan arriba hasta que las quitéis; los virus duran tres rondas. Toca la carta o desliza para pasar.',
-    yonunca: 'Quien tiene el turno lee la carta en voz alta. Todos los que lo hayan hecho beben.',
-    verdad: 'Quien tiene el turno elige verdad o reto. Si no quiere, pasa y bebe.',
-    probable: 'Leed la pregunta, contad hasta tres y todos señalan a la vez. Quien tenga más dedos encima bebe. En empate beben todos los empatados.',
+    mezcla: 'Marca los mazos que quieras y se barajan juntos. Con «que suba de tono sola», empieza por lo suave y cada 8 cartas entra el siguiente nivel.',
+    previa: 'Cada carta es para quien tiene el turno. Las normas se quedan arriba hasta que las quitéis y los virus duran tres rondas. Desliza a la derecha para la siguiente y a la izquierda para volver.',
+    yonunca: 'Quien tiene el turno lee la carta. Todos los que lo hayan hecho beben.',
+    verdad: 'Quien tiene el turno elige verdad o reto. La siguiente vez le toca lo contrario sí o sí.',
+    probable: 'Leed la pregunta, contad hasta tres y todos señalan a la vez. Quien tenga más dedos encima bebe. En empate, todos los empatados.',
     salseo: 'Quien tiene el turno responde con sinceridad o bebe el doble.',
-    bomba: 'Enciende la mecha y di algo del tema. Pasa el móvil al siguiente, que dice otra cosa. Quien lo tenga cuando explote, bebe.',
-    impostor: 'Pasad el móvil: todos ven la misma palabra menos el impostor. Por turnos, cada uno dice una pista sin decir la palabra. Luego votáis. Si pilláis al impostor, bebe él; si no, bebéis los demás.',
-    botella: 'Gira la botella. A quien apunte elige verdad o reto del nivel que hayáis puesto.',
-    oca: 'Tira el dado y avanza. Reglas clásicas de la Oca y, en cada ronda, el tablero reparte casillas nuevas: reto, trago, duelo, pareja, turbo, cambio y escudo. Cuanto más avanza la partida, más sube el tono. Se gana entrando justo en la 63.',
-    dados: '2 ojos de serpiente: todos beben · 3: te conviertes en «el Tres» (bebe cada vez que salga un 3) · 4: bebe el siguiente · 5: nada · 6: pregunta trampa · 7: el último en tocar la mesa bebe · 8: bebe el anterior · 9: pones una norma · 10: todos beben · 11: eliges compañero de trago · 12: cascada. Con dobles repartes y vuelves a tirar.',
-    pareja: 'Para dos. Os vais turnando; las cartas «Juntos» son para los dos. «Subiendo» empieza romántico y va calentando solo.',
-    sutil: 'Coqueteo suave: nada que no harías delante de amigos.',
+    bomba: 'Enciende la mecha y di algo del tema. Pasa el móvil y el siguiente dice otra cosa. Quien lo tenga cuando explote, bebe.',
+    impostor: 'Pasad el móvil: todos ven la misma palabra menos el impostor. Por turnos, cada uno dice una pista sin decirla. Luego votáis.',
+    oca: 'Tira el dado y avanza. Reglas clásicas de la Oca y, en cada ronda, casillas nuevas: reto, trago, duelo, pareja, turbo, cambio y escudo. Cuanto más avanza la partida, más sube el tono. Se gana entrando justo en la 63.',
+    botella: 'Gira la botella. A quien apunte elige verdad o reto; la siguiente vez le toca lo contrario.',
+    ruleta: 'Quien tiene el turno gira la ruleta y cumple lo que salga.',
+    dados: '2: todos beben · 3: te conviertes en el Tres (bebe cada vez que salga un 3) · 4: bebe el siguiente · 5: nada · 6: pregunta trampa · 7: el último en tocar la mesa bebe · 8: bebe el anterior · 9: pones una norma · 10: todos beben · 11: eliges compañero · 12: cascada. Con dobles repartes y vuelves a tirar.',
+    pareja: 'Para dos. Os turnáis; las cartas «Juntos» son para los dos. «Subiendo» empieza romántico y va calentando solo.',
+    sutil: 'Coqueteo suave: nada que no harías delante de tus amigos.',
     guarreo: 'Besos y prendas. Las cartas solo os emparejan con quien os va.',
-    xxx: 'Preliminares y sexo. Si tenéis pareja marcada, las cartas van a vuestra pareja.',
-    bestia: 'El nivel más fuerte. Lo de mandar o dejarse solo sale a quien lo tenga marcado.',
+    xxx: 'Preliminares y sexo. Con pareja marcada, las cartas van a tu pareja.',
+    bestia: 'El nivel más fuerte. Lo de mandar o dejarse solo le sale a quien lo tenga marcado.',
     dadopicante: 'Tira los dados: acción + zona (+ cómo en XXX y Bestia). Se lo haces a quien te toque durante el tiempo que salga.'
   };
 
   /* ---------- motor de cartas ---------- */
   var KIND = {
-    T: ['Todos', '#ffd23f'], N: ['Norma', '#b69cff'], V: ['Virus', '#11c4a6'], D: ['Duelo', '#ff8a1f'],
-    Q: ['Pregunta', '#9fd3ff'], J: ['Juntos', '#ff86b0'], R: ['Reto', '#ff6b5e'], Y: ['Yo nunca', '#9fb4ff']
+    T: ['Todos', '#f59e0b'], N: ['Norma', '#8b5cf6'], V: ['Virus', '#0d9488'], D: ['Duelo', '#ea580c'],
+    Q: ['Pregunta', '#3d7bff'], J: ['Juntos', '#e11d48'], R: ['Reto', '#ff2e63'], Y: ['Yo nunca', '#0891b2'], E: ['Evento', '#b7791f']
   };
   function parse(raw) {
-    var f = { s: false, d: false }, t = raw;
-    while (/^@[sd] /.test(t)) { f[t[1]] = true; t = t.slice(3); }
-    var m = /^([TNVDQJY])\|/.exec(t), type = 'R';
-    if (m) { type = m[1]; t = t.slice(2); }
+    var f = { s: false, d: false, ag: null, bg: null }, t = raw, m;
+    while ((m = /^(@[sd]|%[AB][hm]) /.exec(t))) {
+      var tag = m[1];
+      if (tag[0] === '@') f[tag[1]] = true; else f[tag[1] === 'A' ? 'ag' : 'bg'] = tag[2];
+      t = t.slice(tag.length + 1);
+    }
+    var mm = /^([TNVDQJYE])\|/.exec(t), type = 'R';
+    if (mm) { type = mm[1]; t = t.slice(2); }
     return { f: f, type: type, text: t };
   }
-  /* item = {raw, heat, src, hot, strict}
-     hot: el objetivo tiene que ser compatible · strict: con pareja marcada, solo tu pareja */
-  function candidates(A, item, needSub) {
-    if (item.couple === '__pair') { var o = pairNow ? pairNow.find(function (p) { return p.id !== A.id; }) : null; return o && (!needSub || o.sub) ? [o] : []; }
-    var others = S.players.filter(function (o) { return o.id !== A.id; });
-    if (needSub) others = others.filter(function (o) { return o.sub; });
-    if (!item.hot) return others;
-    var c = others.filter(function (o) { return compatible(A, o); });
-    if (item.strict && S.couplesOnly) {
-      var pa = partnerOf(A);
-      if (pa) return c.filter(function (o) { return o.id === pa.id; });
-      return c.filter(function (o) { return !partnerOf(o); });
+  var pairNow = null;
+  function candidates(A, item, needSub, bg) {
+    var out;
+    if (item.couple === '__pair') { var o = pairNow ? pairNow.find(function (p) { return p.id !== A.id; }) : null; out = o ? [o] : []; }
+    else {
+      var others = act().filter(function (o) { return o.id !== A.id; });
+      if (!item.hot) out = others;
+      else {
+        out = others.filter(function (o) { return compatible(A, o); });
+        if (item.strict && S.couplesOnly) {
+          var pa = partnerOf(A);
+          out = pa ? out.filter(function (o) { return o.id === pa.id; }) : out.filter(function (o) { return !partnerOf(o); });
+        }
+      }
     }
-    return c;
+    if (needSub) out = out.filter(function (o) { return o.sub; });
+    if (bg) out = out.filter(function (o) { return o.g === bg; });
+    return out;
   }
+  function agree(p, a, b) { return p.g === 'm' ? b : p.g === 'h' ? a : (a && b ? a + '/' + b : a || b); }
   function fill(item, A) {
     var p = parse(item.raw), t = p.text;
     if (p.f.s && !A.sub) return null;
-    var needT = /\{[BCP]\}/.test(t);
+    if (p.f.ag && A.g !== p.f.ag) return null;
     var B = null, P = null, C = null;
-    if (needT) {
-      var cand = candidates(A, item, p.f.d);
-      if (/\{[BP]\}/.test(t)) {
-        if (!cand.length) return null;
-        var pa = partnerOf(A);
-        P = pa && cand.indexOf(pa) > -1 ? pa : pick(cand);
-        B = /\{P\}/.test(t) ? P : ((item.hot && pa && cand.indexOf(pa) > -1 && Math.random() < 0.6) ? pa : pick(cand));
-        if (/\{P\}/.test(t) && /\{B\}/.test(t)) { var rest = cand.filter(function (o) { return o !== P; }); B = rest.length ? pick(rest) : P; }
-      }
-      if (/\{C\}/.test(t)) {
-        var cc = S.players.filter(function (o) { return o.id !== A.id && o !== B; });
-        if (!cc.length) return null; C = pick(cc);
-      }
+    if (/\{[BP]/.test(t)) {
+      var cand = candidates(A, item, p.f.d, p.f.bg);
+      if (!cand.length) return null;
+      var pa = partnerOf(A);
+      var hasPa = pa && cand.indexOf(pa) > -1;
+      P = hasPa ? pa : pick(cand);
+      B = /\{P/.test(t) ? P : ((item.hot && hasPa && Math.random() < 0.6) ? pa : pick(cand));
+      if (/\{P/.test(t) && /\{B/.test(t)) { var rest = cand.filter(function (o) { return o !== P; }); B = rest.length ? pick(rest) : P; }
     }
+    if (/\{C\}/.test(t)) {
+      var cc = act().filter(function (o) { return o.id !== A.id && o !== B && o !== P; });
+      if (!cc.length) return null; C = pick(cc);
+    }
+    var who = { A: A, B: B, P: P };
     var html = esc(t)
+      .replace(/\{([ABP]):([^|}]*)\|([^}]*)\}/g, function (_, k, a, bb) { return who[k] ? agree(who[k], a, bb) : a; })
       .replace(/\{A\}/g, b(A)).replace(/\{B\}/g, B ? b(B) : '').replace(/\{P\}/g, P ? b(P) : '').replace(/\{C\}/g, C ? b(C) : '')
       .replace(/\{S2\}/g, function () { return sips(2); }).replace(/\{S\}/g, function () { return sips(1); });
     var k = KIND[p.type];
-    return { type: p.type, label: k[0], color: k[1], html: html, pass: 'RQDJ'.indexOf(p.type) > -1, A: A, B: B || P, src: item.src, text: t };
+    return { type: p.type, label: k[0], color: k[1], html: html, pass: 'RQDJ'.indexOf(p.type) > -1, A: A, B: B || P, src: item.src || '' };
   }
   function Bag(items) { this.items = items; this.q = []; this.last = null; }
   Bag.prototype.draw = function () {
@@ -198,13 +254,10 @@
     this.last = this.q.pop(); return this.last;
   };
   function drawFor(bag, A, tries) {
-    for (var i = 0; i < (tries || 80); i++) { var c = fill(bag.draw(), A); if (c) return c; }
-    return { type: 'R', label: 'Trago', color: '#ffd23f', html: b(A) + ', no hay carta para ti esta vez: bebe ' + sips(1) + ' y pasa.', pass: false, A: A };
+    if (bag.items.length) for (var i = 0; i < (tries || 90); i++) { var c = fill(bag.draw(), A); if (c) return c; }
+    return { type: 'R', label: 'Trago', color: '#f59e0b', html: b(A) + ' no tiene carta que cuadre esta vez: bebe ' + sips(1) + ' y pasa.', pass: false, A: A, src: '' };
   }
-
-  /* fuentes de cartas */
-  function ucfirst(s) { return s.charAt(0).toLowerCase() + s.slice(1); }
-  function withPrefix(raw, pre) { var fl = ''; while (/^@[sd] /.test(raw)) { fl += raw.slice(0, 3); raw = raw.slice(3); } return fl + pre + raw; }
+  function withPrefix(raw, pre) { var fl = ''; var m; while ((m = /^(@[sd]|%[AB][hm]) /.exec(raw))) { fl += m[0]; raw = raw.slice(m[0].length); } return fl + pre + raw; }
   var SOURCES = {
     previa: { name: 'La Previa', heat: 0, items: function () { return GS.previa; } },
     yonunca: { name: 'Yo nunca', heat: 0, items: function () { return GS.yoNunca.map(function (t) { return 'Y|' + t + ' Quien lo haya hecho bebe {S}.'; }); } },
@@ -229,343 +282,416 @@
     });
     return out;
   }
-
-  /* ---------- hojas y popups ---------- */
-  function openSheet(html, onMount, cls) {
-    sheetRoot.innerHTML = '<div class="scrim"><div class="sheet ' + (cls || '') + '" role="dialog" aria-modal="true">' + html + '</div></div>';
-    var scrim = sheetRoot.firstChild, sheet = scrim.firstChild;
-    scrim.addEventListener('click', function (e) { if (e.target === scrim && !scrim.dataset.lock) closeSheet(); });
-    if (onMount) onMount(sheet);
-    var f = sheet.querySelector('[autofocus]'); if (f) setTimeout(function () { f.focus(); }, 60);
-    return sheet;
+  function eventItems(kind) {
+    var arr = kind === 'pareja' ? GS.eventosPareja : kind === 'hot' ? GS.eventosHot.concat(GS.eventos.slice(0, 10)) : GS.eventos;
+    return arr.map(function (raw) {
+      var fl = '', m, t = raw;
+      while ((m = /^(@[sd]|%[AB][hm]) /.exec(t))) { fl += m[0]; t = t.slice(m[0].length); }
+      var tm = /^([TNVDQJY])\|/.exec(t), type = tm ? tm[1] : 'R';
+      if (tm) t = t.slice(2);
+      return { raw: fl + (type === 'N' || type === 'V' ? type : 'E') + '|' + t, src: 'Evento sorpresa', hot: kind === 'hot', couple: kind === 'pareja' ? '__pair' : null };
+    });
   }
-  function closeSheet() { sheetRoot.innerHTML = ''; }
-  function popup(o) {
+
+  /* ---------- capa: hojas, modales, eventos ---------- */
+  function sheet(html, mount) {
+    layer.innerHTML = '<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">' + html + '</div></div>';
+    var scrim = layer.firstChild, sh = scrim.firstChild;
+    scrim.addEventListener('click', function (e) { if (e.target === scrim) closeLayer(); });
+    if (mount) mount(sh);
+    return sh;
+  }
+  function closeLayer() { layer.innerHTML = ''; }
+  function modal(o) {
     return new Promise(function (res) {
       var btns = o.buttons || (o.pass ? [['Paso · bebo', 'pass'], ['¡Hecho!', 'ok']] : [['Vale', 'ok']]);
-      sheetRoot.innerHTML = '<div class="scrim" style="align-items:center"><div class="pop-card" role="dialog" aria-modal="true">' +
-        (o.icon ? '<div class="big-ico">' + o.icon + '</div>' : '') +
-        '<span class="kind" style="--kc:' + (o.color || '#ffd23f') + '">' + esc(o.kind || '') + '</span><div class="ctext"><div>' + o.text + '</div></div>' +
-        '<div class="actions ' + (btns.length === 1 ? 'one' : 'two') + '">' + btns.map(function (x, i) {
-          return '<button class="btn ' + (i === btns.length - 1 ? 'ink' : '') + '" data-v="' + x[1] + '">' + esc(x[0]) + '</button>';
-        }).join('') + '</div></div></div>';
+      layer.innerHTML = '<div class="scrim mid"><div class="mcard' + (o.gold ? ' gold' : '') + '" role="dialog" aria-modal="true">' +
+        (o.icon ? '<div class="mic">' + o.icon + '</div>' : '') +
+        '<span class="kp" style="--kc:' + (o.color || INK) + '">' + esc(o.kind || '') + '</span><div class="ctext">' + o.text + '</div>' +
+        '<div class="acts">' + btns.map(function (x, i) { return '<button class="btn' + (i === btns.length - 1 ? ' pri' : '') + '" data-v="' + x[1] + '">' + esc(x[0]) + '</button>'; }).join('') + '</div></div></div>';
       SFX.flip();
-      sheetRoot.querySelectorAll('[data-v]').forEach(function (el) {
+      $$('[data-v]', layer).forEach(function (el) {
         el.addEventListener('click', function () {
-          var v = el.dataset.v; closeSheet();
+          var v = el.dataset.v; closeLayer();
           if (v === 'pass' && o.who) toast(o.who.name + ' pasa y bebe ' + sipsTxt(sipsN(2)));
           SFX.tap(); res(v);
         });
       });
-      var last = sheetRoot.querySelector('[data-v]:last-child'); if (last) last.focus();
     });
   }
   function confetti() {
     var box = document.createElement('div'); box.className = 'confetti';
-    var cols = ['#ff3b2f', '#ffd23f', '#2b59ff', '#11c4a6', '#ff86b0', '#fffaf2'];
-    for (var i = 0; i < 70; i++) {
+    var cols = ['#ff2e63', '#ffc93c', '#3d7bff', '#14c8a8', '#a855f7', '#fff'];
+    for (var i = 0; i < 64; i++) {
       var p = document.createElement('i');
       p.style.left = Math.random() * 100 + 'vw'; p.style.background = pick(cols);
-      p.style.animationDuration = (2 + Math.random() * 2.2) + 's'; p.style.animationDelay = Math.random() * .6 + 's';
-      p.style.borderRadius = Math.random() < .4 ? '50%' : '3px';
+      p.style.animationDuration = (1.8 + Math.random() * 2) + 's'; p.style.animationDelay = Math.random() * .5 + 's';
+      if (Math.random() < .4) p.style.borderRadius = '50%';
       box.appendChild(p);
     }
-    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 5200);
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 4800);
+  }
+  /* evento sorpresa a pantalla completa */
+  function eventOverlay(card) {
+    return new Promise(function (res) {
+      var ov = document.createElement('div'); ov.className = 'event';
+      ov.innerHTML = '<div class="rays"></div><h2>¡EVENTO!</h2><div class="mcard gold holo"><span class="kp" style="--kc:#2a1800">' + icon('E') + esc(card.label === 'Evento' ? 'Evento sorpresa' : card.label) + '</span><div class="ctext">' + card.html + '</div><div class="acts"><button class="btn pri">¡Vamos!</button></div></div>';
+      document.body.appendChild(ov); SFX.event(); confetti();
+      ov.querySelector('button').onclick = function () { ov.remove(); SFX.tap(); res(); };
+    });
+  }
+  /* ruleta: segs = [[etiqueta, carta]] */
+  var WCOL = ['#ff2e63', '#ffb020', '#3d7bff', '#14c8a8', '#a855f7', '#ff7a2f', '#ec4899', '#22c55e'];
+  function wheelSVG(segs) {
+    var n = segs.length, R = 100, h = '<svg viewBox="-104 -104 208 208">';
+    segs.forEach(function (s, k) {
+      var a0 = (k * 360 / n - 180 / n) * Math.PI / 180, a1 = (k * 360 / n + 180 / n) * Math.PI / 180;
+      var x0 = R * Math.sin(a0), y0 = -R * Math.cos(a0), x1 = R * Math.sin(a1), y1 = -R * Math.cos(a1);
+      h += '<path d="M0 0L' + x0.toFixed(2) + ' ' + y0.toFixed(2) + 'A' + R + ' ' + R + ' 0 0 1 ' + x1.toFixed(2) + ' ' + y1.toFixed(2) + 'Z" fill="' + WCOL[k % WCOL.length] + '"/>';
+      h += '<text transform="rotate(' + (k * 360 / n - 90) + ')" x="61" y="0" text-anchor="middle" dominant-baseline="central" font-family="Figtree,system-ui" font-weight="900" font-size="' + (s[0].length > 8 ? 11 : 13) + '" fill="#fff">' + esc(s[0]) + '</text>';
+    });
+    h += '<circle r="100" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="2"/>';
+    for (var k = 0; k < n; k++) { var a = (k * 360 / n + 180 / n) * Math.PI / 180; h += '<circle cx="' + (94 * Math.sin(a)).toFixed(1) + '" cy="' + (-94 * Math.cos(a)).toFixed(1) + '" r="3" fill="#fff"/>'; }
+    return h + '</svg>';
+  }
+  function pointerSVG() { return '<svg class="pointer" viewBox="0 0 34 40"><path d="M17 38 3 8a14 14 0 1 1 28 0Z" fill="#fff"/><circle cx="17" cy="13" r="5" fill="#ff2e63"/></svg>'; }
+  function spinWheel(wheelEl, segs, state) {
+    var n = segs.length, k = rnd(n);
+    var target = -(k * 360 / n) + (Math.random() - .5) * (360 / n) * .6;
+    var curMod = ((state.rot % 360) + 360) % 360, delta = (((target - curMod) % 360) + 360) % 360;
+    state.rot += 360 * (5 + rnd(2)) + delta;
+    wheelEl.style.transform = 'rotate(' + state.rot + 'deg)';
+    SFX.wheel(4.3);
+    return wait(4500).then(function () { SFX.good(); return k; });
+  }
+  function wheelOverlay(A, segs, level) {
+    return new Promise(function (res) {
+      var ov = document.createElement('div'); ov.className = 'event';
+      ov.innerHTML = '<div class="rays"></div><h2>¡RULETA!</h2><div class="ev"><div class="pill">' + avatar(A) + 'Gira ' + esc(A.name) + '</div>' +
+        '<div class="wheel-wrap">' + pointerSVG() + '<div class="wheel">' + wheelSVG(segs) + '</div><div class="hub">G</div></div>' +
+        '<div class="res"></div><button class="btn pri" style="min-width:220px">Girar</button></div>';
+      document.body.appendChild(ov); SFX.event();
+      var btn = ov.querySelector('button'), st = { rot: 0 }, spun = false;
+      btn.onclick = async function () {
+        if (spun) { ov.remove(); SFX.tap(); return res(); }
+        spun = true; btn.disabled = true;
+        var k = await spinWheel(ov.querySelector('.wheel'), segs, st);
+        var c = fill({ raw: segs[k][1], hot: level !== 'fiesta', strict: level === 'xxx' }, A) || { html: b(A) + ' se libra.' };
+        ov.querySelector('.res').innerHTML = '<span class="pop" style="display:block">' + c.html + '</span>';
+        btn.disabled = false; btn.textContent = '¡Hecho!';
+      };
+    });
   }
 
   /* ---------- puerta +18 ---------- */
+  function glass() { return '<svg viewBox="0 0 40 48" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><path d="M3 3h34l-5 42H8Z" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M6.4 18h27.2l-3.5 26H9.9Z" fill="url(#lg1)"/><path d="M12 23l1.8 16" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".75"/></svg>'; }
   function renderGate() {
-    setBg('#ff3b2f');
-    app.innerHTML = '<div class="gate"><div class="panel"><h1>+18</h1><p style="font-weight:800;font-size:18px">G-SHOT es un juego para adultos: hay alcohol y hay modos muy picantes.</p>' +
-      '<p class="muted">Bebe con cabeza. Nadie tiene que hacer nada que no quiera: cualquier carta se puede pasar.</p>' +
-      '<div class="btns" style="display:flex;gap:10px;margin-top:18px"><button class="btn" id="no" style="flex:1">Soy menor</button><button class="btn ink" id="yes" style="flex:1" autofocus>Tengo 18 o más</button></div></div></div>';
-    app.querySelector('#yes').onclick = function () { S.adult = true; save(); SFX.unlock(); SFX.good(); renderHome(); };
-    app.querySelector('#no').onclick = function () { app.querySelector('.panel').innerHTML = '<h1>Nos vemos</h1><p style="font-weight:800">Vuelve cuando cumplas 18.</p>'; };
+    setBg();
+    app.innerHTML = '<div class="screen gate"><div class="logo">' + glass() + '<span>G-<b>SHOT</b></span></div><span class="big18">+18</span>' +
+      '<p>Juego para adultos: hay alcohol y modos muy picantes. Bebe con cabeza y nadie tiene que hacer nada que no quiera.</p>' +
+      '<div class="row"><button class="btn" id="no">Soy menor</button><button class="btn brand" id="yes">Tengo 18 o más</button></div></div>';
+    $('#yes').onclick = function () { S.adult = true; save(); SFX.unlock(); SFX.good(); renderHome(); };
+    $('#no').onclick = function () { $('.gate p').textContent = 'Vuelve cuando cumplas 18.'; $('.gate .row').remove(); };
   }
 
   /* ---------- HOME ---------- */
   function tile(m) {
     var heat = m.heat ? '<div class="heat">' + [1, 2, 3, 4].map(function (i) { return '<i class="' + (i <= m.heat ? 'on' : '') + '"></i>'; }).join('') + '</div>' : '';
-    return '<button class="tile' + (m.wide ? ' wide' : '') + '" data-mode="' + m.id + '" style="--c:' + m.c + ';--k:' + (m.k || INK) + '">' +
-      modeIcon(m.id) + '<h3>' + esc(m.name) + '</h3><p>' + esc(m.desc) + '</p>' + heat + '</button>';
+    return '<button class="mt' + (m.w ? ' w' : '') + '" data-mode="' + m.id + '" style="--mg:' + grad(m) + ';--mc:' + m.g[1] + (m.accent ? ';--acc:' + m.accent : '') + '">' +
+      '<span class="mi">' + modeIcon(m.id) + '</span><span class="deco">' + modeIcon(m.id) + '</span>' + heat +
+      '<h3>' + esc(m.name) + '</h3><p>' + esc(m.desc) + '</p></button>';
   }
   function playersHTML() {
-    if (!S.players.length) return '<p class="muted" style="margin:0 0 12px">Añade a la gente que juega. Toca un nombre para poner pareja y gustos.</p>';
-    return '<div class="players">' + S.players.map(function (p) {
+    var on = act().length;
+    var chips = S.players.map(function (p) {
       var pa = partnerOf(p);
-      return '<button class="chip" data-edit="' + p.id + '"><span class="dot" style="background:' + p.color + '"></span>' + esc(p.name) +
-        (pa ? '<span class="heart" title="Pareja de ' + esc(pa.name) + '">' + icon('heart').replace('<svg', '<svg width="15" height="15"') + '</span>' : '') + '</button>';
-    }).join('') + '</div>';
+      return '<button class="pc' + (p.on === false ? ' off' : '') + '" data-edit="' + p.id + '"><span class="wrap">' + avatar(p) +
+        (pa ? '<span class="heart">' + icon('heart') + '</span>' : '') + '</span><span class="n">' + esc(p.name) + '</span></button>';
+    }).join('');
+    return '<div class="lbl"><span>Jugadores</span><span><b>' + on + '</b> juegan' + (S.players.length > on ? ' · ' + (S.players.length - on) + ' descansan' : '') + '</span></div>' +
+      '<div class="chips"><button class="pc" id="addp"><span class="add">' + icon('plus') + '</span><span class="n">Añadir</span></button>' + chips + '</div>';
   }
   function renderHome() {
-    setBg('#ff3b2f');
-    var drinkSeg = [['suave', 'Suave'], ['normal', 'Normal'], ['saco', 'A saco']].map(function (d) {
-      return '<button data-drink="' + d[0] + '" aria-pressed="' + (S.drink === d[0]) + '">' + d[1] + '</button>';
-    }).join('');
-    app.innerHTML =
-      '<main class="home">' +
-      '<header class="hero"><div class="hero-top"><div class="wordmark" aria-label="G-SHOT">G-SH' + glassSVG() + 'T</div>' +
-      '<div class="hero-actions"><button class="icon-btn" id="snd" aria-label="Sonido">' + icon(S.sound ? 'sound' : 'mute') + '</button></div></div>' +
-      '<div class="tagline">El juego de la noche: <b>' + (S.players.length || 'sin') + ' jugadores</b>, 17 modos y una Oca en 3D.</div></header>' +
-      '<section class="panel" aria-label="Jugadores"><div class="panel-head"><h2>Quién juega</h2><span class="muted">' + S.players.length + ' / 16</span></div>' +
-      '<div id="plist">' + playersHTML() + '</div>' +
-      '<form class="add-row" id="addf"><input id="pname" placeholder="Nombre" maxlength="18" autocomplete="off" aria-label="Nombre del jugador"><button class="btn ink" aria-label="Añadir">' + icon('plus').replace('<svg', '<svg width="22" height="22"') + '</button></form>' +
-      '<div class="settings-row"><span><span class="set-label">Tragos</span><span class="seg" role="group">' + drinkSeg + '</span></span></div></section>' +
-      '<section class="section"><div class="section-head"><h2>Para la previa</h2></div><div class="grid">' + MODES.filter(function (m) { return m.g === 'fiesta'; }).map(tile).join('') + '</div></section>' +
-      '<section class="section"><div class="section-head"><h2>Tablero</h2></div><div class="grid">' + MODES.filter(function (m) { return m.g === 'tablero'; }).map(tile).join('') + '</div></section>' +
-      '<div class="hot-band"><section class="section"><div class="section-head"><h2>+18</h2><p>Cuatro niveles de picante. Solo os emparejan con quien os va y todo se puede pasar.</p></div>' +
-      '<div class="grid">' + MODES.filter(function (m) { return m.g === 'hot'; }).map(tile).join('') + '</div></section></div>' +
-      '<p class="foot">Bebe con cabeza y bebe agua. Palabra para parar cualquier cosa: «rojo».</p>' +
-      '</main>';
-    bindHome();
-  }
-  function glassSVG() {
-    return '<svg class="glass" viewBox="0 0 40 50" aria-hidden="true"><path d="M3 3h34l-5 44H8Z" fill="#fffaf2" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/><path d="M6.2 17h27.6l-3.6 30H9.8Z" fill="#ffd23f" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/><path d="M12 22l2 18" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/></svg>';
-  }
-  function bindHome() {
-    app.querySelector('#addf').addEventListener('submit', function (e) {
-      e.preventDefault(); var inp = app.querySelector('#pname');
-      if (S.players.length >= 16) return toast('Máximo 16 jugadores');
-      if (!inp.value.trim()) return inp.focus();
-      addPlayer(inp.value); inp.value = ''; SFX.tap(); refreshPlayers(); inp.focus();
+    setBg();
+    var tabs = [['fiesta', 'Fiesta'], ['mesa', 'Mesa'], ['hot', '+18']];
+    app.innerHTML = '<div class="screen wide home">' +
+      '<div class="hdr"><div class="logo">' + glass() + '<span>G-<b>SHOT</b></span></div><button class="ib" id="sets" aria-label="Ajustes">' + icon('gear') + '</button></div>' +
+      '<section class="players" id="plist">' + playersHTML() + '</section>' +
+      '<div class="tabs" role="tablist">' + tabs.map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="modes" id="modes"></div></div>';
+    drawModes();
+    $('#plist').addEventListener('click', function (e) {
+      if (e.target.closest('#addp')) return playerSheet(null);
+      var c = e.target.closest('[data-edit]'); if (c) playerSheet(byId(c.dataset.edit));
     });
-    app.querySelector('#snd').onclick = function () { S.sound = !S.sound; SFX.set(S.sound); save(); this.innerHTML = icon(S.sound ? 'sound' : 'mute'); if (S.sound) SFX.good(); };
-    app.querySelectorAll('[data-drink]').forEach(function (el) {
-      el.onclick = function () { S.drink = el.dataset.drink; save(); app.querySelectorAll('[data-drink]').forEach(function (x) { x.setAttribute('aria-pressed', x === el); }); SFX.tap(); };
-    });
-    app.querySelector('#plist').addEventListener('click', function (e) { var c = e.target.closest('[data-edit]'); if (c) editPlayer(byId(c.dataset.edit)); });
-    app.querySelectorAll('[data-mode]').forEach(function (el) { el.onclick = function () { SFX.unlock(); SFX.tap(); start(el.dataset.mode); }; });
+    $('#sets').onclick = settingsSheet;
+    $$('[data-tab]').forEach(function (el) { el.onclick = function () { S.tab = el.dataset.tab; save(); $$('[data-tab]').forEach(function (x) { x.setAttribute('aria-selected', x === el); }); drawModes(); SFX.tap(); }; });
   }
-  function refreshPlayers() {
-    var pl = app.querySelector('#plist'); if (pl) pl.innerHTML = playersHTML();
-    var c = app.querySelector('.panel-head .muted'); if (c) c.textContent = S.players.length + ' / 16';
-    var t = app.querySelector('.tagline b'); if (t) t.textContent = (S.players.length || 'sin') + ' jugadores';
+  function drawModes() {
+    var box = $('#modes'); if (!box) return;
+    box.innerHTML = MODES.filter(function (m) { return m.t === S.tab; }).map(tile).join('');
+    $$('[data-mode]', box).forEach(function (el) { el.onclick = function () { SFX.unlock(); SFX.tap(); start(el.dataset.mode); }; });
   }
+  function refreshPlayers() { var pl = $('#plist'); if (pl) pl.innerHTML = playersHTML(); }
+
+  /* ficha del jugador: se abre al añadir y al tocar un nombre */
   function seg(name, opts, val) {
-    return '<span class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + name + '="' + o[0] + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</span>';
+    return '<div class="seg" role="group">' + opts.map(function (o) { return '<button type="button" data-' + name + '="' + o[0] + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>';
   }
   function bindSeg(root, name, cb) {
-    root.querySelectorAll('[data-' + name + ']').forEach(function (el) {
+    $$('[data-' + name + ']', root).forEach(function (el) {
       el.addEventListener('click', function () {
-        root.querySelectorAll('[data-' + name + ']').forEach(function (x) { x.setAttribute('aria-pressed', x === el); });
+        $$('[data-' + name + ']', root).forEach(function (x) { x.setAttribute('aria-pressed', x === el); });
         SFX.tap(); cb(el.dataset[name]);
       });
     });
   }
-  var G_OPTS = [['h', 'Chico'], ['m', 'Chica'], ['x', 'Otro / no digo']];
-  var L_OPTS = [['h', 'Chicos'], ['m', 'Chicas'], ['t', 'De todo']];
-  function editPlayer(p) {
-    if (!p) return;
-    var others = S.players.filter(function (o) { return o.id !== p.id; });
-    var pa = partnerOf(p);
-    openSheet('<h2>' + esc(p.name) + '</h2>' +
-      '<div class="row"><label for="en">Nombre</label><input id="en" value="' + esc(p.name) + '" maxlength="18"></div>' +
-      '<div class="row"><label>Color</label><div class="swatches">' + PCOLS.map(function (c) { return '<button type="button" style="background:' + c + '" data-col="' + c + '" aria-pressed="' + (p.color === c) + '" aria-label="Color"></button>'; }).join('') + '</div></div>' +
-      '<div class="row"><label>Es</label>' + seg('g', G_OPTS, p.g) + '</div>' +
-      '<div class="row"><label>Le van</label>' + seg('l', L_OPTS, p.likes) + '</div>' +
-      '<div class="row"><label for="ep">Pareja</label><select id="ep"><option value="">Sin pareja</option>' + others.map(function (o) { return '<option value="' + o.id + '"' + (pa && pa.id === o.id ? ' selected' : '') + '>' + esc(o.name) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="row"><label class="toggle"><input type="checkbox" id="es"' + (p.sub ? ' checked' : '') + '> Le va que le dominen (atar, obedecer, azotes…)</label><span class="muted">Si está apagado, nunca le sale una carta así.</span></div>' +
-      '<div class="btns"><button class="btn" id="del">Quitar</button><button class="btn ink" id="ok">Guardar</button></div>',
+  var G_OPTS = [['h', 'Chico'], ['m', 'Chica'], ['x', 'Otro']];
+  var L_OPTS = [['m', 'Chicas'], ['h', 'Chicos'], ['t', 'De todo']];
+  function playerSheet(p) {
+    var isNew = !p;
+    if (isNew && S.players.length >= MAXP) return toast('Máximo ' + MAXP + ' jugadores guardados');
+    var d = p ? Object.assign({}, p) : { id: uid(), name: '', color: COLORS.find(function (c) { return !S.players.some(function (o) { return o.color === c; }); }) || pick(COLORS), token: freeToken(S.players, null), g: 'h', likes: 'm', partner: null, sub: false, on: true };
+    var others = S.players.filter(function (o) { return o.id !== d.id; });
+    var taken = others.map(function (o) { return o.token; });
+    var pa = p ? partnerOf(p) : null;
+    sheet('<h2><span id="pv">' + avatar(d, '40px') + '</span>' + (isNew ? 'Nuevo jugador' : esc(d.name)) + '</h2>' +
+      '<div class="f"><label for="pn">Nombre</label><input type="text" id="pn" value="' + esc(d.name) + '" maxlength="16" placeholder="Cómo se llama" autocomplete="off"></div>' +
+      '<div class="f"><span class="l">Ficha</span><div class="toks" id="tk">' + TOKEN_IDS.map(function (t) {
+        var dis = taken.indexOf(t) > -1;
+        return '<button type="button" data-tk="' + t + '" aria-pressed="' + (d.token === t) + '"' + (dis ? ' disabled style="opacity:.25"' : '') + ' aria-label="' + TOKENS[t].n + '">' + avatar({ color: d.color, token: t }) + '</button>';
+      }).join('') + '</div></div>' +
+      '<div class="f"><span class="l">Color</span><div class="cols">' + COLORS.map(function (c) { return '<button type="button" data-col="' + c + '" style="background:' + c + '" aria-pressed="' + (d.color === c) + '" aria-label="Color"></button>'; }).join('') + '</div></div>' +
+      '<div class="f"><span class="l">Es</span>' + seg('g', G_OPTS, d.g) + '</div>' +
+      '<div class="f"><span class="l">Le gustan</span>' + seg('l', L_OPTS, d.likes) + '</div>' +
+      (others.length ? '<div class="f"><span class="l">Pareja</span><div class="opts" id="po"><button type="button" data-pa="" aria-pressed="' + !pa + '">Sin pareja</button>' + others.map(function (o) { return '<button type="button" data-pa="' + o.id + '" aria-pressed="' + (pa && pa.id === o.id) + '">' + avatar(o) + esc(o.name) + '</button>'; }).join('') + '</div></div>' : '') +
+      '<label class="line"><span>Le va que le dominen<small>Atar, obedecer, azotes… Si está apagado, nunca le sale.</small></span><input type="checkbox" class="sw" id="psub"' + (d.sub ? ' checked' : '') + '></label>' +
+      (isNew ? '' : '<label class="line"><span>Juega esta partida<small>Apágalo si hoy no está.</small></span><input type="checkbox" class="sw" id="pon"' + (d.on !== false ? ' checked' : '') + '></label>') +
+      '<div class="acts">' + (isNew ? '<button class="btn" id="pc">Cancelar</button>' : '<button class="btn" id="pdel">Borrar</button>') + '<button class="btn brand" id="pok">Guardar</button></div>',
       function (sh) {
-        var col = p.color, g = p.g, l = p.likes;
-        bindSeg(sh, 'g', function (v) { g = v; });
-        bindSeg(sh, 'l', function (v) { l = v; });
-        sh.querySelectorAll('[data-col]').forEach(function (el) { el.onclick = function () { col = el.dataset.col; sh.querySelectorAll('[data-col]').forEach(function (x) { x.setAttribute('aria-pressed', x === el); }); }; });
-        sh.querySelector('#ok').onclick = function () {
-          var n = sh.querySelector('#en').value.trim(); if (n) p.name = n.slice(0, 18);
-          p.color = col; p.g = g; p.likes = l; p.sub = sh.querySelector('#es').checked;
-          setPartner(p, sh.querySelector('#ep').value || null);
-          save(); closeSheet(); refreshPlayers();
+        var pv = function () { $('#pv', sh).innerHTML = avatar(d, '40px'); $$('#tk [data-tk]', sh).forEach(function (el) { el.innerHTML = avatar({ color: d.color, token: el.dataset.tk }); }); };
+        $$('[data-tk]', sh).forEach(function (el) { el.onclick = function () { d.token = el.dataset.tk; $$('[data-tk]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === el); }); pv(); SFX.tap(); }; });
+        $$('[data-col]', sh).forEach(function (el) { el.onclick = function () { d.color = el.dataset.col; $$('[data-col]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === el); }); pv(); SFX.tap(); }; });
+        bindSeg(sh, 'g', function (v) { d.g = v; });
+        bindSeg(sh, 'l', function (v) { d.likes = v; });
+        var newPa = pa ? pa.id : '';
+        $$('[data-pa]', sh).forEach(function (el) { el.onclick = function () { newPa = el.dataset.pa; $$('[data-pa]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === el); }); SFX.tap(); }; });
+        var inp = $('#pn', sh); if (isNew) setTimeout(function () { inp.focus(); }, 80);
+        inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+        $('#pok', sh).onclick = function () {
+          var n = inp.value.trim().slice(0, 16);
+          if (!n) { inp.focus(); return toast('Ponle un nombre'); }
+          if (S.players.some(function (o) { return o.id !== d.id && o.name.toLowerCase() === n.toLowerCase(); })) return toast('Ya hay alguien que se llama ' + n);
+          d.name = n; d.sub = $('#psub', sh).checked; if (!isNew) d.on = $('#pon', sh).checked;
+          var target = p || d;
+          if (p) Object.assign(p, d); else S.players.push(d);
+          setPartner(target, newPa || null);
+          save(); closeLayer(); refreshPlayers(); SFX.good();
+          if (isNew) toast(n + ' guardado para las próximas partidas');
         };
-        sh.querySelector('#del').onclick = function () {
-          setPartner(p, null); S.players = S.players.filter(function (o) { return o.id !== p.id; }); save(); closeSheet(); refreshPlayers();
-        };
+        if (isNew) $('#pc', sh).onclick = closeLayer;
+        else $('#pdel', sh).onclick = function () { setPartner(p, null); S.players = S.players.filter(function (o) { return o.id !== p.id; }); save(); closeLayer(); refreshPlayers(); };
       });
   }
-
-  /* ---------- hoja +18 (gustos y normas) ---------- */
-  function hotSheet(list, done) {
-    list = list || S.players;
-    openSheet('<h2>Antes de calentar</h2>' +
-      '<ul><li>Todo es opcional: «Paso» y bebes, sin explicaciones.</li><li>Palabra para parar cualquier cosa: «rojo».</li>' +
-      '<li>Las cartas solo os emparejan con quien os va. Lo de mandar o dejarse solo le sale a quien lo marque.</li></ul>' +
-      list.map(function (p) {
-        return '<div class="row" data-pid="' + p.id + '" style="border-top:2px solid var(--ink);padding-top:12px"><label><span class="dot" style="display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid var(--ink);background:' + p.color + ';vertical-align:-2px"></span> ' + esc(p.name) + '</label>' +
-          '<div style="display:flex;flex-wrap:wrap;gap:8px">' + seg('g' + p.id, G_OPTS, p.g) + seg('l' + p.id, L_OPTS, p.likes) + '</div>' +
-          '<label class="toggle" style="font-size:14px"><input type="checkbox" data-sub="' + p.id + '"' + (p.sub ? ' checked' : '') + '> Le va que le dominen</label></div>';
-      }).join('') +
-      '<div class="row"><label class="toggle"><input type="checkbox" id="co"' + (S.couplesOnly ? ' checked' : '') + '> En XXX y Bestia, quien tenga pareja juega solo con su pareja</label></div>' +
-      '<div class="btns"><button class="btn ink big" id="go">¡Vamos!</button></div>',
+  function settingsSheet() {
+    sheet('<h2>Ajustes</h2>' +
+      '<div class="f"><span class="l">Cuánto se bebe</span>' + seg('dr', [['suave', 'Suave'], ['normal', 'Normal'], ['saco', 'A saco']], S.drink) + '</div>' +
+      '<label class="line"><span>Sonido</span><input type="checkbox" class="sw" id="ss"' + (S.sound ? ' checked' : '') + '></label>' +
+      '<label class="line"><span>Eventos sorpresa<small>De vez en cuando salta un evento o la ruleta.</small></span><input type="checkbox" class="sw" id="se"' + (S.events ? ' checked' : '') + '></label>' +
+      '<label class="line"><span>Con pareja, solo con tu pareja<small>En XXX y Bestia.</small></span><input type="checkbox" class="sw" id="sc"' + (S.couplesOnly ? ' checked' : '') + '></label>' +
+      '<div class="acts"><button class="btn brand" id="ok">Listo</button></div>',
       function (sh) {
-        list.forEach(function (p) {
-          bindSeg(sh, 'g' + p.id, function (v) { p.g = v; });
-          bindSeg(sh, 'l' + p.id, function (v) { p.likes = v; });
-        });
-        sh.querySelector('#go').onclick = function () {
-          list.forEach(function (p) { p.sub = sh.querySelector('[data-sub="' + p.id + '"]').checked; });
-          S.couplesOnly = sh.querySelector('#co').checked; save(); hotSeen = true; closeSheet(); done();
-        };
+        bindSeg(sh, 'dr', function (v) { S.drink = v; save(); });
+        $('#ss', sh).onchange = function () { S.sound = this.checked; SFX.set(S.sound); save(); if (S.sound) SFX.good(); };
+        $('#se', sh).onchange = function () { S.events = this.checked; save(); };
+        $('#sc', sh).onchange = function () { S.couplesOnly = this.checked; save(); };
+        $('#ok', sh).onclick = closeLayer;
       });
+  }
+  function hotIntro(list, done) {
+    list = list || act();
+    var missing = list.filter(function (p) { return p.g === 'x' && p.likes !== 't'; });
+    sheet('<h2>Antes de calentar</h2><ul class="rules-list"><li>Todo es opcional: «Paso» y bebes, sin explicaciones.</li><li>Palabra para parar cualquier cosa: «rojo».</li>' +
+      '<li>Las cartas solo os emparejan con quien os va y se adaptan a quién le toca. Lo de mandar o dejarse solo sale a quien lo marque.</li></ul>' +
+      (missing.length ? '<p class="note">Revisa los gustos de ' + missing.map(function (p) { return esc(p.name); }).join(', ') + ' tocando su nombre en el inicio.</p>' : '') +
+      '<div class="acts"><button class="btn brand" id="go">¡Vamos!</button></div>',
+      function (sh) { $('#go', sh).onclick = function () { hotSeen = true; closeLayer(); done(); }; });
   }
 
   /* ---------- arranque de modos ---------- */
+  var cleanups = [];
+  function cleanup() { cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = []; closeLayer(); $$('.event,.flash').forEach(function (e) { e.remove(); }); }
+  function exit() { cleanup(); renderHome(); }
+  function onKey(fn) { var h = function (e) { if (!document.querySelector('.scrim,.event,.flash')) fn(e); }; document.addEventListener('keydown', h); cleanups.push(function () { document.removeEventListener('keydown', h); }); }
   function start(id) {
-    var m = mode(id);
-    if (S.players.length < m.min) {
-      toast(m.min === 3 ? 'Este modo necesita al menos 3 jugadores' : 'Añade al menos ' + m.min + ' jugadores');
-      var inp = app.querySelector('#pname'); if (inp) { inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-      return;
-    }
-    var run = function () { window.scrollTo(0, 0); RUN[id](m); };
-    if (m.g === 'hot' && !hotSeen && id !== 'pareja') return hotSheet(null, run);
+    var m = mode(id), n = act().length;
+    if (n < m.min) { toast(m.min === 3 ? 'Este modo necesita al menos 3 jugadores' : 'Añade al menos ' + m.min + ' jugadores'); if (!S.players.length) playerSheet(null); return; }
+    var run = function () { RUN[id](m); };
+    if (m.t === 'hot' && !hotSeen && id !== 'pareja') return hotIntro(null, run);
     run();
   }
   var RUN = {};
 
-  /* pantalla de juego genérica con baraja */
-  function gameShell(m, opt) {
-    setBg(m.c, m.k || INK);
-    app.innerHTML = '<div class="game" style="--cardback:' + (opt.back || INK) + '">' +
-      '<div class="bar"><button class="icon-btn" data-a="exit" aria-label="Salir">' + icon('x') + '</button><h1>' + esc(opt.title || m.name) + '</h1>' +
-      '<button class="icon-btn" data-a="help" aria-label="Cómo se juega">' + icon('help') + '</button></div>' +
-      (opt.levels ? '<div class="levelbar">' + seg('lv', opt.levels, opt.level) + '</div>' : '') +
-      '<div class="turn" id="turn"></div><div class="rules" id="rules"></div>' +
-      '<div class="stage" id="stage"></div><div id="acts"></div><div class="hint" id="hint"></div></div>';
-    app.querySelector('[data-a="exit"]').onclick = function () { cleanup(); renderHome(); };
-    app.querySelector('[data-a="help"]').onclick = function () { openSheet('<h2>' + esc(m.name) + '</h2><p>' + esc(HELP[m.id] || '') + '</p><div class="btns"><button class="btn ink" onclick="document.getElementById(\'sheet-root\').innerHTML=\'\'">Entendido</button></div>'); };
+  function shell(m, opt) {
+    setBg(grad(m), 'rgba(255,255,255,.16)', 'rgba(0,0,0,.25)');
+    app.innerHTML = '<div class="screen game" style="--cb:' + grad(m) + ';--mc:' + m.g[1] + '">' +
+      '<div class="top"><button class="ib" data-a="exit" aria-label="Salir">' + icon('back') + '</button><h1>' + esc(opt.title || m.name) + '</h1>' +
+      '<button class="ib" data-a="help" aria-label="Cómo se juega">' + icon('help') + '</button></div>' +
+      (opt.levels ? '<div class="levels">' + seg('lv', opt.levels, opt.level) + '</div>' : '') +
+      '<div class="who" id="who"></div><div class="rules" id="rules"></div>' +
+      '<div class="stage" id="stage"></div><div id="ctrls"></div><div class="hint" id="hint"></div></div>';
+    $('[data-a="exit"]').onclick = exit;
+    $('[data-a="help"]').onclick = function () { modal({ kind: m.name, color: m.g[1], text: '<p style="font-size:17px;font-weight:600;line-height:1.45">' + esc(HELP[m.id] || '') + '</p>', buttons: [['Entendido', 'ok']] }); };
     if (opt.levels) bindSeg(app, 'lv', opt.onLevel);
   }
-  var cleanups = [];
-  function cleanup() { cleanups.forEach(function (f) { try { f(); } catch (e) {} }); cleanups = []; closeSheet(); }
-  function onKey(fn) { var h = function (e) { if (!document.querySelector('.scrim')) fn(e); }; document.addEventListener('keydown', h); cleanups.push(function () { document.removeEventListener('keydown', h); }); }
-  function cardHTML(c, flipped) {
-    return '<div class="card' + (flipped ? ' flipped' : '') + '"><div class="face back"><div class="pattern"></div><div class="mark">G-SHOT</div></div>' +
-      '<div class="face front"><span class="kind" style="--kc:' + c.color + '">' + esc(c.label) + '</span><div class="ctext"><div>' + c.html + '</div></div>' +
-      '<div class="cfoot"><span>' + esc(c.src || '') + '</span><span class="logo">G·S</span></div></div></div>';
+  function whoPill(p, verb) { return '<span class="pill">' + avatar(p) + (verb || 'Turno de') + ' ' + esc(p.name) + '</span>'; }
+  function cardEl(c, m) {
+    var gold = c.type === 'E' || c.gold;
+    var d = document.createElement('div'); d.className = 'card';
+    d.innerHTML = '<div class="face back"><span class="emb">' + glass() + '<span>G-SHOT</span></span></div>' +
+      '<div class="face front' + (gold ? ' gold holo' : '') + '" style="--kc:' + c.color + '"><span class="kp">' + icon(c.type) + esc(c.label) + '</span>' +
+      '<span class="wm">' + icon(c.type) + '</span><div class="ctext"><div>' + c.html + '</div></div>' +
+      '<div class="cfoot"><span class="src">' + esc(c.src || (m ? m.name : '')) + '</span>' + (c.pass ? '<button class="pass" data-a="pass">Paso · bebo ' + sipsN(2) + '</button>' : '') + '</div></div>';
+    return d;
   }
-  function turnHTML(p, verb) { return '<span class="who"><i style="background:' + p.color + '"></i>' + (verb || 'Turno de') + ' ' + esc(p.name) + '</span>'; }
+  function fitText(card) {
+    var box = $('.ctext', card), inner = box && box.firstElementChild; if (!inner) return;
+    var h = card.offsetHeight || 500, size = Math.max(17, Math.min(32, h * 0.066));
+    box.style.fontSize = size + 'px';
+    while (inner.scrollHeight > box.clientHeight - 4 && size > 14) { size -= 1; box.style.fontSize = size + 'px'; }
+  }
 
-  /* baraja con turnos, normas, virus e historial */
-  function CardGame(m, cfg) {
-    var g = { hist: [], at: -1, turn: rnd(S.players.length), rules: [], drawn: 0 };
-    var list = cfg.players || S.players;
-    var bag = new Bag(cfg.items());
-    gameShell(m, {
-      title: cfg.title, back: cfg.back, levels: cfg.levels, level: cfg.level,
-      onLevel: function (v) { cfg.setLevel(v); bag = new Bag(cfg.items()); toast('Nivel: ' + cfg.levels.find(function (l) { return l[0] === v; })[1]); next(); }
-    });
-    var stage = app.querySelector('#stage');
-    stage.innerHTML = '<div class="deck" id="deck"><div class="under u2"></div><div class="under u1"></div></div>';
-    var deck = stage.firstChild;
-    app.querySelector('#acts').innerHTML = '<div class="actions"><button class="icon-btn" data-a="prev" aria-label="Carta anterior" style="width:56px;height:56px">' + icon('prev') + '</button>' +
-      '<button class="btn pass" data-a="pass">Paso · bebo</button><button class="btn ink" data-a="next">Siguiente ' + icon('next').replace('<svg', '<svg width="20" height="20"') + '</button></div>';
-    app.querySelector('#hint').textContent = 'Toca la carta o desliza para pasar';
+  /* baraja: turnos, normas, virus, historial, eventos y deslizar */
+  function deckGame(m, cfg) {
+    var list = cfg.players || act();
+    var g = { hist: [], at: -1, turn: rnd(list.length), rules: [], drawn: 0, swipes: 0 };
+    var bag = new Bag(cfg.items()), evBag = cfg.events ? new Bag(eventItems(cfg.events)) : null;
+    shell(m, { title: cfg.title, levels: cfg.levels, level: cfg.level, onLevel: function (v) { cfg.setLevel(v); bag = new Bag(cfg.items()); toast('Nivel: ' + cfg.levels.find(function (l) { return l[0] === v; })[1]); next(); } });
+    var stage = $('#stage');
+    stage.innerHTML = '<div class="deck" id="deck"><div class="ghost g2"></div><div class="ghost g1"></div></div>';
+    var deck = $('#deck');
+    $('#ctrls').innerHTML = '<div class="ctrls"><button class="btn" data-a="prev">' + icon('prev') + 'Anterior</button><button class="btn pri" data-a="next">Siguiente' + icon('next') + '</button></div>';
+    var hint = $('#hint');
+    var curEl = null;
 
     function show(c, dir) {
-      var old = deck.querySelector('.card');
-      if (old) { old.classList.add('fly'); old.style.transform = 'translateX(' + (dir < 0 ? 130 : -130) + '%) rotate(' + (dir < 0 ? 14 : -14) + 'deg) rotateY(180deg)'; setTimeout(function () { old.remove(); }, 400); }
-      deck.insertAdjacentHTML('beforeend', cardHTML(c, false));
-      var el = deck.lastElementChild;
-      requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('flipped'); }); });
+      var old = curEl;
+      if (old) {
+        old.classList.add('out');
+        old.style.transform = 'translateX(' + (dir > 0 ? 120 : -120) + '%) rotate(' + (dir > 0 ? 16 : -16) + 'deg) rotateY(180deg)';
+        setTimeout(function () { old.remove(); }, 330);
+      }
+      var el = cardEl(c, m); deck.appendChild(el); curEl = el;
+      requestAnimationFrame(function () { fitText(el); requestAnimationFrame(function () { el.classList.add('on'); }); });
       SFX.flip();
-      app.querySelector('#turn').innerHTML = turnHTML(c.A, cfg.verb);
-      var pass = app.querySelector('[data-a="pass"]');
-      pass.style.visibility = c.pass ? 'visible' : 'hidden';
-      app.querySelector('[data-a="prev"]').disabled = g.at <= 0;
-      app.querySelector('[data-a="prev"]').style.opacity = g.at <= 0 ? .4 : 1;
+      $('#who').innerHTML = whoPill(c.A, cfg.verb);
+      var pv = $('[data-a="prev"]'); pv.disabled = g.at <= 0;
+      hint.textContent = g.swipes < 2 ? 'Desliza a la derecha para la siguiente · a la izquierda para volver' : '';
+      bindCard(el);
       renderRules();
     }
     function renderRules() {
-      app.querySelector('#rules').innerHTML = g.rules.map(function (r, i) {
-        return '<div class="rule"><b>' + (r.type === 'N' ? 'Norma' : 'Virus ' + Math.ceil(r.left / Math.max(1, list.length))) + '</b><span>' + r.html + '</span><button data-rm="' + i + '" aria-label="Quitar">×</button></div>';
+      $('#rules').innerHTML = g.rules.map(function (r, i) {
+        return '<div class="rule"><em>' + (r.type === 'N' ? 'Norma' : 'Virus · ' + Math.max(1, Math.ceil(r.left / Math.max(1, list.length)))) + '</em><span>' + r.html + '</span><button data-rm="' + i + '" aria-label="Quitar">×</button></div>';
       }).join('');
     }
-    function next() {
+    async function next() {
       if (g.at < g.hist.length - 1) { g.at++; return show(g.hist[g.at], 1); }
       g.turn = (g.turn + 1) % list.length;
       if (cfg.ramp) { var nb = cfg.ramp(g.drawn); if (nb) bag = nb; }
       g.rules.forEach(function (r) { if (r.type === 'V') r.left--; });
       g.rules = g.rules.filter(function (r) { return r.type !== 'V' || r.left > 0; });
-      var c = drawFor(bag, list[g.turn]);
+      var A = list[g.turn], c = null;
+      if (evBag && S.events && g.drawn >= 3 && Math.random() < 0.1) {
+        if (cfg.wheel && Math.random() < 0.4) { g.drawn++; await wheelOverlay(A, GS.ruleta[cfg.wheel()], cfg.wheel()); }
+        else { c = drawFor(evBag, A); c.gold = true; if (c.type !== 'N' && c.type !== 'V') { c.label = 'Evento'; c.type = 'E'; } await eventOverlay(c); }
+      }
+      if (!c) c = drawFor(bag, A);
       g.drawn++;
       if (c.type === 'N') { g.rules.unshift({ type: 'N', html: c.html }); g.rules = g.rules.filter(function (r, i) { return r.type !== 'N' || i < 3; }); }
       if (c.type === 'V') g.rules.unshift({ type: 'V', html: c.html, left: 3 * list.length });
-      g.hist.push(c); if (g.hist.length > 60) g.hist.shift(); g.at = g.hist.length - 1;
+      g.hist.push(c); if (g.hist.length > 80) g.hist.shift(); g.at = g.hist.length - 1;
       show(c, 1);
     }
-    function prev() { if (g.at > 0) { g.at--; show(g.hist[g.at], -1); } }
-    app.querySelector('[data-a="next"]').onclick = next;
-    app.querySelector('[data-a="prev"]').onclick = prev;
-    app.querySelector('[data-a="pass"]').onclick = function () { var c = g.hist[g.at]; toast(c.A.name + ' pasa y bebe ' + sipsTxt(sipsN(2))); SFX.bad(); next(); };
-    app.querySelector('#rules').addEventListener('click', function (e) { var r = e.target.closest('[data-rm]'); if (r) { g.rules.splice(+r.dataset.rm, 1); renderRules(); } });
-    var sx = null, sy = 0;
-    deck.addEventListener('pointerdown', function (e) { sx = e.clientX; sy = e.clientY; });
-    deck.addEventListener('pointerup', function (e) {
-      if (sx == null) return; var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) { if (dx < 0) next(); else prev(); }
-      else if (Math.abs(dx) < 10 && Math.abs(dy) < 10) next();
-    });
-    onKey(function (e) { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft') prev(); if (e.key === 'Escape') { cleanup(); renderHome(); } });
+    function prev() { if (g.at > 0) { g.at--; show(g.hist[g.at], -1); } else snap(); }
+    function pass() { var c = g.hist[g.at]; toast(c.A.name + ' pasa y bebe ' + sipsTxt(sipsN(2))); SFX.bad(); next(); }
+    function snap() { if (curEl) { curEl.classList.remove('drag'); curEl.style.transform = ''; } }
+    function bindCard(el) {
+      var sx = 0, sy = 0, dx = 0, on = false;
+      var pb = $('[data-a="pass"]', el); if (pb) pb.onclick = function (e) { e.stopPropagation(); pass(); };
+      el.addEventListener('pointerdown', function (e) {
+        if (e.target.closest('button')) return;
+        on = true; sx = e.clientX; sy = e.clientY; dx = 0; el.classList.add('drag');
+        try { el.setPointerCapture(e.pointerId); } catch (er) {}
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (!on) return; dx = e.clientX - sx; var dy = e.clientY - sy;
+        el.style.transform = 'translate(' + dx + 'px,' + dy * .15 + 'px) rotate(' + dx / 16 + 'deg) rotateY(180deg)';
+        el.dataset.dir = dx > 40 ? 'next' : dx < -40 ? 'prev' : '';
+      });
+      var end = function () {
+        if (!on) return; on = false; el.classList.remove('drag'); el.dataset.dir = '';
+        if (dx > 90) { g.swipes++; next(); }
+        else if (dx < -90) { g.swipes++; if (g.at > 0) prev(); else snap(); }
+        else snap();
+      };
+      el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+    }
+    $('[data-a="next"]').onclick = next;
+    $('[data-a="prev"]').onclick = prev;
+    $('#rules').addEventListener('click', function (e) { var r = e.target.closest('[data-rm]'); if (r) { g.rules.splice(+r.dataset.rm, 1); renderRules(); } });
+    onKey(function (e) { if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); } if (e.key === 'ArrowLeft') prev(); if (e.key === 'Escape') exit(); });
+    var ro = new ResizeObserver(function () { if (curEl) fitText(curEl); }); ro.observe(stage); cleanups.push(function () { ro.disconnect(); });
     next();
-    return g;
   }
 
-  RUN.previa = function (m) { CardGame(m, { items: function () { return itemsOf(['previa']); }, back: '#ff3b2f' }); };
-  RUN.salseo = function (m) { CardGame(m, { items: function () { return itemsOf(['salseo']); }, back: '#0b8f7a' }); };
+  RUN.previa = function (m) { deckGame(m, { items: function () { return itemsOf(['previa']); }, events: 'fiesta', wheel: function () { return 'fiesta'; } }); };
+  RUN.salseo = function (m) { deckGame(m, { items: function () { return itemsOf(['salseo']); }, events: 'fiesta', wheel: function () { return 'fiesta'; } }); };
   RUN.yonunca = function (m) {
     var lv = 'normal';
-    CardGame(m, {
-      verb: 'Lee', back: '#140e0c', levels: [['normal', 'Normal'], ['mix', 'Las dos'], ['picante', '+18']], level: lv,
+    deckGame(m, {
+      verb: 'Lee', levels: [['normal', 'Normal'], ['mix', 'Las dos'], ['picante', '+18']], level: lv, events: 'fiesta',
       setLevel: function (v) { lv = v; },
       items: function () { return itemsOf(lv === 'normal' ? ['yonunca'] : lv === 'picante' ? ['yonunca18'] : ['yonunca', 'yonunca18']); }
     });
   };
   ['sutil', 'guarreo', 'xxx', 'bestia'].forEach(function (id) {
     RUN[id] = function (m) {
-      var backs = { sutil: '#e3135f', guarreo: '#7d0a2c', xxx: '#e3135f', bestia: '#ff1f3d' };
-      CardGame(m, { items: function () { return itemsOf([id]); }, back: backs[id] });
+      deckGame(m, { items: function () { return itemsOf([id]); }, events: 'hot', wheel: function () { return id === 'sutil' ? 'fiesta' : id === 'guarreo' ? 'picante' : 'xxx'; } });
     };
   });
 
   /* MEZCLA */
-  var MIX_LIST = [['previa', 'La Previa'], ['yonunca', 'Yo nunca'], ['salseo', 'Salseo'], ['verdades', 'Verdades'], ['retos', 'Retos'], ['probable', 'Más probable'],
+  var MIX = [['previa', 'La Previa'], ['yonunca', 'Yo nunca'], ['salseo', 'Salseo'], ['verdades', 'Verdades'], ['retos', 'Retos'], ['probable', 'Más probable'],
     ['yonunca18', 'Yo nunca +18'], ['verdades18', 'Verdades picantes'], ['retos18', 'Retos picantes'], ['probable18', 'Más probable +18'],
     ['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']];
+  var HEATC = ['#a59eae', '#f9a8d4', '#ff2e63', '#9f1239', '#ff1f3d'];
   RUN.mezcla = function (m) {
     var sel = S.mix.slice();
-    openSheet('<h2>Mezcla a tu rollo</h2><p>Marca los mazos que entran en la baraja.</p>' +
-      '<div class="pgrid" id="mixg">' + MIX_LIST.map(function (x) {
-        var hot = SOURCES[x[0]].heat > 0;
-        return '<button type="button" class="pbtn" data-mx="' + x[0] + '" aria-pressed="' + (sel.indexOf(x[0]) > -1) + '"><i style="background:' + (hot ? ['#ffd23f', '#ffc2d6', '#e3135f', '#7d0a2c', '#ff1f3d'][SOURCES[x[0]].heat] : '#fffaf2') + '"></i>' + x[1] + '</button>';
-      }).join('') + '</div>' +
-      '<div class="row"><label class="toggle"><input type="checkbox" id="ramp"' + (S.mixRamp ? ' checked' : '') + '> Que suba de tono sola</label><span class="muted">Empieza por lo más suave que hayas marcado y cada 8 cartas entra el siguiente nivel.</span></div>' +
-      '<div class="btns"><button class="btn ink big" id="go">Barajar y jugar</button></div>',
+    sheet('<h2>Mezcla a tu rollo</h2><p class="note">Marca los mazos que entran en la baraja.</p><div class="grid2">' + MIX.map(function (x) {
+      return '<button type="button" data-mx="' + x[0] + '" aria-pressed="' + (sel.indexOf(x[0]) > -1) + '"><i style="background:' + HEATC[SOURCES[x[0]].heat] + '"></i>' + x[1] + '</button>';
+    }).join('') + '</div><label class="line" style="margin-top:12px"><span>Que suba de tono sola<small>Empieza por lo suave y cada 8 cartas entra el siguiente nivel.</small></span><input type="checkbox" class="sw" id="ramp"' + (S.mixRamp ? ' checked' : '') + '></label>' +
+      '<div class="acts"><button class="btn brand" id="go">Barajar y jugar</button></div>',
       function (sh) {
-        sh.querySelectorAll('[data-mx]').forEach(function (el) {
-          el.onclick = function () {
-            var id = el.dataset.mx, i = sel.indexOf(id);
-            if (i > -1) sel.splice(i, 1); else sel.push(id);
-            el.setAttribute('aria-pressed', i < 0); SFX.tap();
-          };
-        });
-        sh.querySelector('#go').onclick = function () {
+        $$('[data-mx]', sh).forEach(function (el) { el.onclick = function () { var id = el.dataset.mx, i = sel.indexOf(id); if (i > -1) sel.splice(i, 1); else sel.push(id); el.setAttribute('aria-pressed', i < 0); SFX.tap(); }; });
+        $('#go', sh).onclick = function () {
           if (!sel.length) return toast('Marca al menos un mazo');
-          S.mix = sel; S.mixRamp = sh.querySelector('#ramp').checked; save(); closeSheet();
+          S.mix = sel; S.mixRamp = $('#ramp', sh).checked; save(); closeLayer();
           var hot = sel.some(function (id) { return SOURCES[id].heat > 0; });
-          var go = function () { playMix(m); };
-          if (hot && !hotSeen) hotSheet(null, go); else go();
+          var go = function () { playMix(m, hot); };
+          if (hot && !hotSeen) hotIntro(null, go); else go();
         };
       });
   };
-  function playMix(m) {
+  function playMix(m, hot) {
     var heats = S.mix.map(function (id) { return SOURCES[id].heat; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort();
     var level = 0, cur = S.mixRamp ? heats[0] : 99;
-    CardGame(m, {
-      back: '#2b59ff',
-      items: function () { return itemsOf(S.mix, cur); },
+    deckGame(m, {
+      items: function () { return itemsOf(S.mix, cur); }, events: hot ? 'hot' : 'fiesta',
+      wheel: function () { var h = Math.min(cur, Math.max.apply(null, heats)); return h >= 3 ? 'xxx' : h >= 2 ? 'picante' : 'fiesta'; },
       ramp: S.mixRamp ? function (drawn) {
         var want = Math.min(heats.length - 1, Math.floor(drawn / 8));
-        if (want !== level) { level = want; cur = heats[want]; toast('Sube el tono: entra nivel ' + (['suave', 'sutil', 'picante', 'XXX', 'Bestia'][cur] || '')); return new Bag(itemsOf(S.mix, cur)); }
+        if (want !== level) { level = want; cur = heats[want]; toast('Sube el tono: ' + ['suave', 'sutil', 'picante', 'XXX', 'Bestia'][cur]); return new Bag(itemsOf(S.mix, cur)); }
         return null;
       } : null
     });
@@ -573,40 +699,35 @@
 
   /* PAREJA */
   RUN.pareja = function (m) {
-    var a = S.players.find(function (p) { return partnerOf(p); }) || S.players[0];
-    var bb = partnerOf(a) || S.players.find(function (p) { return p !== a; });
-    var opts = function (selId) { return S.players.map(function (p) { return '<option value="' + p.id + '"' + (p.id === selId ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join(''); };
-    openSheet('<h2>Pareja</h2><p>Solo vosotros dos. Nada de cosas de grupo.</p>' +
-      '<div class="row"><label for="pa">Uno</label><select id="pa">' + opts(a.id) + '</select></div>' +
-      '<div class="row"><label for="pb">Otro</label><select id="pb">' + opts(bb.id) + '</select></div>' +
-      '<div class="row"><label>Nivel</label>' + seg('pl', [['sube', 'Subiendo'], ['romantico', 'Romántico'], ['picante', 'Picante'], ['fuego', 'Fuego']], 'sube') + '</div>' +
-      '<div class="row" id="subrow"></div>' +
-      '<div class="btns"><button class="btn ink big" id="go">Empezar</button></div>',
+    var list = act();
+    var a = list.find(function (p) { var q = partnerOf(p); return q && q.on !== false; }) || list[0];
+    var sel = [a.id, (partnerOf(a) && partnerOf(a).on !== false ? partnerOf(a) : list.find(function (p) { return p !== a; })).id];
+    var lv = 'sube';
+    sheet('<h2>Pareja</h2><p class="note">Elige a los dos. Nada de cosas de grupo.</p>' +
+      '<div class="f"><div class="opts" id="pp">' + list.map(function (p) { return '<button type="button" data-pp="' + p.id + '" aria-pressed="' + (sel.indexOf(p.id) > -1) + '">' + avatar(p) + esc(p.name) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="f"><span class="l">Nivel</span>' + seg('pl', [['sube', 'Subiendo'], ['romantico', 'Romántico'], ['picante', 'Picante'], ['fuego', 'Fuego']], lv) + '</div>' +
+      '<div class="acts"><button class="btn brand" id="go">Empezar</button></div>',
       function (sh) {
-        var lv = 'sube';
         bindSeg(sh, 'pl', function (v) { lv = v; });
-        function subs() {
-          var A = byId(sh.querySelector('#pa').value), B = byId(sh.querySelector('#pb').value);
-          sh.querySelector('#subrow').innerHTML = [A, B].filter(function (p, i, arr) { return p && arr.indexOf(p) === i; }).map(function (p) {
-            return '<label class="toggle" style="font-size:14px"><input type="checkbox" data-sub="' + p.id + '"' + (p.sub ? ' checked' : '') + '> A ' + esc(p.name) + ' le va que le dominen</label>';
-          }).join('');
-        }
-        sh.querySelector('#pa').onchange = subs; sh.querySelector('#pb').onchange = subs; subs();
-        sh.querySelector('#go').onclick = function () {
-          var A = byId(sh.querySelector('#pa').value), B = byId(sh.querySelector('#pb').value);
-          if (!A || !B || A === B) return toast('Elige a dos personas distintas');
-          sh.querySelectorAll('[data-sub]').forEach(function (el) { byId(el.dataset.sub).sub = el.checked; });
-          save(); closeSheet(); playPareja(m, [A, B], lv);
+        $$('[data-pp]', sh).forEach(function (el) {
+          el.onclick = function () {
+            var id = el.dataset.pp, i = sel.indexOf(id);
+            if (i > -1) sel.splice(i, 1); else { sel.push(id); if (sel.length > 2) sel.shift(); }
+            $$('[data-pp]', sh).forEach(function (x) { x.setAttribute('aria-pressed', sel.indexOf(x.dataset.pp) > -1); }); SFX.tap();
+          };
+        });
+        $('#go', sh).onclick = function () {
+          if (sel.length !== 2) return toast('Elige a dos personas');
+          closeLayer(); playPareja(m, sel.map(byId), lv);
         };
       });
   };
-  var pairNow = null;
   function playPareja(m, two, lv) {
     var tiers = ['romantico', 'picante', 'fuego'], tier = lv === 'sube' ? 0 : tiers.indexOf(lv);
     var mk = function (t) { return GS.pareja[tiers[t]].map(function (raw) { return { raw: raw, src: ['Romántico', 'Picante', 'Fuego'][t], couple: '__pair' }; }); };
     pairNow = two; cleanups.push(function () { pairNow = null; });
-    CardGame(m, {
-      title: two[0].name + ' y ' + two[1].name, back: '#e3135f', players: two,
+    deckGame(m, {
+      title: two[0].name + ' y ' + two[1].name, players: two, events: 'pareja',
       items: function () { return mk(tier); },
       ramp: lv === 'sube' ? function (drawn) {
         var want = Math.min(2, Math.floor(drawn / 12));
@@ -616,111 +737,111 @@
     });
   }
 
-  /* VERDAD O RETO */
+  /* VERDAD O RETO (alterno obligatorio) */
   function vorPools(lv) {
     if (lv === 'suave') return { v: itemsOf(['verdades']), r: itemsOf(['retos']) };
     if (lv === 'picante') return { v: itemsOf(['verdades18']), r: itemsOf(['retos18']) };
     var v = itemsOf(['verdades18']), r = [];
-    ['guarreo', 'xxx'].forEach(function (id) {
-      itemsOf([id]).forEach(function (it) { var t = parse(it.raw).type; if (t === 'Q') v.push(it); else if (t === 'R') r.push(it); });
-    });
+    ['guarreo', 'xxx'].forEach(function (id) { itemsOf([id]).forEach(function (it) { var t = parse(it.raw).type; if (t === 'Q') v.push(it); else if (t === 'R') r.push(it); }); });
     return { v: v, r: r };
   }
+  function forced(A) { var l = lastChoice[A.id]; return l === 'v' ? 'r' : l === 'r' ? 'v' : null; }
   RUN.verdad = function (m) {
-    var lv = 'suave', pools = vorPools(lv), bags = { v: new Bag(pools.v), r: new Bag(pools.r) }, turn = rnd(S.players.length);
-    gameShell(m, {
-      levels: [['suave', 'Suave'], ['picante', 'Picante'], ['18', '+18']], level: lv, back: '#ff3b2f',
-      onLevel: function (v) {
-        var go = function () { lv = v; pools = vorPools(lv); bags = { v: new Bag(pools.v), r: new Bag(pools.r) }; choose(); };
-        if (v !== 'suave' && !hotSeen) hotSheet(null, go); else go();
-      }
+    var lv = 'suave', pools = vorPools(lv), bags = { v: new Bag(pools.v), r: new Bag(pools.r) }, list = act(), turn = rnd(list.length);
+    shell(m, {
+      levels: [['suave', 'Suave'], ['picante', 'Picante'], ['18', '+18']], level: lv,
+      onLevel: function (v) { var go = function () { lv = v; pools = vorPools(lv); bags = { v: new Bag(pools.v), r: new Bag(pools.r) }; choose(); }; if (v !== 'suave' && !hotSeen) hotIntro(null, go); else go(); }
     });
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts');
+    var stage = $('#stage'), ctrls = $('#ctrls');
     function choose() {
-      var A = S.players[turn];
-      app.querySelector('#turn').innerHTML = turnHTML(A);
-      stage.innerHTML = '<div class="choice"><button style="background:#fffaf2" data-c="v">' + modeIcon('salseo') + 'Verdad</button><button style="background:#ffd23f" data-c="r">' + modeIcon('previa') + 'Reto</button></div>';
-      acts.innerHTML = ''; app.querySelector('#hint').textContent = 'Elige antes de ver la carta';
-      stage.querySelectorAll('[data-c]').forEach(function (el) { el.onclick = function () { reveal(el.dataset.c); }; });
+      var A = list[turn], f = forced(A);
+      $('#who').innerHTML = whoPill(A);
+      stage.innerHTML = '<div class="choice">' +
+        '<button data-c="v" style="background:linear-gradient(150deg,#3d7bff,#1e3a8a)"' + (f === 'r' ? ' disabled class="locked"' : '') + '>' + modeIcon('verdad') + 'Verdad' + (f === 'r' ? '<small>La última fue verdad</small>' : '') + '</button>' +
+        '<button data-c="r" style="background:linear-gradient(150deg,#ff2e63,#9f1239)"' + (f === 'v' ? ' disabled class="locked"' : '') + '>' + modeIcon('previa') + 'Reto' + (f === 'v' ? '<small>La última fue reto</small>' : '') + '</button></div>';
+      ctrls.innerHTML = ''; $('#hint').textContent = f ? 'Esta vez toca ' + (f === 'v' ? 'verdad' : 'reto') + ' sí o sí' : 'Elige antes de ver la carta';
+      $$('[data-c]', stage).forEach(function (el) { el.onclick = function () { if (!el.disabled) reveal(el.dataset.c); }; });
     }
     function reveal(k) {
-      var A = S.players[turn], c = drawFor(bags[k], A);
-      c.label = k === 'v' ? 'Verdad' : 'Reto'; c.color = k === 'v' ? '#9fd3ff' : '#ff6b5e'; c.src = ['Suave', 'Picante', '+18'][['suave', 'picante', '18'].indexOf(lv)];
-      stage.innerHTML = '<div class="deck"><div class="under u2"></div><div class="under u1"></div>' + cardHTML(c, false) + '</div>';
-      var el = stage.querySelector('.card'); requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('flipped'); }); }); SFX.flip();
-      acts.innerHTML = '<div class="actions two"><button class="btn" data-a="pass">Paso · bebo</button><button class="btn ink" data-a="next">Siguiente</button></div>';
-      app.querySelector('#hint').textContent = '';
-      acts.querySelector('[data-a="pass"]').onclick = function () { toast(A.name + ' pasa y bebe ' + sipsTxt(sipsN(2))); SFX.bad(); nextP(); };
-      acts.querySelector('[data-a="next"]').onclick = nextP;
+      var A = list[turn], c = drawFor(bags[k], A);
+      lastChoice[A.id] = k;
+      c.label = k === 'v' ? 'Verdad' : 'Reto'; c.type = k === 'v' ? 'Q' : 'R'; c.color = k === 'v' ? '#3d7bff' : '#ff2e63'; c.src = { suave: 'Suave', picante: 'Picante', '18': '+18' }[lv]; c.pass = false;
+      stage.innerHTML = '<div class="deck"><div class="ghost g2"></div><div class="ghost g1"></div></div>';
+      var el = cardEl(c, m); $('.deck', stage).appendChild(el);
+      requestAnimationFrame(function () { fitText(el); requestAnimationFrame(function () { el.classList.add('on'); }); }); SFX.flip();
+      ctrls.innerHTML = '<div class="ctrls"><button class="btn" data-a="pass">Paso · bebo</button><button class="btn pri" data-a="next">Siguiente' + icon('next') + '</button></div>';
+      $('#hint').textContent = '';
+      $('[data-a="pass"]').onclick = function () { toast(A.name + ' pasa y bebe ' + sipsTxt(sipsN(2))); SFX.bad(); nextP(); };
+      $('[data-a="next"]').onclick = nextP;
     }
-    function nextP() { turn = (turn + 1) % S.players.length; choose(); }
-    onKey(function (e) { if (e.key === 'Escape') { cleanup(); renderHome(); } });
+    function nextP() { turn = (turn + 1) % list.length; choose(); }
+    onKey(function (e) { if (e.key === 'Escape') exit(); });
     choose();
   };
 
   /* MÁS PROBABLE */
   RUN.probable = function (m) {
-    var lv = 'normal', bag;
-    function mkBag() { bag = new Bag(lv === 'normal' ? GS.masProbable : lv === '18' ? GS.masProbablePicante : GS.masProbable.concat(GS.masProbablePicante)); }
-    mkBag();
-    gameShell(m, { levels: [['normal', 'Normal'], ['mix', 'Las dos'], ['18', '+18']], level: lv, onLevel: function (v) { lv = v; mkBag(); ask(); } });
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts');
-    app.querySelector('#turn').innerHTML = '';
+    var lv = 'normal', bag, list = act();
+    function mk() { bag = new Bag(lv === 'normal' ? GS.masProbable : lv === '18' ? GS.masProbablePicante : GS.masProbable.concat(GS.masProbablePicante)); }
+    mk();
+    shell(m, { levels: [['normal', 'Normal'], ['mix', 'Las dos'], ['18', '+18']], level: lv, onLevel: function (v) { lv = v; mk(); ask(); } });
+    var stage = $('#stage'), ctrls = $('#ctrls');
     function ask() {
       var q = bag.draw();
-      stage.innerHTML = '<div class="vote"><div class="q result-pop">' + esc(q) + '</div></div>';
-      acts.innerHTML = '<div class="actions one"><button class="btn ink big" data-a="go">¡A la de tres!</button></div>';
-      app.querySelector('#hint').textContent = 'Todos señaláis a la vez';
-      acts.querySelector('[data-a="go"]').onclick = function () { count(q); };
+      $('#who').innerHTML = '<span class="pill plain">Todos a la vez</span>';
+      stage.innerHTML = '<div class="col"><div class="panel pop"><small>¿Quién es más probable…?</small><div class="big">' + esc(q.replace(/^¿Quién es más probable que /, '…que ')) + '</div></div></div>';
+      ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri" data-a="go">¡A la de tres!</button></div>';
+      $('#hint').textContent = 'Todos señaláis a la vez';
+      $('[data-a="go"]').onclick = function () { count(q); };
       SFX.flip();
     }
     async function count(q) {
-      acts.innerHTML = '';
-      for (var n = 3; n > 0; n--) { stage.innerHTML = '<div class="vote"><div class="count">' + n + '</div></div>'; SFX.tick(n === 1); await wait(650); }
-      stage.innerHTML = '<div class="vote"><div class="count" style="font-size:64px">¡Señalad!</div></div>'; SFX.alarm(); await wait(900);
-      stage.innerHTML = '<div class="vote"><div class="q" style="font-size:18px">' + esc(q) + '</div><p style="font-weight:900;margin:0;color:var(--title)">¿Quién se ha llevado más dedos? Si hay empate, marca a todos.</p><div class="pgrid">' +
-        S.players.map(function (p) { return '<button class="pbtn" data-p="' + p.id + '" aria-pressed="false"><i style="background:' + p.color + '"></i>' + esc(p.name) + '</button>'; }).join('') + '</div></div>';
-      acts.innerHTML = '<div class="actions one"><button class="btn ink" data-a="ok">Que beban</button></div>';
-      stage.querySelectorAll('[data-p]').forEach(function (el) { el.onclick = function () { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); SFX.tap(); }; });
-      acts.querySelector('[data-a="ok"]').onclick = function () {
-        var who = Array.prototype.filter.call(stage.querySelectorAll('[data-p]'), function (el) { return el.getAttribute('aria-pressed') === 'true'; }).map(function (el) { return byId(el.dataset.p).name; });
-        if (who.length) toast(who.join(', ') + ' bebe' + (who.length > 1 ? 'n ' : ' ') + sipsTxt(sipsN(1)));
+      ctrls.innerHTML = '';
+      for (var n = 3; n > 0; n--) { stage.innerHTML = '<div class="col"><div class="count">' + n + '</div></div>'; SFX.tick(n === 1); await wait(650); }
+      stage.innerHTML = '<div class="col"><div class="count" style="font-size:clamp(40px,14cqw,90px)">¡Señalad!</div></div>'; SFX.alarm(); await wait(900);
+      stage.innerHTML = '<div class="col"><p style="font-weight:800;text-align:center">¿Quién se ha llevado más dedos? Si hay empate, marca a todos.</p><div class="pgrid">' +
+        list.map(function (p) { return '<button class="pb" data-p="' + p.id + '" aria-pressed="false">' + avatar(p) + '<span>' + esc(p.name) + '</span></button>'; }).join('') + '</div></div>';
+      ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri" data-a="ok">Que beban</button></div>';
+      $$('[data-p]', stage).forEach(function (el) { el.onclick = function () { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); SFX.tap(); }; });
+      $('[data-a="ok"]').onclick = function () {
+        var who = $$('[data-p][aria-pressed="true"]', stage).map(function (el) { return byId(el.dataset.p).name; });
+        if (who.length) toast(who.join(', ') + (who.length > 1 ? ' beben ' : ' bebe ') + sipsTxt(sipsN(1)));
         ask();
       };
     }
-    onKey(function (e) { if (e.key === 'Escape') { cleanup(); renderHome(); } });
+    onKey(function (e) { if (e.key === 'Escape') exit(); });
     ask();
   };
 
   /* BOMBA */
   RUN.bomba = function (m) {
-    gameShell(m, {});
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts'), bag = new Bag(GS.bomba), timer = null, topic = bag.draw();
-    app.querySelector('#turn').innerHTML = '';
+    shell(m, {});
+    var stage = $('#stage'), ctrls = $('#ctrls'), bag = new Bag(GS.bomba), timer = null, topic = bag.draw();
     cleanups.push(function () { clearTimeout(timer); });
     function bombSVG(lit) {
-      return '<svg class="bomb' + (lit ? ' tick' : '') + '" viewBox="0 0 200 200"><circle cx="92" cy="118" r="66" fill="#3a2f2b" stroke="' + '#fffaf2' + '" stroke-width="7"/>' +
-        '<rect x="112" y="40" width="34" height="30" rx="6" transform="rotate(35 129 55)" fill="#5a4c46" stroke="#fffaf2" stroke-width="7"/>' +
-        '<path d="M140 42c14-16 30-12 34 2" fill="none" stroke="#fffaf2" stroke-width="7" stroke-linecap="round"/>' +
-        (lit ? '<g class="spark" style="transform-origin:176px 40px"><path d="M176 22v36M158 40h36M164 28l24 24M188 28l-24 24" stroke="#ffd23f" stroke-width="7" stroke-linecap="round"/></g>' : '') +
-        '<path d="M58 96c6-14 18-22 30-24" fill="none" stroke="#fffaf2" stroke-width="8" stroke-linecap="round" opacity=".6"/></svg>';
+      return '<svg class="bomb' + (lit ? ' lit' : '') + '" viewBox="0 0 200 200"><defs><radialGradient id="bg1" cx=".35" cy=".35" r=".75"><stop offset="0" stop-color="#6b6270"/><stop offset=".55" stop-color="#2c2630"/><stop offset="1" stop-color="#0f0c12"/></radialGradient></defs>' +
+        '<ellipse cx="96" cy="186" rx="56" ry="8" fill="rgba(0,0,0,.35)"/><circle cx="96" cy="116" r="66" fill="url(#bg1)"/>' +
+        '<rect x="114" y="40" width="34" height="28" rx="6" transform="rotate(35 131 54)" fill="#4b4350"/><path d="M142 40c14-16 30-12 34 2" fill="none" stroke="#c9b89a" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M58 92c8-16 20-24 34-26" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".35"/>' +
+        (lit ? '<g class="spark"><circle cx="170" cy="34" r="9" fill="#fff3c4"/><path d="M170 14v40M150 34h40M156 20l28 28M184 20l-28 28" stroke="#ffc93c" stroke-width="5" stroke-linecap="round"/></g>' : '') + '</svg>';
     }
     function idle() {
-      stage.innerHTML = '<div class="bomb-wrap">' + bombSVG(false) + '<div class="topic"><small>Tema</small>' + esc(topic) + '</div></div>';
-      acts.innerHTML = '<div class="actions two"><button class="btn" data-a="other">Otro tema</button><button class="btn sun big" data-a="go">Encender mecha</button></div>';
-      app.querySelector('#hint').textContent = 'Di algo del tema y pasa el móvil';
-      acts.querySelector('[data-a="other"]').onclick = function () { topic = bag.draw(); idle(); SFX.tap(); };
-      acts.querySelector('[data-a="go"]').onclick = lit;
+      $('#who').innerHTML = '<span class="pill plain">Pasa el móvil al de tu derecha</span>';
+      stage.innerHTML = '<div class="col">' + bombSVG(false) + '<div class="panel"><small>Tema</small><div class="big">' + esc(topic) + '</div></div></div>';
+      ctrls.innerHTML = '<div class="ctrls"><button class="btn" data-a="other">Otro tema</button><button class="btn pri" data-a="go">Encender mecha</button></div>';
+      $('#hint').textContent = '';
+      $('[data-a="other"]').onclick = function () { topic = bag.draw(); idle(); SFX.tap(); };
+      $('[data-a="go"]').onclick = lit;
     }
     function lit() {
-      var total = 22000 + rnd(30000), t0 = Date.now();
-      stage.innerHTML = '<div class="bomb-wrap">' + bombSVG(true) + '<div class="topic"><small>Tema</small>' + esc(topic) + '</div></div>';
-      acts.innerHTML = '<div class="actions one"><button class="btn big" disabled>¡Di algo y pásalo!</button></div>';
-      var bomb = stage.querySelector('.bomb');
+      var total = 20000 + rnd(30000), t0 = Date.now();
+      stage.innerHTML = '<div class="col">' + bombSVG(true) + '<div class="panel"><small>Tema</small><div class="big">' + esc(topic) + '</div></div></div>';
+      ctrls.innerHTML = '<div class="ctrls one"><button class="btn" disabled>¡Di algo y pásalo!</button></div>';
+      var bomb = $('.bomb', stage);
       (function loop() {
-        var el = Date.now() - t0, k = el / total;
+        var k = (Date.now() - t0) / total;
         if (k >= 1) return boom();
-        var period = Math.max(140, 900 - k * 780);
+        var period = Math.max(130, 900 - k * 790);
         bomb.style.setProperty('--t', period * 2 + 'ms');
         SFX.tick(k > .75);
         timer = setTimeout(loop, period);
@@ -728,144 +849,163 @@
     }
     function boom() {
       SFX.boom();
-      var ov = document.createElement('div'); ov.className = 'boom'; ov.innerHTML = '<div style="text-align:center"><h2>¡BUM!</h2><p style="font-weight:900;font-size:22px;margin:10px 20px">Quien tenga el móvil bebe ' + sipsTxt(sipsN(2)) + '.</p><button class="btn ink big" style="margin-top:18px">Otra ronda</button></div>';
-      document.body.appendChild(ov); app.classList.add('shake'); setTimeout(function () { app.classList.remove('shake'); }, 600);
+      var ov = document.createElement('div'); ov.className = 'flash';
+      ov.innerHTML = '<div><h2>¡BUM!</h2><p>Quien tenga el móvil bebe ' + sipsTxt(sipsN(2)) + '.</p><button class="btn pri" style="min-width:220px">Otra ronda</button></div>';
+      document.body.appendChild(ov); app.classList.add('shake'); setTimeout(function () { app.classList.remove('shake'); }, 500);
       ov.querySelector('button').onclick = function () { ov.remove(); topic = bag.draw(); idle(); };
-      cleanups.push(function () { ov.remove(); });
     }
+    onKey(function (e) { if (e.key === 'Escape') exit(); });
     idle();
   };
 
   /* IMPOSTOR */
   RUN.impostor = function (m) {
-    var cats = GS.impostor;
-    openSheet('<h2>El Impostor</h2>' +
-      '<div class="row"><label>Categoría</label><select id="ic"><option value="-1">Aleatoria</option>' + cats.map(function (c, i) { return '<option value="' + i + '">' + esc(c[0]) + '</option>'; }).join('') + '</select></div>' +
-      '<div class="row"><label>Impostores</label>' + seg('in', [['1', 'Uno'], ['2', 'Dos']], '1') + '</div>' +
-      '<div class="row"><label class="toggle"><input type="checkbox" id="ih" checked> El impostor ve la categoría como pista</label></div>' +
-      '<div class="btns"><button class="btn ink big" id="go">Repartir</button></div>',
+    var cats = GS.impostor, n = 1, ci = -1, hint = true;
+    sheet('<h2>El Impostor</h2>' +
+      '<div class="f"><span class="l">Categoría</span><div class="opts" id="ic"><button type="button" data-ci="-1" aria-pressed="true">Aleatoria</button>' + cats.map(function (c, i) { return '<button type="button" data-ci="' + i + '" aria-pressed="false">' + esc(c[0]) + '</button>'; }).join('') + '</div></div>' +
+      '<div class="f"><span class="l">Impostores</span>' + seg('in', [['1', 'Uno'], ['2', 'Dos']], '1') + '</div>' +
+      '<label class="line"><span>El impostor ve la categoría<small>Una pista para que pueda disimular.</small></span><input type="checkbox" class="sw" id="ih" checked></label>' +
+      '<div class="acts"><button class="btn brand" id="go">Repartir</button></div>',
       function (sh) {
-        var n = 1; bindSeg(sh, 'in', function (v) { n = +v; });
-        sh.querySelector('#go').onclick = function () {
-          if (n === 2 && S.players.length < 5) return toast('Con dos impostores hacen falta 5 jugadores');
-          var ci = +sh.querySelector('#ic').value; if (ci < 0) ci = rnd(cats.length);
-          var hint = sh.querySelector('#ih').checked; closeSheet();
-          playImpostor(m, cats[ci][0], pick(cats[ci][1]), n, hint);
+        bindSeg(sh, 'in', function (v) { n = +v; });
+        $$('[data-ci]', sh).forEach(function (el) { el.onclick = function () { ci = +el.dataset.ci; $$('[data-ci]', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === el); }); SFX.tap(); }; });
+        $('#go', sh).onclick = function () {
+          if (n === 2 && act().length < 5) return toast('Con dos impostores hacen falta 5 jugadores');
+          var c = ci < 0 ? rnd(cats.length) : ci; hint = $('#ih', sh).checked; closeLayer();
+          playImpostor(m, cats[c][0], pick(cats[c][1]), n, hint);
         };
       });
   };
   function playImpostor(m, cat, word, n, hint) {
-    gameShell(m, { back: '#140e0c' });
-    var order = shuffle(S.players), imps = shuffle(S.players).slice(0, n).map(function (p) { return p.id; }), i = 0;
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts'), timer = null;
+    shell(m, {});
+    var list = act(), order = shuffle(list), imps = shuffle(list).slice(0, n).map(function (p) { return p.id; }), i = 0;
+    var stage = $('#stage'), ctrls = $('#ctrls'), timer = null;
     cleanups.push(function () { clearInterval(timer); });
     function hand() {
       if (i >= order.length) return talk();
       var p = order[i];
-      app.querySelector('#turn').innerHTML = turnHTML(p, 'Pásale el móvil a');
-      stage.innerHTML = '<div class="secret">' + modeIcon('impostor') + '<div class="word" style="font-size:30px">Solo ' + esc(p.name) + '</div><p style="font-weight:800;margin:0">Toca para ver tu palabra</p></div>';
-      acts.innerHTML = ''; app.querySelector('#hint').textContent = (i + 1) + ' de ' + order.length;
-      stage.querySelector('.secret').onclick = function () {
+      $('#who').innerHTML = whoPill(p, 'Pásale el móvil a');
+      stage.innerHTML = '<div class="secret">' + modeIcon('impostor') + '<div class="w">Solo ' + esc(p.name) + '</div><p>Toca para ver tu palabra</p></div>';
+      ctrls.innerHTML = ''; $('#hint').textContent = (i + 1) + ' de ' + order.length;
+      $('.secret', stage).onclick = function () {
         var imp = imps.indexOf(p.id) > -1;
-        this.classList.add('open'); SFX.flip();
-        this.innerHTML = imp ? '<div class="word imp">IMPOSTOR</div><p style="font-weight:800;margin:0">' + (hint ? 'Categoría: ' + esc(cat) + '. ' : '') + 'Disimula.</p>'
-          : '<p style="font-weight:800;margin:0">' + esc(cat) + '</p><div class="word">' + esc(word) + '</div>';
-        acts.innerHTML = '<div class="actions one"><button class="btn ink big">Ocultar y pasar</button></div>';
-        acts.querySelector('button').onclick = function () { i++; hand(); };
-        this.onclick = null;
+        this.classList.add('open'); SFX.flip(); this.onclick = null;
+        this.innerHTML = imp ? '<div class="w imp">IMPOSTOR</div><p>' + (hint ? 'Categoría: ' + esc(cat) + '. ' : '') + 'Disimula.</p>' : '<p>' + esc(cat) + '</p><div class="w">' + esc(word) + '</div>';
+        ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri">Ocultar y pasar</button></div>';
+        $('button', ctrls).onclick = function () { i++; hand(); };
       };
     }
     function talk() {
-      var first = pick(S.players), left = 120;
-      app.querySelector('#turn').innerHTML = turnHTML(first, 'Empieza');
-      stage.innerHTML = '<div class="center-col"><div class="timer" id="tm">2:00</div><div class="topic">Por turnos, cada uno dice una pista de una palabra. Sin decirla.</div></div>';
-      acts.innerHTML = '<div class="actions one"><button class="btn ink big">Votar ya</button></div>';
-      app.querySelector('#hint').textContent = '';
+      var first = pick(list), left = 120;
+      $('#who').innerHTML = whoPill(first, 'Empieza');
+      stage.innerHTML = '<div class="col"><div class="timer" id="tm">2:00</div><div class="panel"><div class="big" style="font-size:19px">Por turnos, cada uno dice una pista de una palabra. Sin decirla.</div></div></div>';
+      ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri">Votar ya</button></div>'; $('#hint').textContent = '';
       timer = setInterval(function () {
-        left--; var t = app.querySelector('#tm'); if (!t) return clearInterval(timer);
+        left--; var t = $('#tm'); if (!t) return clearInterval(timer);
         t.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
         if (left <= 10 && left > 0) SFX.tick(true);
         if (left <= 0) { clearInterval(timer); SFX.alarm(); vote(); }
       }, 1000);
-      acts.querySelector('button').onclick = function () { clearInterval(timer); vote(); };
+      $('button', ctrls).onclick = function () { clearInterval(timer); vote(); };
     }
     function vote() {
-      app.querySelector('#turn').innerHTML = '';
-      stage.innerHTML = '<div class="vote"><div class="q">¿Quién es ' + (n > 1 ? 'impostor? Marca a dos.' : 'el impostor?') + '</div><div class="pgrid">' +
-        S.players.map(function (p) { return '<button class="pbtn" data-p="' + p.id + '" aria-pressed="false"><i style="background:' + p.color + '"></i>' + esc(p.name) + '</button>'; }).join('') + '</div></div>';
-      acts.innerHTML = '<div class="actions one"><button class="btn ink big">Desvelar</button></div>';
-      stage.querySelectorAll('[data-p]').forEach(function (el) { el.onclick = function () { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); SFX.tap(); }; });
-      acts.querySelector('button').onclick = function () {
-        var chosen = Array.prototype.filter.call(stage.querySelectorAll('[data-p]'), function (el) { return el.getAttribute('aria-pressed') === 'true'; }).map(function (el) { return el.dataset.p; });
-        var hit = imps.every(function (id) { return chosen.indexOf(id) > -1; }) && chosen.length === imps.length;
+      $('#who').innerHTML = '<span class="pill plain">' + (n > 1 ? 'Marcad a dos' : '¿Quién es?') + '</span>';
+      stage.innerHTML = '<div class="col"><div class="pgrid">' + list.map(function (p) { return '<button class="pb" data-p="' + p.id + '" aria-pressed="false">' + avatar(p) + '<span>' + esc(p.name) + '</span></button>'; }).join('') + '</div></div>';
+      ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri">Desvelar</button></div>';
+      $$('[data-p]', stage).forEach(function (el) { el.onclick = function () { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); SFX.tap(); }; });
+      $('button', ctrls).onclick = function () {
+        var chosen = $$('[data-p][aria-pressed="true"]', stage).map(function (el) { return el.dataset.p; });
+        var hit = chosen.length === imps.length && imps.every(function (id) { return chosen.indexOf(id) > -1; });
         var names = imps.map(function (id) { return byId(id).name; }).join(' y ');
         if (hit) { SFX.win(); confetti(); } else SFX.bad();
-        stage.innerHTML = '<div class="secret open"><p style="font-weight:800;margin:0">La palabra era</p><div class="word">' + esc(word) + '</div><p style="font-weight:900;font-size:20px;margin:0">' +
+        stage.innerHTML = '<div class="secret open pop"><p>La palabra era</p><div class="w">' + esc(word) + '</div><p style="font-size:19px;opacity:1">' +
           (hit ? '¡Pillado! ' + esc(names) + ' bebe ' + sipsTxt(sipsN(2)) + '.' : 'Era ' + esc(names) + '. Todos los demás beben ' + sipsTxt(sipsN(1)) + '.') + '</p></div>';
-        acts.innerHTML = '<div class="actions two"><button class="btn" data-a="home">Salir</button><button class="btn ink" data-a="again">Otra ronda</button></div>';
-        acts.querySelector('[data-a="home"]').onclick = function () { cleanup(); renderHome(); };
-        acts.querySelector('[data-a="again"]').onclick = function () { cleanup(); RUN.impostor(m); };
+        ctrls.innerHTML = '<div class="ctrls"><button class="btn" data-a="home">Salir</button><button class="btn pri" data-a="again">Otra ronda</button></div>';
+        $('[data-a="home"]').onclick = exit;
+        $('[data-a="again"]').onclick = function () { cleanup(); RUN.impostor(m); };
       };
     }
     hand();
   }
 
-  /* BOTELLA 3D */
+  /* BOTELLA */
   RUN.botella = function (m) {
-    var lv = 'suave', rot = 0, spinning = false, pools = vorPools(lv), bags = { v: new Bag(pools.v), r: new Bag(pools.r) };
-    gameShell(m, {
-      levels: [['suave', 'Suave'], ['picante', 'Picante'], ['18', '+18']], level: lv,
-      onLevel: function (v) { var go = function () { lv = v; pools = vorPools(lv); bags = { v: new Bag(pools.v), r: new Bag(pools.r) }; }; if (v !== 'suave' && !hotSeen) hotSheet(null, go); else go(); }
-    });
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts'), n = S.players.length;
-    app.querySelector('#turn').innerHTML = '';
-    stage.innerHTML = '<div class="table3d"><div class="table-top">' + S.players.map(function (p, k) {
-      var a = (-90 + k * 360 / n) * Math.PI / 180;
-      return '<div class="seat" data-k="' + k + '" style="left:' + (50 + Math.cos(a) * 41) + '%;top:' + (50 + Math.sin(a) * 41) + '%"><span style="border-color:' + INK + ';box-shadow:2px 2px 0 ' + p.color + ',4px 4px 0 ' + INK + '">' + esc(p.name) + '</span></div>';
+    var lv = 'suave', rot = 0, spinning = false, pools = vorPools(lv), bags = { v: new Bag(pools.v), r: new Bag(pools.r) }, list = act(), n = list.length;
+    shell(m, { levels: [['suave', 'Suave'], ['picante', 'Picante'], ['18', '+18']], level: lv,
+      onLevel: function (v) { var go = function () { lv = v; pools = vorPools(lv); bags = { v: new Bag(pools.v), r: new Bag(pools.r) }; }; if (v !== 'suave' && !hotSeen) hotIntro(null, go); else go(); } });
+    var stage = $('#stage'), ctrls = $('#ctrls');
+    $('#who').innerHTML = '<span class="pill plain">Gira y a quien apunte</span>';
+    stage.innerHTML = '<div class="tscene"><div class="table">' + list.map(function (p, k) {
+      var a = (k * 360 / n) * Math.PI / 180;
+      return '<div class="seat" data-k="' + k + '" style="left:' + (50 + Math.sin(a) * 40) + '%;top:' + (50 - Math.cos(a) * 40) + '%"><div class="lift">' + avatar(p) + '<span>' + esc(p.name) + '</span></div></div>';
     }).join('') +
-      '<div class="bottle" id="btl"><svg viewBox="0 0 200 52"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ee0a2"/><stop offset=".45" stop-color="#2f9e5b"/><stop offset="1" stop-color="#14532f"/></linearGradient></defs>' +
-      '<path d="M8 8h104c14 0 22 8 34 10h34c4 0 6 3 6 8s-2 8-6 8h-34c-12 2-20 10-34 10H8c-4 0-6-3-6-7V15c0-4 2-7 6-7Z" fill="url(#gl)" stroke="' + INK + '" stroke-width="3.5" stroke-linejoin="round"/>' +
-      '<rect x="180" y="16" width="14" height="20" rx="3" fill="#ffd23f" stroke="' + INK + '" stroke-width="3.5"/><rect x="26" y="12" width="56" height="28" rx="4" fill="#fffaf2" stroke="' + INK + '" stroke-width="3"/>' +
-      '<text x="54" y="31" text-anchor="middle" font-family="Bowlby One,Arial Black" font-size="13" fill="' + INK + '">G-SHOT</text><path d="M12 14h90" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55"/></svg></div></div></div>';
-    acts.innerHTML = '<div class="actions one"><button class="btn sun big" data-a="spin">Girar la botella</button></div>';
-    app.querySelector('#hint').textContent = 'O toca la mesa';
-    var btl = stage.querySelector('#btl');
-    btl.style.transform = 'rotate(' + rot + 'deg)';
+      '<div class="bottle" id="btl"><svg viewBox="0 0 200 52"><defs><linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9af0bb"/><stop offset=".45" stop-color="#2f9e5b"/><stop offset="1" stop-color="#0f4a29"/></linearGradient></defs>' +
+      '<ellipse cx="100" cy="46" rx="92" ry="6" fill="rgba(0,0,0,.3)"/><path d="M8 8h104c14 0 22 8 34 10h34c4 0 6 3 6 8s-2 8-6 8h-34c-12 2-20 10-34 10H8c-4 0-6-3-6-7V15c0-4 2-7 6-7Z" fill="url(#gl)" stroke="#0b3a20" stroke-width="2.5"/>' +
+      '<rect x="180" y="16" width="14" height="20" rx="3" fill="#ffc93c" stroke="#8a5a00" stroke-width="2"/><rect x="26" y="12" width="56" height="28" rx="4" fill="#fff"/>' +
+      '<text x="54" y="31" text-anchor="middle" font-family="Unbounded,Arial Black" font-weight="800" font-size="11" fill="#16121b">G-SHOT</text><path d="M12 14h90" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/></svg></div></div></div>';
+    ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri" data-a="spin">Girar la botella</button></div>';
+    $('#hint').textContent = 'También puedes tocar la mesa';
+    var btl = $('#btl');
     async function spin() {
       if (spinning) return; spinning = true;
-      stage.querySelectorAll('.seat').forEach(function (s) { s.classList.remove('win'); });
-      var k = rnd(n), target = -90 + k * 360 / n + (Math.random() - .5) * (300 / n) * .5;
-      var curMod = ((rot % 360) + 360) % 360, delta = ((target - curMod) % 360 + 360) % 360;
+      $$('.seat', stage).forEach(function (s) { s.classList.remove('win'); });
+      var k = rnd(n), target = k * 360 / n - 90 + (Math.random() - .5) * (300 / n) * .45;
+      var curMod = ((rot % 360) + 360) % 360, delta = (((target - curMod) % 360) + 360) % 360;
       rot += 360 * (4 + rnd(3)) + delta;
-      btl.style.transform = 'rotate(' + rot + 'deg)'; SFX.spin();
+      btl.style.transform = 'translate(-50%,-50%) rotate(' + rot + 'deg)'; SFX.spin();
       await wait(4300);
-      var seat = stage.querySelector('.seat[data-k="' + k + '"]'); seat.classList.add('win'); SFX.good();
-      var A = S.players[k];
-      var c = await popup({ kind: 'Le toca a ' + A.name, color: A.color, text: b(A) + ', ¿verdad o reto?', buttons: [['Verdad', 'v'], ['Reto', 'r']] });
+      $('.seat[data-k="' + k + '"]', stage).classList.add('win'); SFX.good();
+      var A = list[k], f = forced(A);
+      var c = await modal({ kind: 'Le toca a ' + A.name, color: A.color, text: b(A) + (f ? ', esta vez toca <b>' + (f === 'v' ? 'verdad' : 'reto') + '</b> sí o sí.' : ', ¿verdad o reto?'), buttons: f ? [[f === 'v' ? 'Verdad' : 'Reto', f]] : [['Verdad', 'v'], ['Reto', 'r']] });
+      lastChoice[A.id] = c;
       var card = drawFor(bags[c], A);
-      await popup({ kind: c === 'v' ? 'Verdad' : 'Reto', color: c === 'v' ? '#9fd3ff' : '#ff6b5e', text: card.html, pass: true, who: A });
+      await modal({ kind: c === 'v' ? 'Verdad' : 'Reto', color: c === 'v' ? '#3d7bff' : '#ff2e63', text: card.html, pass: true, who: A });
       spinning = false;
     }
-    acts.querySelector('[data-a="spin"]').onclick = spin;
-    stage.querySelector('.table-top').onclick = spin;
-    onKey(function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); spin(); } if (e.key === 'Escape') { cleanup(); renderHome(); } });
+    $('[data-a="spin"]').onclick = spin;
+    $('.table', stage).onclick = spin;
+    onKey(function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); spin(); } if (e.key === 'Escape') exit(); });
+  };
+
+  /* RULETA */
+  RUN.ruleta = function (m) {
+    var lv = 'fiesta', list = act(), turn = rnd(list.length), st = { rot: 0 }, busy = false;
+    shell(m, { levels: [['fiesta', 'Fiesta'], ['picante', 'Picante'], ['xxx', '+18']], level: lv,
+      onLevel: function (v) { var go = function () { lv = v; draw(); }; if (v !== 'fiesta' && !hotSeen) hotIntro(null, go); else go(); } });
+    var stage = $('#stage'), ctrls = $('#ctrls');
+    function draw() {
+      stage.innerHTML = '<div class="wscene"><div class="wheel-wrap">' + pointerSVG() + '<div class="wheel" id="wh" style="transform:rotate(' + st.rot + 'deg)">' + wheelSVG(GS.ruleta[lv]) + '</div><div class="hub">G</div></div></div>';
+      $('#wh').onclick = spin;
+      who();
+    }
+    function who() { $('#who').innerHTML = whoPill(list[turn], 'Gira'); }
+    ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri" data-a="spin">Girar la ruleta</button></div>';
+    async function spin() {
+      if (busy) return; busy = true;
+      var A = list[turn], k = await spinWheel($('#wh'), GS.ruleta[lv], st);
+      var c = fill({ raw: GS.ruleta[lv][k][1], hot: lv !== 'fiesta', strict: lv === 'xxx' }, A) || { html: b(A) + ' no tiene a nadie compatible para esta: se libra.' };
+      await modal({ kind: GS.ruleta[lv][k][0], color: WCOL[k], text: c.html, pass: true, who: A });
+      turn = (turn + 1) % list.length; who(); busy = false;
+    }
+    $('[data-a="spin"]').onclick = spin;
+    onKey(function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); spin(); } if (e.key === 'Escape') exit(); });
+    draw();
   };
 
   /* DADOS LOCOS */
   RUN.dados = function (m) {
-    gameShell(m, {});
-    setBg('#2b59ff', '#fffaf2');
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts'), turn = rnd(S.players.length), tres = null, busy = false;
-    stage.innerHTML = '<div class="center-col" style="gap:34px"><div class="dice-row" id="dr"></div><div class="dice-result" id="res"><span>Toca los dados o el botón para tirar</span></div></div>';
-    var d1 = GSDice.create({ size: 104 }), d2 = GSDice.create({ size: 104, color: '#ff3b2f', dark: '#c4231a', pip: '#fffaf2' });
-    stage.querySelector('#dr').append(d1.el, d2.el); d1.show(4); d2.show(1);
-    acts.innerHTML = '<div class="actions one"><button class="btn sun big" data-a="roll">Tirar los dados</button></div>';
-    function who() { app.querySelector('#turn').innerHTML = turnHTML(S.players[turn], 'Tira') + (tres ? ' <span class="who" style="margin-left:6px"><i style="background:' + tres.color + '"></i>Tres: ' + esc(tres.name) + '</span>' : ''); }
+    shell(m, {});
+    var stage = $('#stage'), ctrls = $('#ctrls'), list = act(), turn = rnd(list.length), tres = null, busy = false;
+    stage.innerHTML = '<div class="col"><div class="dice-row" id="dr"></div><div class="panel" id="res"><small>Tirada</small><div class="big">Toca los dados para tirar</div></div></div>';
+    var size = Math.max(74, Math.min(120, stage.clientHeight * 0.24, stage.clientWidth * 0.3));
+    var d1 = GSDice.create({ size: size }), d2 = GSDice.create({ size: size, color: '#ff4d4d', dark: '#b91c1c', pip: '#fff' });
+    $('#dr').append(d1.el, d2.el); d1.show(4); d2.show(1);
+    ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri" data-a="roll">Tirar los dados</button></div>';
+    function who() { $('#who').innerHTML = whoPill(list[turn], 'Tira') + (tres ? '<span class="pill">' + avatar(tres) + 'El Tres</span>' : ''); }
     async function roll() {
       if (busy) return; busy = true;
-      var A = S.players[turn], nx = S.players[(turn + 1) % S.players.length], pv = S.players[(turn - 1 + S.players.length) % S.players.length];
-      var r = await Promise.all([d1.roll(), d2.roll()]); var a = r[0] + 1, c = r[1] + 1, sum = a + c, dbl = a === c;
-      var txt;
+      var A = list[turn], nx = list[(turn + 1) % list.length], pv = list[(turn - 1 + list.length) % list.length];
+      var r = await Promise.all([d1.roll(), d2.roll()]); var a = r[0] + 1, c = r[1] + 1, sum = a + c, dbl = a === c, txt;
       switch (sum) {
         case 2: txt = '¡Ojos de serpiente! Todos beben ' + sips(1) + '.'; break;
         case 3: tres = A; txt = b(A) + ' es el nuevo Tres: bebe ' + sips(1) + ' y a partir de ahora bebe cada vez que salga un 3.'; break;
@@ -881,112 +1021,139 @@
       }
       if (tres && sum !== 3 && (a === 3 || c === 3)) txt += ' Ha salido un 3: ' + b(tres) + ' bebe ' + sips(1) + '.';
       if (dbl && sum !== 2 && sum !== 12) txt += ' Dobles: ' + b(A) + ' reparte ' + a + ' tragos y vuelve a tirar.';
-      var res = stage.querySelector('#res'); res.innerHTML = '<div class="result-pop"><small>' + a + ' + ' + c + ' = ' + sum + '</small>' + txt + '</div>';
-      if (!dbl) turn = (turn + 1) % S.players.length;
+      $('#res').innerHTML = '<div class="pop"><small>' + a + ' + ' + c + ' = ' + sum + '</small><div class="big">' + txt + '</div></div>';
+      if (!dbl) turn = (turn + 1) % list.length;
       who(); busy = false;
     }
-    acts.querySelector('[data-a="roll"]').onclick = roll;
-    stage.querySelector('#dr').onclick = roll;
-    onKey(function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); roll(); } if (e.key === 'Escape') { cleanup(); renderHome(); } });
+    $('[data-a="roll"]').onclick = roll; $('#dr').onclick = roll;
+    onKey(function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); roll(); } if (e.key === 'Escape') exit(); });
     who();
   };
 
   /* DADO PICANTE */
   RUN.dadopicante = function (m) {
-    var lv = 'guarreo', turn = rnd(S.players.length), busy = false, timer = null;
-    gameShell(m, { levels: [['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']], level: lv, onLevel: function (v) { lv = v; build(); } });
-    var stage = app.querySelector('#stage'), acts = app.querySelector('#acts'), dice = [];
+    var lv = 'guarreo', list = act(), turn = rnd(list.length), busy = false, timer = null, dice = [];
+    shell(m, { levels: [['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']], level: lv, onLevel: function (v) { lv = v; build(); } });
+    var stage = $('#stage'), ctrls = $('#ctrls');
     cleanups.push(function () { clearInterval(timer); });
-    var COL = { sutil: ['#ffc2d6', '#ffa3c2'], guarreo: ['#e3135f', '#a80c45'], xxx: ['#7d0a2c', '#560518'], bestia: ['#1a0d0e', '#000'] };
+    var COL = { sutil: ['#f9a8d4', '#db2777'], guarreo: ['#ff2e63', '#9f1239'], xxx: ['#9f1239', '#4c0519'], bestia: ['#2a0a0d', '#000'] };
     function build() {
-      setBg(lv === 'bestia' ? '#ff1f3d' : '#fffaf2', INK);
       var f = GS.dadoPicante[lv], n = f[2] ? 3 : 2;
-      stage.innerHTML = '<div class="center-col" style="gap:30px"><div class="dice-row" id="dr"></div><div class="dice-result" id="res"><span>Tira los dados</span></div></div>';
+      stage.innerHTML = '<div class="col"><div class="dice-row" id="dr"></div><div class="panel" id="res"><small>Tirada</small><div class="big">Tira los dados</div></div></div>';
+      var size = Math.max(70, Math.min(n === 3 ? 96 : 116, stage.clientHeight * 0.22, stage.clientWidth * (n === 3 ? .26 : .32)));
       dice = [];
       for (var i = 0; i < n; i++) {
         var light = i === 1;
-        var d = GSDice.create({ faces: f[i], size: n === 3 ? 92 : 108, color: light ? '#fffaf2' : COL[lv][0], dark: light ? '#e7dcc9' : COL[lv][1], pip: light ? INK : '#fffaf2' });
-        d.show(rnd(6)); dice.push(d); stage.querySelector('#dr').appendChild(d.el);
+        var d = GSDice.create({ faces: f[i], size: size, color: light ? '#fff' : COL[lv][0], dark: light ? '#e6dfeb' : COL[lv][1], pip: light ? INK : '#fff' });
+        d.show(rnd(6)); dice.push(d); $('#dr').appendChild(d.el);
       }
-      acts.innerHTML = '<div class="actions one"><button class="btn ink big" data-a="roll">Tirar</button></div>';
-      acts.querySelector('[data-a="roll"]').onclick = roll; stage.querySelector('#dr').onclick = roll;
+      ctrls.innerHTML = '<div class="ctrls one"><button class="btn pri" data-a="roll">Tirar</button></div>';
+      $('[data-a="roll"]').onclick = roll; $('#dr').onclick = roll;
       who();
     }
-    function who() { app.querySelector('#turn').innerHTML = turnHTML(S.players[turn], 'Tira'); }
+    function who() { $('#who').innerHTML = whoPill(list[turn], 'Tira'); }
     async function roll() {
       if (busy) return; busy = true; clearInterval(timer);
-      var A = S.players[turn], strict = lv === 'xxx' || lv === 'bestia';
+      var A = list[turn], strict = lv === 'xxx' || lv === 'bestia';
       var cand = candidates(A, { hot: true, strict: strict }, false);
-      if (!cand.length) { toast('No hay nadie compatible con ' + A.name + '. Pasa turno.'); turn = (turn + 1) % S.players.length; who(); busy = false; return; }
+      if (!cand.length) { toast('No hay nadie compatible con ' + A.name + ': pasa el turno'); turn = (turn + 1) % list.length; who(); busy = false; return; }
       var pa = partnerOf(A), B = pa && cand.indexOf(pa) > -1 ? pa : pick(cand);
       var f = GS.dadoPicante[lv], r = await Promise.all(dice.map(function (d) { return d.roll(); }));
       var secs = { sutil: [10, 15, 20], guarreo: [15, 20, 30], xxx: [30, 45, 60], bestia: [45, 60, 90] }[lv][rnd(3)];
-      var act = esc(f[0][r[0]].toLowerCase()), zone = f[1][r[1]];
-      var what = /^donde/.test(zone) ? act + ' a ' + b(B) + ' ' + esc(zone) : act + ' ' + esc(zone) + ' de ' + b(B);
-      var txt = b(A) + ': ' + what + (f[2] ? ', ' + esc(f[2][r[2]]) : '') + ', durante <span class="sips">' + secs + ' s</span>.';
-      stage.querySelector('#res').innerHTML = '<div class="result-pop">' + txt + '</div>';
-      acts.innerHTML = '<div class="actions"><button class="btn" data-a="pass">Paso · bebo</button><button class="btn sun" data-a="t">Cronómetro</button><button class="btn ink" data-a="n">Siguiente</button></div>';
-      acts.querySelector('[data-a="pass"]').onclick = function () { toast(A.name + ' pasa y bebe ' + sipsTxt(sipsN(2))); nextT(); };
-      acts.querySelector('[data-a="n"]').onclick = nextT;
-      acts.querySelector('[data-a="t"]').onclick = function () {
+      var actn = esc(f[0][r[0]].toLowerCase()), zone = f[1][r[1]];
+      var what = /^donde/.test(zone) ? actn + ' a ' + b(B) + ' ' + esc(zone) : actn + ' ' + esc(zone) + ' de ' + b(B);
+      $('#res').innerHTML = '<div class="pop"><small>' + secs + ' segundos</small><div class="big">' + b(A) + ': ' + what + (f[2] ? ', ' + esc(f[2][r[2]]) : '') + '.</div></div>';
+      ctrls.innerHTML = '<div class="ctrls three"><button class="btn" data-a="pass">Paso</button><button class="btn" data-a="t">' + secs + ' s</button><button class="btn pri" data-a="n">Siguiente</button></div>';
+      $('[data-a="pass"]').onclick = function () { toast(A.name + ' pasa y bebe ' + sipsTxt(sipsN(2))); nextT(); };
+      $('[data-a="n"]').onclick = nextT;
+      $('[data-a="t"]').onclick = function () {
         var left = secs, btn = this; clearInterval(timer); btn.textContent = left + ' s';
-        timer = setInterval(function () { left--; btn.textContent = left > 0 ? left + ' s' : '¡Tiempo!'; if (left <= 3 && left > 0) SFX.tick(true); if (left <= 0) { clearInterval(timer); SFX.alarm(); } }, 1000);
+        timer = setInterval(function () { left--; btn.textContent = left > 0 ? left + ' s' : '¡Ya!'; if (left <= 3 && left > 0) SFX.tick(true); if (left <= 0) { clearInterval(timer); SFX.alarm(); } }, 1000);
       };
       busy = false;
     }
-    function nextT() { clearInterval(timer); turn = (turn + 1) % S.players.length; build(); }
-    onKey(function (e) { if (e.key === 'Escape') { cleanup(); renderHome(); } });
+    function nextT() { clearInterval(timer); turn = (turn + 1) % list.length; build(); }
+    onKey(function (e) { if (e.key === 'Escape') exit(); });
     build();
   };
 
-  /* OCA */
+  /* OCA: nivel, jugadores y fichas */
   RUN.oca = function (m) {
-    openSheet('<h2>La Oca 3D</h2><p>El tablero se reparte de nuevo en cada ronda y el tono sube según avanza la partida.</p>' +
-      '<div class="row"><label>Nivel de los retos</label>' + seg('ol', [['fiesta', 'Fiesta'], ['picante', 'Picante'], ['xxx', 'XXX']], 'fiesta') + '</div>' +
-      '<div class="row"><label>Juegan</label><div class="pgrid" id="og">' + S.players.map(function (p, i) { return '<button type="button" class="pbtn" data-p="' + p.id + '" aria-pressed="' + (i < 8) + '"><i style="background:' + p.color + '"></i>' + esc(p.name) + '</button>'; }).join('') + '</div><span class="muted">Hasta 8 fichas.</span></div>' +
-      '<div class="btns"><button class="btn ink big" id="go">Al tablero</button></div>',
-      function (sh) {
-        var lv = 'fiesta'; bindSeg(sh, 'ol', function (v) { lv = v; });
-        sh.querySelectorAll('[data-p]').forEach(function (el) { el.onclick = function () { el.setAttribute('aria-pressed', el.getAttribute('aria-pressed') !== 'true'); SFX.tap(); }; });
-        sh.querySelector('#go').onclick = function () {
-          var ps = Array.prototype.filter.call(sh.querySelectorAll('[data-p]'), function (el) { return el.getAttribute('aria-pressed') === 'true'; }).map(function (el) { return byId(el.dataset.p); });
-          if (ps.length < 2) return toast('Hacen falta al menos 2 fichas');
-          if (ps.length > 8) return toast('Máximo 8 fichas');
-          closeSheet();
-          var go = function () { playOca(m, ps, lv); };
-          if (lv !== 'fiesta' && !hotSeen) hotSheet(ps, go); else go();
-        };
-      });
+    var lv = 'fiesta', sel = act().slice(0, 8).map(function (p) { return p.id; });
+    function step1() {
+      sheet('<h2>La Oca</h2><p class="note">El tablero cambia cada ronda y el tono sube según avanza la partida.</p>' +
+        '<div class="f"><span class="l">Retos</span>' + seg('ol', [['fiesta', 'Fiesta'], ['picante', 'Picante'], ['xxx', 'XXX']], lv) + '</div>' +
+        '<div class="f"><span class="l">Juegan (hasta 8)</span><div class="opts">' + act().map(function (p) { return '<button type="button" data-p="' + p.id + '" aria-pressed="' + (sel.indexOf(p.id) > -1) + '">' + avatar(p) + esc(p.name) + '</button>'; }).join('') + '</div></div>' +
+        '<div class="acts"><button class="btn brand" id="go">Elegir fichas</button></div>',
+        function (sh) {
+          bindSeg(sh, 'ol', function (v) { lv = v; });
+          $$('[data-p]', sh).forEach(function (el) {
+            el.onclick = function () {
+              var id = el.dataset.p, i = sel.indexOf(id);
+              if (i > -1) sel.splice(i, 1); else { if (sel.length >= 8) return toast('Máximo 8 fichas'); sel.push(id); }
+              el.setAttribute('aria-pressed', i < 0); SFX.tap();
+            };
+          });
+          $('#go', sh).onclick = function () { if (sel.length < 2) return toast('Hacen falta al menos 2 jugadores'); step2(); };
+        });
+    }
+    function step2() {
+      var ps = sel.map(byId);
+      function rows() {
+        return ps.map(function (p) {
+          var takenBy = ps.filter(function (o) { return o !== p; }).map(function (o) { return o.token; });
+          return '<div class="prow"><span class="pn">' + esc(p.name) + '</span><div class="toks">' + TOKEN_IDS.map(function (t) {
+            var dis = takenBy.indexOf(t) > -1;
+            return '<button type="button" data-who="' + p.id + '" data-tk="' + t + '" aria-pressed="' + (p.token === t) + '"' + (dis ? ' disabled style="opacity:.22"' : '') + ' aria-label="' + TOKENS[t].n + '">' + avatar({ color: p.color, token: t }) + '</button>';
+          }).join('') + '</div></div>';
+        }).join('');
+      }
+      sheet('<h2>Elegid ficha</h2><p class="note">Cada ficha solo la puede llevar uno.</p><div id="rows">' + rows() + '</div><div class="acts"><button class="btn" id="bk">Atrás</button><button class="btn brand" id="go">Al tablero</button></div>',
+        function (sh) {
+          function bind() {
+            $$('[data-tk]', sh).forEach(function (el) {
+              el.onclick = function () {
+                var p = byId(el.dataset.who), t = el.dataset.tk;
+                var holder = S.players.find(function (o) { return o !== p && o.token === t; });
+                if (holder) holder.token = p.token; // quien no juega se queda con la tuya
+                p.token = t; save(); SFX.tap();
+                var sc = $$('.toks', sh).map(function (x) { return x.scrollLeft; });
+                $('#rows', sh).innerHTML = rows(); $$('.toks', sh).forEach(function (x, i) { x.scrollLeft = sc[i] || 0; }); bind();
+              };
+            });
+          }
+          bind();
+          $('#bk', sh).onclick = step1;
+          $('#go', sh).onclick = function () { closeLayer(); var go = function () { playOca(m, ps, lv); }; if (lv !== 'fiesta' && !hotSeen) hotIntro(ps, go); else go(); };
+        });
+    }
+    step1();
   };
   function playOca(m, ps, lv) {
-    setBg('#2b59ff', '#fffaf2');
+    setBg('linear-gradient(160deg,#0f2a1f,#0d0b10)', 'rgba(245,158,11,.22)', 'rgba(20,200,168,.18)');
     var TIERS = { fiesta: [['previa'], ['previa', 'retos'], ['previa', 'retos', 'salseo']], picante: [['sutil', 'retos'], ['sutil', 'guarreo'], ['guarreo', 'retos18']], xxx: [['guarreo'], ['guarreo', 'xxx'], ['xxx']] };
     var noRules = function (it) { return 'NV'.indexOf(parse(it.raw).type) < 0; };
     var bags = TIERS[lv].map(function (ids) { return new Bag(itemsOf(ids).filter(noRules)); });
     var duelBag = new Bag(itemsOf(['previa']).filter(function (it) { return parse(it.raw).type === 'D'; }));
-    var pairIds = lv === 'fiesta' ? null : (lv === 'picante' ? ['guarreo'] : ['xxx']);
-    var pairBag = pairIds ? new Bag(itemsOf(pairIds).filter(function (it) { return /\{[BP]\}/.test(it.raw) && 'TNVQ'.indexOf(parse(it.raw).type) < 0; })) : null;
+    var pairBag = lv === 'fiesta' ? null : new Bag(itemsOf(lv === 'picante' ? ['guarreo'] : ['xxx']).filter(function (it) { return /\{[BP]/.test(it.raw) && 'TNVQ'.indexOf(parse(it.raw).type) < 0; }));
+    var saved = act; act = function () { return ps; }; cleanups.push(function () { act = saved; });
     GSOca.mount(app, {
       players: ps, level: lv,
       api: {
-        icon: icon, esc: esc, b: b, sips: sips, toast: toast, popup: popup, confetti: confetti,
+        icon: icon, esc: esc, b: b, avatar: avatar, sips: sips, toast: toast, modal: modal, confetti: confetti,
         card: function (tier, p) { var c = drawFor(bags[Math.min(tier, bags.length - 1)], p); c.src = ''; return c; },
         duel: function (p) { return drawFor(duelBag, p); },
         pair: function (p) { if (!pairBag) return null; for (var i = 0; i < 60; i++) { var c = fill(pairBag.draw(), p); if (c) return c; } return null; },
-        hasMatch: function (p) { return lv !== 'fiesta' && candidates(p, { hot: true, strict: lv === 'xxx' }, false).some(function (o) { return ps.indexOf(o) > -1; }); }
+        hasMatch: function (p) { return lv !== 'fiesta' && candidates(p, { hot: true, strict: lv === 'xxx' }, false).length > 0; }
       },
-      onExit: function () { cleanup(); renderHome(); }
+      onExit: exit
     });
-    onKey(function () {});
   }
 
   /* ---------- arranque ---------- */
-  function boot() {
-    if (!S.adult) renderGate(); else renderHome();
-    if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) {
-      try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
-    }
-  }
+  if (!S.adult) renderGate(); else renderHome();
   document.addEventListener('pointerdown', function () { SFX.unlock(); }, { once: true });
-  boot();
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && window.top === window.self) {
+    try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  }
 })();

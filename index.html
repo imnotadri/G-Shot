@@ -2,30 +2,34 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>G-SHOT</title>
-<meta name="claude:search" content="G-SHOT es un juego de fiesta para grupos: cartas de retos y tragos, Yo nunca, Verdad o reto, Quién es más probable, la Bomba, el Impostor, una botella 3D y un Juego de la Oca 3D con dados. Tiene modos +18 por niveles: Sutil, Guarreo, XXX y Bestia, y un dado picante. Estética de juego de mesa con colores planos y cartas gruesas, como un juego de beber de caja.">
-<meta name="theme-color" content="#ff3b2f">
-<meta name="description" content="El juego de la noche: retos, tragos, Oca 3D y modos +18.">
+<meta name="claude:search" content="G-SHOT es un juego de fiesta para grupos: cartas de retos y tragos que se deslizan, Yo nunca, Verdad o reto, Quién es más probable, la Bomba, el Impostor, la Botella, la Ruleta y un Juego de la Oca con fichas a elegir. Tiene eventos sorpresa y modos +18 por niveles: Pareja, Sutil, Guarreo, XXX y Bestia. Estética de app nocturna oscura con degradados por modo y cartas blancas.">
+<meta name="theme-color" content="#0d0b10">
+<meta name="description" content="El juego de la noche: cartas, retos, Oca, ruleta y modos +18.">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="G-SHOT">
+<meta property="og:title" content="G-SHOT · El juego de la noche">
+<meta property="og:description" content="Cartas, retos, Oca, ruleta y modos +18.">
+<meta property="og:image" content="icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Figtree:wght@500;700;800;900&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/figtree-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<div id="app" aria-live="polite">
-  <div class="boot"><div class="boot-logo">G-SHOT</div></div>
-</div>
-<div id="sheet-root"></div>
-<div id="toast" role="status"></div>
+<div id="bg"></div>
+<div id="app"></div>
+<div id="layer"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 <script src="js/decks-fiesta.js"></script>
 <script src="js/decks-picante.js"></script>
+<script src="js/decks-eventos.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/dice.js"></script>
 <script src="js/oca.js"></script>
