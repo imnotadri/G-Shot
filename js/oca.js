@@ -1,0 +1,327 @@
+/* G-SHOT · Juego de la Oca 3D
+   Reglas clásicas: ocas (de oca a oca y tiro porque me toca), puentes 6↔12, posada 19, dados 26↔53,
+   pozo 31, laberinto 42→30, cárcel 52, calavera 58→salida, jardín 63 con tirada exacta (rebote). */
+window.GSOca = (function () {
+  var OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+  var INK = '#140e0c';
+  var ICON = {
+    oca: '<svg viewBox="0 0 48 48"><path d="M35 11 L43 13.2 L35 15.4 Z" fill="#ff8a1f" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><path d="M14 41C6 41 3.5 33 9.5 28.5 14.5 25 21 27 25.5 26 27.5 22 25.5 17 26.5 12.5 27.5 8 33.5 7.5 35.5 11.5 36 16 33.5 20 34 27.5 38.5 31 38.5 41 30 41Z" fill="#fff" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 34c6 3 12 3 16-1" fill="none" stroke="' + INK + '" stroke-width="2.2" stroke-linecap="round"/><circle cx="31.5" cy="11.8" r="1.6" fill="' + INK + '"/></svg>',
+    puente: '<svg viewBox="0 0 48 48"><path d="M4 31H44M8 31v-5c0-9 32-9 32 0v5M15 31v-6M24 31v-8M33 31v-6" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/><path d="M6 39c4-3 8 3 12 0s8 3 12 0 8 3 12 0" fill="none" stroke="#2b59ff" stroke-width="3" stroke-linecap="round"/></svg>',
+    posada: '<svg viewBox="0 0 48 48"><path d="M7 24 24 10l17 14v17H7Z" fill="#fff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 41V30h8v11" fill="#ff8a1f" stroke="' + INK + '" stroke-width="2.4"/><path d="M33 10v7" stroke="' + INK + '" stroke-width="2.6"/><text x="24" y="27" text-anchor="middle" font-size="7" font-weight="900" fill="' + INK + '">Zz</text></svg>',
+    dados: '<svg viewBox="0 0 48 48"><rect x="9" y="9" width="30" height="30" rx="7" fill="#fff" stroke="' + INK + '" stroke-width="2.8"/><circle cx="17" cy="17" r="3" fill="' + INK + '"/><circle cx="24" cy="24" r="3" fill="' + INK + '"/><circle cx="31" cy="31" r="3" fill="' + INK + '"/></svg>',
+    pozo: '<svg viewBox="0 0 48 48"><path d="M10 22v16c0 3 28 3 28 0V22" fill="#c9b8a0" stroke="' + INK + '" stroke-width="2.6"/><ellipse cx="24" cy="22" rx="14" ry="4.5" fill="#0d2a66" stroke="' + INK + '" stroke-width="2.6"/><path d="M10 29h28M10 35h28M17 22v7M31 22v7M24 29v6" stroke="' + INK + '" stroke-width="1.8"/><path d="M12 22V9h24v13M24 9v9" fill="none" stroke="' + INK + '" stroke-width="2.6"/></svg>',
+    laberinto: '<svg viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="5" fill="#fff" stroke="' + INK + '" stroke-width="2.8"/><path d="M14 7v20h10M34 14H20M41 21H30v13M14 34h9v7M24 27v-6" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round"/></svg>',
+    carcel: '<svg viewBox="0 0 48 48"><rect x="8" y="8" width="32" height="32" rx="4" fill="#ffd23f" stroke="' + INK + '" stroke-width="2.8"/><path d="M16 8v32M24 8v32M32 8v32M8 24h32" stroke="' + INK + '" stroke-width="3"/></svg>',
+    calavera: '<svg viewBox="0 0 48 48"><path d="M24 6C14 6 8 13 8 21c0 5 2 8 5 10v6h22v-6c3-2 5-5 5-10 0-8-6-15-16-15Z" fill="#fff" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><circle cx="17.5" cy="21" r="4.5" fill="' + INK + '"/><circle cx="30.5" cy="21" r="4.5" fill="' + INK + '"/><path d="M24 26l-2.5 4h5Z" fill="' + INK + '"/><path d="M19 37v4M24 37v4M29 37v4" stroke="' + INK + '" stroke-width="2.4"/></svg>',
+    jardin: '<svg viewBox="0 0 48 48"><path d="M8 18l7 6 9-13 9 13 7-6-3 20H11Z" fill="#ffd23f" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/><circle cx="8" cy="17" r="3" fill="#ff3b2f" stroke="' + INK + '" stroke-width="2"/><circle cx="24" cy="10" r="3" fill="#ff3b2f" stroke="' + INK + '" stroke-width="2"/><circle cx="40" cy="17" r="3" fill="#ff3b2f" stroke="' + INK + '" stroke-width="2"/></svg>',
+    salida: '<svg viewBox="0 0 48 48"><path d="M13 42V7" stroke="' + INK + '" stroke-width="3" stroke-linecap="round"/><path d="M13 8h24l-5 7 5 7H13Z" fill="#ff3b2f" stroke="' + INK + '" stroke-width="2.6" stroke-linejoin="round"/></svg>'
+  };
+  var SPECIAL = {};
+  OCAS.forEach(function (n) { SPECIAL[n] = { k: 'oca', c: '#ffd23f' }; });
+  SPECIAL[6] = SPECIAL[12] = { k: 'puente', c: '#9fd3ff' };
+  SPECIAL[19] = { k: 'posada', c: '#ffb36b', l: 'Posada' };
+  SPECIAL[26] = SPECIAL[53] = { k: 'dados', c: '#b69cff' };
+  SPECIAL[31] = { k: 'pozo', c: '#6f9bff', l: 'Pozo' };
+  SPECIAL[42] = { k: 'laberinto', c: '#c9b4ff', l: 'Laberinto' };
+  SPECIAL[52] = { k: 'carcel', c: '#9b948b', l: 'Cárcel' };
+  SPECIAL[58] = { k: 'calavera', c: '#3b2f2c', l: 'Muerte' };
+  SPECIAL[63] = { k: 'jardin', c: '#ff3b2f', l: 'Meta' };
+  SPECIAL[0] = { k: 'salida', c: '#fffaf2', l: 'Salida' };
+
+  function spiral(n) {
+    var seen = [], out = [], r = n - 1, c = 0, d = 0, D = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+    for (var i = 0; i < n; i++) seen.push(new Array(n).fill(false));
+    for (var k = 0; k < n * n; k++) {
+      out.push({ r: r, c: c }); seen[r][c] = true;
+      var nr = r + D[d][0], nc = c + D[d][1];
+      if (nr < 0 || nc < 0 || nr >= n || nc >= n || seen[nr][nc]) { d = (d + 1) % 4; nr = r + D[d][0]; nc = c + D[d][1]; }
+      r = nr; c = nc;
+    }
+    return out;
+  }
+  var COORD = spiral(8);
+  var SLOTS = [[.08, .1], [.42, .1], [.08, .44], [.42, .44], [.25, .27], [.25, .02], [.02, .27], [.48, .27]];
+
+  function pawnSVG(col) {
+    return '<svg viewBox="0 0 40 60"><ellipse cx="20" cy="54" rx="15" ry="5" fill="' + col + '" stroke="' + INK + '" stroke-width="2.5"/>' +
+      '<path d="M8 53c0-9 6-14 8-22-4-1-6-4-6-8 0-6 5-10 10-10s10 4 10 10c0 4-2 7-6 8 2 8 8 13 8 22Z" fill="' + col + '" stroke="' + INK + '" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M14 21c1-4 4-6 7-6" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M15 48c1-6 3-10 4-14" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  /* casillas que se reparten cada ronda */
+  var TYPES = {
+    reto:   { c: '#ffb3cd', n: 'Reto', i: '<svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3" transform="rotate(-8 12 12)" fill="#fff" stroke="' + INK + '" stroke-width="2"/><path d="M12 8v5M12 16.5v.5" stroke="#e3135f" stroke-width="2.6" stroke-linecap="round"/></svg>' },
+    trago:  { c: '#ffc98f', n: 'Trago', i: '<svg viewBox="0 0 24 24"><path d="M5 4h14l-2 16H7Z" fill="#fff" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><path d="M6.3 10h11.4l-1.3 10H7.6Z" fill="#ff8a1f" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/></svg>' },
+    duelo:  { c: '#d9cbff', n: 'Duelo', i: '<svg viewBox="0 0 24 24"><path d="M4 4l11 11M20 4L9 15M13 17l4 4M11 17l-4 4M15 13l4 4M9 13l-4 4" stroke="' + INK + '" stroke-width="2.4" stroke-linecap="round"/></svg>' },
+    pareja: { c: '#ff6f9f', n: 'Pareja', i: '<svg viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.4 12 20 12 20Z" fill="#fff" stroke="' + INK + '" stroke-width="2"/></svg>' },
+    turbo:  { c: '#a6f0d8', n: 'Turbo', i: '<svg viewBox="0 0 24 24"><path d="M4 6l6 6-6 6M12 6l6 6-6 6" fill="none" stroke="' + INK + '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    cambio: { c: '#a9c4ff', n: 'Cambio', i: '<svg viewBox="0 0 24 24"><path d="M4 8h14l-4-4M20 16H6l4 4" fill="none" stroke="' + INK + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+    escudo: { c: '#e8e2d6', n: 'Escudo', i: '<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6Z" fill="#fff" stroke="' + INK + '" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#2b59ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>' }
+  };
+  var BAD = [19, 31, 42, 52, 58];
+
+  function mount(root, opt) {
+    var api = opt.api, players = opt.players.map(function (p) { return { p: p, pos: 0, skip: 0, well: false, shield: false }; });
+    var turn = 0, busy = false, done = false, round = 1, kinds = {};
+    root.innerHTML =
+      '<div class="oca">' +
+      '<div class="bar"><button class="icon-btn" data-x="exit" aria-label="Salir">' + api.icon('x') + '</button><h1 id="otitle">La Oca · ronda 1</h1>' +
+      '<button class="icon-btn" data-x="legend" aria-label="Casillas">' + api.icon('help') + '</button>' +
+      '<button class="icon-btn" data-x="view" aria-label="Cambiar vista">' + api.icon('eye') + '</button></div>' +
+      '<div class="oca-stage"><div class="board" id="board"></div></div>' +
+      '<div class="oca-dock"><div id="ocadie"></div><div class="oca-info"><div class="now" id="now"></div><div class="msg" id="msg">Toca el dado para tirar.</div><div class="standings" id="stand"></div></div></div>' +
+      '</div>';
+    var board = root.querySelector('#board'), stage = root.querySelector('.oca-stage');
+    var die = GSDice.create({ size: 78, color: '#fffaf2', dark: '#e7dcc9' });
+    root.querySelector('#ocadie').appendChild(die.el);
+    die.show(0);
+
+    var h = '';
+    for (var i = 0; i < 64; i++) {
+      var co = COORD[i], sp = SPECIAL[i];
+      h += '<div class="cell' + (sp ? ' sp' : '') + '" data-i="' + i + '" style="left:calc(var(--cell) * ' + co.c + ');top:calc(var(--cell) * ' + co.r + ')">' +
+        '<div class="t" style="--tc:' + (sp ? sp.c : '#fff4dd') + '">' + (i ? '<span class="n">' + i + '</span>' : '') + (sp ? ICON[sp.k] : '<span class="ty"></span>') + '</div></div>';
+    }
+    board.innerHTML = h;
+    players.forEach(function (pl, k) {
+      var el = document.createElement('div');
+      el.className = 'pawn';
+      el.innerHTML = '<div class="sh"></div><div class="stand">' + pawnSVG(pl.p.color) + '</div>';
+      board.appendChild(el); pl.el = el; pl.slot = k;
+    });
+
+    var cell = 0;
+    function size() {
+      var w = stage.clientWidth, hh = window.innerHeight;
+      var bw = Math.max(260, Math.min(w * 0.94, 640, hh * 0.78));
+      board.style.setProperty('--bw2', bw + 'px');
+      cell = bw / 8;
+      players.forEach(place);
+    }
+    function place(pl) {
+      var co = COORD[pl.pos], s = SLOTS[pl.slot % 8];
+      pl.el.style.left = (co.c + s[0]) * cell + 'px';
+      pl.el.style.top = (co.r + s[1]) * cell + 'px';
+    }
+    var ro = new ResizeObserver(size); ro.observe(stage);
+
+    /* nivel de picante: sube con las rondas y con lo lejos que va el primero */
+    function tier() {
+      var lead = Math.max.apply(null, players.map(function (x) { return x.pos; }));
+      var byRound = round <= 2 ? 0 : round <= 4 ? 1 : 2, byPos = lead < 21 ? 0 : lead < 42 ? 1 : 2;
+      return Math.max(byRound, byPos);
+    }
+    /* reparto inteligente del tablero */
+    function deal(animate) {
+      var pos = players.map(function (x) { return x.pos; });
+      var lead = Math.max.apply(null, pos), last = Math.min.apply(null, pos);
+      var matchShare = players.filter(function (x) { return api.hasMatch(x.p); }).length / players.length;
+      var t = tier();
+      for (var i = 1; i < 63; i++) {
+        if (SPECIAL[i]) continue;
+        var w = { reto: 5 + t, trago: 3, duelo: players.length > 1 ? 1.4 : 0, pareja: matchShare * (2 + t * 1.5), turbo: 1, cambio: i < lead - 2 ? 0.8 : 0, escudo: 0.8 };
+        if (i > last && i <= last + 12 && lead - last > 6) { w.turbo += 2.2; w.escudo += 0.8; }
+        if (i > lead && i <= lead + 12) { w.trago += 2.5; w.duelo += 1; w.turbo = 0.2; }
+        if (i > 55) { w.turbo = 0; }
+        var tot = 0, k; for (k in w) tot += w[k];
+        var r = Math.random() * tot;
+        for (k in w) { r -= w[k]; if (r <= 0) break; }
+        kinds[i] = k;
+      }
+      var cells = board.querySelectorAll('.cell');
+      cells.forEach(function (c, n) {
+        var i = +c.dataset.i, ty = c.querySelector('.ty'); if (!ty) return;
+        var T = TYPES[kinds[i]];
+        var apply = function () { ty.innerHTML = T.i; c.querySelector('.t').style.setProperty('--tc', T.c); c.dataset.k = kinds[i]; };
+        if (animate) { setTimeout(function () { c.classList.remove('deal'); void c.offsetWidth; c.classList.add('deal'); setTimeout(apply, 180); }, n * 12); }
+        else apply();
+      });
+    }
+
+    function cur() { return players[turn]; }
+    function hl(i) {
+      var old = board.querySelector('.cell.hl'); if (old) old.classList.remove('hl');
+      var c = board.querySelector('.cell[data-i="' + i + '"]'); if (c) c.classList.add('hl');
+    }
+    function info(msg) {
+      var p = cur().p;
+      root.querySelector('#otitle').textContent = 'La Oca · ronda ' + round;
+      root.querySelector('#now').innerHTML = '<i style="background:' + p.color + '"></i>Turno de ' + api.esc(p.name);
+      if (msg != null) root.querySelector('#msg').textContent = msg;
+      root.querySelector('#stand').innerHTML = players.map(function (pl, k) {
+        return '<span class="' + (k === turn ? 'cur' : '') + '"><i style="background:' + pl.p.color + '"></i>' + api.esc(pl.p.name) + ' · ' + pl.pos +
+          (pl.shield ? ' · escudo' : '') + (pl.skip ? ' · pierde ' + pl.skip : '') + (pl.well ? ' · pozo' : '') + '</span>';
+      }).join('');
+    }
+
+    async function step(pl, to) {
+      var dir = to > pl.pos ? 1 : -1;
+      while (pl.pos !== to) {
+        pl.pos += dir; place(pl);
+        pl.el.classList.remove('hop'); void pl.el.offsetWidth; pl.el.classList.add('hop');
+        SFX.hop(); await wait(210);
+      }
+    }
+    async function jump(pl, to) {
+      pl.el.classList.remove('hop'); void pl.el.offsetWidth; pl.el.classList.add('hop');
+      pl.pos = to; place(pl); SFX.good(); hl(to); await wait(450);
+    }
+
+    async function resolve(pl, depth) {
+      var i = pl.pos, p = pl.p, S = api.sips;
+      hl(i);
+      if (i === 63) return { win: true };
+      if (BAD.indexOf(i) > -1 && pl.shield) {
+        pl.shield = false;
+        await api.popup({ icon: TYPES.escudo.i, kind: 'Escudo', color: TYPES.escudo.c, text: api.b(p) + ' usa su escudo y se libra de la casilla ' + i + '. Reparte ' + S(1) + ' por chulo.' });
+        return {};
+      }
+      if (OCAS.indexOf(i) > -1) {
+        var nx = i === 59 ? 63 : OCAS[OCAS.indexOf(i) + 1];
+        await api.popup({ icon: ICON.oca, kind: 'Oca', color: '#ffd23f', text: '¡De oca a oca y tiro porque me toca! ' + api.b(p) + ' salta a la ' + nx + ' y reparte ' + S(1) + '.' });
+        await jump(pl, nx);
+        if (nx === 63) return { win: true };
+        return { again: true };
+      }
+      if (i === 6 || i === 12) {
+        var to = i === 6 ? 12 : 6;
+        await api.popup({ icon: ICON.puente, kind: 'Puente', color: '#9fd3ff', text: 'De puente a puente y tiro porque me lleva la corriente. ' + api.b(p) + ' va a la ' + to + '. Brinda con quien quieras y bebed ' + S(1) + '.' });
+        await jump(pl, to); return { again: true };
+      }
+      if (i === 26 || i === 53) {
+        var to2 = i === 26 ? 53 : 26;
+        await api.popup({ icon: ICON.dados, kind: 'Dados', color: '#b69cff', text: 'De dado a dado y tiro porque me ha tocado. ' + api.b(p) + ' va a la ' + to2 + (to2 < i ? ' (¡hacia atrás!) y bebe ' + S(2) : ' y reparte ' + S(2)) + '.' });
+        await jump(pl, to2); return { again: true };
+      }
+      if (i === 19) { pl.skip = 1; await api.popup({ icon: ICON.posada, kind: 'Posada', color: '#ffb36b', text: api.b(p) + ' se queda en la posada: pierde un turno y bebe ' + S(1) + ' mientras descansa.' }); return {}; }
+      if (i === 52) { pl.skip = 2; await api.popup({ icon: ICON.carcel, kind: 'Cárcel', color: '#9b948b', text: api.b(p) + ' va a la cárcel: dos turnos sin tirar y bebe ' + S(2) + '.' }); return {}; }
+      if (i === 31) {
+        players.forEach(function (o) { if (o !== pl && o.well) { o.well = false; api.toast(o.p.name + ' sale del pozo'); } });
+        pl.well = true;
+        await api.popup({ icon: ICON.pozo, kind: 'Pozo', color: '#6f9bff', text: api.b(p) + ' cae al pozo y bebe ' + S(2) + '. No sale hasta que otro caiga.' }); return {};
+      }
+      if (i === 42) {
+        await api.popup({ icon: ICON.laberinto, kind: 'Laberinto', color: '#c9b4ff', text: api.b(p) + ' se pierde en el laberinto: vuelve a la 30 y bebe ' + S(1) + '.' });
+        await jump(pl, 30); return {};
+      }
+      if (i === 58) {
+        await api.popup({ icon: ICON.calavera, kind: 'La muerte', color: '#ff8a8a', text: '¡Calavera! ' + api.b(p) + ' vuelve a la salida y se toma un chupito.' });
+        SFX.bad(); await jump(pl, 0); return {};
+      }
+      var k = kinds[i], T = TYPES[k], c;
+      if (k === 'turbo' && (depth || 0) < 2) {
+        var to3 = Math.min(62, i + 3);
+        await api.popup({ icon: T.i, kind: 'Turbo', color: T.c, text: api.b(p) + ' acelera: avanza 3 casillas.' });
+        await step(pl, to3); SFX.land(); return resolve(pl, (depth || 0) + 1);
+      }
+      if (k === 'cambio') {
+        var ahead = players.filter(function (o) { return o !== pl && o.pos > pl.pos; }).sort(function (a, b) { return b.pos - a.pos; })[0];
+        if (ahead) {
+          await api.popup({ icon: T.i, kind: 'Cambio', color: T.c, text: api.b(p) + ' cambia el sitio con ' + api.b(ahead.p) + ', que iba primero. ' + api.b(ahead.p) + ' bebe ' + S(1) + ' para pasar el disgusto.' });
+          var mine = pl.pos; await jump(pl, ahead.pos); await jump(ahead, mine); return {};
+        }
+        k = 'reto'; T = TYPES.reto;
+      }
+      if (k === 'escudo') {
+        pl.shield = true;
+        await api.popup({ icon: T.i, kind: 'Escudo', color: T.c, text: api.b(p) + ' gana un escudo: la próxima posada, pozo, laberinto, cárcel o calavera no le afecta.' });
+        return {};
+      }
+      if (k === 'duelo') { c = api.duel(p); await api.popup({ icon: T.i, kind: 'Duelo', color: T.c, text: c.html, pass: true, who: p }); return {}; }
+      if (k === 'pareja') {
+        c = api.pair(p);
+        if (c) { await api.popup({ icon: T.i, kind: 'Pareja', color: T.c, text: c.html, pass: true, who: p }); return {}; }
+        k = 'reto'; T = TYPES.reto;
+      }
+      if (k === 'trago') {
+        var quick = [
+          api.b(p) + ' bebe ' + S(1) + '.', api.b(p) + ' reparte ' + S(2) + '.', 'Todos beben ' + S(1) + ' menos ' + api.b(p) + '.',
+          api.b(p) + ' elige compañero: bebéis ' + S(1) + ' los dos.', 'Quien vaya último en el tablero bebe ' + S(1) + '.',
+          'Quien vaya primero en el tablero bebe ' + S(2) + '. Eso pasa por ir ganando.', api.b(p) + ' y quien tenga a la derecha bebéis ' + S(1) + '.'
+        ];
+        await api.popup({ icon: T.i, kind: 'Trago', color: T.c, text: quick[Math.floor(Math.random() * quick.length)] });
+        return {};
+      }
+      c = api.card(tier(), p);
+      await api.popup({ icon: TYPES.reto.i, kind: c.label, color: c.color, text: c.html, pass: c.pass, who: p });
+      return {};
+    }
+
+    async function nextTurn() {
+      var wrapped = false;
+      for (var guard = 0; guard < players.length * 4; guard++) {
+        var prev = turn;
+        turn = (turn + 1) % players.length;
+        if (turn <= prev) wrapped = true;
+        var pl = cur();
+        if (pl.skip > 0) { pl.skip--; api.toast(pl.p.name + ' pierde el turno'); continue; }
+        if (pl.well) { api.toast(pl.p.name + ' sigue en el pozo'); continue; }
+        break;
+      }
+      if (wrapped) {
+        var t0 = tier(); round++; deal(true);
+        var t1 = tier();
+        api.toast('Ronda ' + round + ': el tablero cambia' + (t1 > t0 ? ' y sube el tono' : ''));
+      }
+      info('Toca el dado para tirar.');
+    }
+
+    async function play() {
+      if (busy || done) return; busy = true;
+      var pl = cur();
+      info('');
+      var v = (await die.roll()) + 1;
+      info(pl.p.name + ' saca un ' + v + '.');
+      var target = pl.pos + v;
+      if (target > 63) { await step(pl, 63); await wait(150); await step(pl, 63 - (target - 63)); api.toast('¡Rebote! Hay que entrar justo en la 63'); }
+      else await step(pl, target);
+      SFX.land();
+      var res = await resolve(pl, 0);
+      if (res.win) { done = true; busy = false; return win(pl); }
+      if (res.again) { info('¡Vuelve a tirar ' + pl.p.name + '!'); busy = false; return; }
+      await nextTurn(); busy = false;
+    }
+
+    async function win(pl) {
+      hl(63); SFX.win(); api.confetti();
+      var again = await api.popup({ icon: ICON.jardin, kind: '¡Jardín de la Oca!', color: '#ffd23f',
+        text: api.b(pl.p) + ' gana la partida. Reparte un chupito a quien quiera y quien vaya último bebe ' + api.sips(2) + '.', buttons: [['Salir', 'exit'], ['Revancha', 'again']] });
+      if (again === 'again') {
+        players.forEach(function (o) { o.pos = 0; o.skip = 0; o.well = false; o.shield = false; place(o); });
+        turn = 0; round = 1; done = false; hl(0); deal(true); info('Nueva partida. Toca el dado.');
+      } else { ro.disconnect(); opt.onExit(); }
+    }
+
+    function legend() {
+      var row = function (ic, col, name, txt) { return '<li style="list-style:none;display:flex;gap:10px;align-items:center;margin:8px 0"><span style="flex:none;width:38px;height:38px;border:2px solid #140e0c;border-radius:8px;background:' + col + ';display:grid;place-items:center">' + ic.replace('<svg', '<svg width="26" height="26"') + '</span><span><b>' + name + '</b> · ' + txt + '</span></li>'; };
+      api.popup({
+        kind: 'Casillas', color: '#fffaf2', buttons: [['Entendido', 'ok']],
+        text: '<ul style="padding:0;margin:0;font-size:15px;font-weight:700">' +
+          row(TYPES.reto.i, TYPES.reto.c, 'Reto', 'carta del nivel; sube de tono con la partida') +
+          row(TYPES.trago.i, TYPES.trago.c, 'Trago', 'beber o repartir') +
+          row(TYPES.duelo.i, TYPES.duelo.c, 'Duelo', 'contra otro jugador') +
+          row(TYPES.pareja.i, TYPES.pareja.c, 'Pareja', 'reto picante con quien te va') +
+          row(TYPES.turbo.i, TYPES.turbo.c, 'Turbo', 'avanzas 3; salen más detrás del último') +
+          row(TYPES.cambio.i, TYPES.cambio.c, 'Cambio', 'te cambias con el primero') +
+          row(TYPES.escudo.i, TYPES.escudo.c, 'Escudo', 'te salva de la próxima casilla mala') +
+          row(ICON.oca, '#ffd23f', 'Oca', 'saltas a la siguiente y tiras') +
+          row(ICON.calavera, '#3b2f2c', 'Calavera', 'vuelta a la salida') +
+          '</ul><p style="font-size:14px;margin:10px 0 0">Las casillas se reparten de nuevo en cada ronda.</p>'
+      });
+    }
+
+    die.el.addEventListener('click', play);
+    root.querySelector('[data-x="exit"]').addEventListener('click', function () { ro.disconnect(); opt.onExit(); });
+    root.querySelector('[data-x="view"]').addEventListener('click', function () { board.classList.toggle('flat'); SFX.tap(); });
+    root.querySelector('[data-x="legend"]').addEventListener('click', legend);
+    document.addEventListener('keydown', function kd(e) {
+      if (!document.body.contains(board)) return document.removeEventListener('keydown', kd);
+      if ((e.key === ' ' || e.key === 'Enter') && !document.querySelector('.scrim')) { e.preventDefault(); play(); }
+    });
+    size(); deal(false); hl(0); info();
+  }
+
+  return { mount: mount, ICON: ICON };
+})();

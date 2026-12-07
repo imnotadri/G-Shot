@@ -1,0 +1,13 @@
+{
+  "name": "G-SHOT",
+  "short_name": "G-SHOT",
+  "description": "El juego de la noche: retos, tragos, Oca 3D y modos +18.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ff3b2f",
+  "theme_color": "#ff3b2f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
