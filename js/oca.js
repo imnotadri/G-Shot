@@ -67,39 +67,42 @@
     var sh = G.shell({ mode: 'oca', title: 'La Oca', sub: 'Elige estilo y fichas', theme: 'mesa', gear: false, onPlayers: function () { draw(); } });
     function draw() {
       var list = G.act();
-      var st = G.style('oca');
-      sh.stage.innerHTML = '<div class="ocaset"><div class="panel glass"><h3>Estilo</h3><div class="stygrid inl">' + G.styleBtns(MODES.oca.styles, st) + '</div>' +
-        '<p class="shint">' + G.STYLES[st].d + '. El tablero cambia cada ronda según cómo vaya la partida.</p>' +
+      var sel = G.stylesOf('oca').slice();
+      sh.stage.innerHTML = '<div class="ocaset"><div class="panel glass"><h3>Estilo <small>marca uno o varios</small></h3><div class="stygrid inl">' + G.styleBtns(MODES.oca.styles, sel) + '</div>' +
+        '<p class="shint">' + esc(G.styleLabel(sel)) + '. Las casillas de reto y duelo salen de lo que marques' + (G.anyHot(sel) ? ', y aparecen casillas de pareja' : '') + '. El tablero cambia cada ronda.</p>' +
         '<h3>Fichas <small>toca para cambiarla</small></h3><div class="ocap' + (list.length > 6 ? ' many' : '') + '">' + list.map(function (p) { return '<button type="button" class="opl" data-id="' + p.id + '">' + G.avatar(p, 'big') + '<b>' + esc(p.name) + '</b></button>'; }).join('') + '</div></div></div>';
-      sh.ctrls.innerHTML = '<button type="button" class="btn ghostb leg">' + G.ic.map + 'Casillas</button><button type="button" class="btn pri go">Empezar' + G.ic.next + '</button>';
-      $('.stygrid', sh.stage).addEventListener('click', async function (e) {
-        var b = e.target.closest('.sty'); if (!b) return;
-        if (G.isHotStyle(b.dataset.v) && !S.adult) { if (!(await G.adultGate())) return; }
-        SFX.tap(); cfg.style = b.dataset.v; G.sess('st.oca', 1); G.save(); draw();
-      });
+      sh.ctrls.innerHTML = '<button type="button" class="btn ghostb leg">' + G.ic.help + 'Reglas</button><button type="button" class="btn pri go">Empezar' + G.ic.next + '</button>';
+      G.bindStyles($('.stygrid', sh.stage), sel, function () { cfg.styles = sel.slice(); delete cfg.style; G.sess('st.oca', 1); G.save(); draw(); }, draw);
       $$('.opl', sh.stage).forEach(function (b) { b.addEventListener('click', function () { SFX.tap(); G.playerSheet(G.byId(b.dataset.id), { noFocus: true }).then(draw); }); });
-      $('.leg', sh.ctrls).addEventListener('click', function () { SFX.tap(); legend(); });
+      $('.leg', sh.ctrls).addEventListener('click', function () { SFX.tap(); G.helpSheet('oca'); });
       $('.go', sh.ctrls).addEventListener('click', async function () {
         if (!G.enough('oca')) return;
-        var st2 = G.style('oca');
-        if (G.isHotStyle(st2) && !(await G.hotIntro('oca'))) return;
+        var st2 = G.stylesOf('oca');
+        if (G.anyHot(st2) && !(await G.hotIntro('oca'))) return;
         SFX.good(); play(st2);
       });
     }
     draw();
   };
-  function legend() {
-    G.sheet('<h2 class="stitle">' + G.ic.map + 'Casillas de la Oca</h2><div class="legend">' + LEGEND.map(function (l) {
+  function legendHTML() {
+    return LEGEND.map(function (l) {
       return '<div class="lg"><span class="lgi" style="background:' + COLORS[l[0]] + '"><img alt="" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ICONS[l[0]]) + '"></span><div><b>' + l[1] + '</b><small>' + l[2] + '</small></div></div>';
-    }).join('') + '</div><div class="acts"><button type="button" class="btn pri ok">Entendido</button></div>', { cls: 'tall' });
-    $('.ok', G.layer).addEventListener('click', function () { SFX.tap(); G.closeLayer(); });
+    }).join('');
   }
+  G.OCA_LEGEND = legendHTML;
+  function legend() {
+    return new Promise(function (res) {
+      G.sheet('<h2 class="stitle">' + G.ic.map + 'Casillas de la Oca</h2><div class="legend">' + legendHTML() + '</div><div class="acts"><button type="button" class="btn pri ok">Entendido</button></div>', { cls: 'tall', onClose: function () { res(); } });
+      $('.ok', G.layer).addEventListener('click', function () { SFX.tap(); G.closeLayer(); });
+    });
+  }
+  G.ocaLegend = legend;
 
   /* ── partida ── */
-  function play(style) {
-    var level = style === 'x18' ? 'picante' : style === 'xxx' ? 'xxx' : 'fiesta';
+  function play(styles) {
+    var hotSt = styles.filter(G.isHotStyle), level = hotSt.indexOf('xxx') >= 0 ? 'xxx' : hotSt.length ? 'picante' : 'fiesta';
     var list = G.act().map(function (p, i) { return { p: p, id: p.id, pos: 0, skip: 0, well: false, shield: false, slot: i }; });
-    var ctx = G.ctxFor('oca', { theme: level === 'fiesta' ? 'previa' : level === 'xxx' ? 'xxx' : 'guarreo', count: 0, style: level === 'fiesta' ? style : null });
+    var ctx = G.ctxFor('oca', { theme: level === 'fiesta' ? 'previa' : level === 'xxx' ? 'xxx' : 'guarreo', count: 0, styles: styles, ramp: true });
     var turn = 0, round = 1, board = null, busy = false, over = false, cells = [];
     var sh = G.shell({ mode: 'oca', title: 'La Oca', sub: '', theme: 'mesa', confirmExit: true, players: false, onGear: function () { G.modeSettings('oca'); } });
     sh.stage.innerHTML = '<div class="g3host oca"></div><div class="ohud"><div class="ocur"></div><div class="orow"></div></div>';
@@ -137,7 +140,7 @@
       var e = cur();
       $('.ocur', sh.stage).innerHTML = '<span class="olbl">Turno de</span>' + G.pill(e.p) + '<span class="opos">Casilla ' + e.pos + (e.shield ? ' · escudo' : '') + '</span>';
       $('.orow', sh.stage).innerHTML = list.slice().sort(function (a, b) { return b.pos - a.pos; }).map(function (x) { return '<span class="ochip' + (x === e ? ' on' : '') + '">' + G.avatar(x.p, 'xs') + '<b>' + x.pos + '</b>' + (x.skip ? '<i>⏸' + x.skip + '</i>' : '') + (x.well ? '<i>pozo</i>' : '') + '</span>'; }).join('');
-      sh.sub('Ronda ' + round + ' · ' + G.STYLES[style].n);
+      sh.sub('Ronda ' + round + ' · ' + G.styleLabel(styles));
     }
 
     function nextTurn() {
@@ -242,13 +245,21 @@
         var it = G.parse('B| ' + pick(TR.slice(0, 3 + t * 1.5)));
         card = G.toCard(it, A, ctx, { label: 'Trago', theme: 'yonunca' });
       } else if (k === 'duelo') {
-        card = level === 'fiesta' ? G.draw('previa', A, ctx, function (x) { return x.type === 'D'; }) : G.draw('guarreo', A, ctx, function (x) { return x.type === 'D'; }) || G.draw('previa', A, ctx, function (x) { return x.type === 'D'; });
+        card = G.withStyles(ctx, function (st, strict) {
+          if (G.isHotStyle(st)) return G.draw('guarreo', A, Object.assign({}, ctx, { style: null }), function (x) { return x.type === 'D'; });
+          return G.draw('previa', A, Object.assign({}, ctx, { style: st, strict: strict }), function (x) { return x.type === 'D'; });
+        }) || G.draw('previa', A, Object.assign({}, ctx, { style: null }), function (x) { return x.type === 'D'; });
       } else if (k === 'pareja') {
         var src = level === 'xxx' ? (t >= 1 ? 'xxx' : 'guarreo') : (t >= 1 ? 'guarreo' : 'sutil');
         card = G.draw(src, A, ctx, function (x) { return x.needP; }) || G.draw('sutil', A, ctx, function (x) { return x.needP; });
       } else {
-        var srcs = level === 'fiesta' ? [t === 0 ? 'retos' : 'previa'] : level === 'picante' ? [t === 0 ? 'sutil' : 'guarreo'] : [t === 0 ? 'guarreo' : 'xxx'];
-        card = G.draw(srcs[0], A, ctx, function (x) { return x.type === 'R' || x.type === 'Q' || x.type === 'J'; }) || G.draw('retos', A, ctx);
+        card = G.withStyles(ctx, function (st, strict) {
+          if (G.isHotStyle(st)) {
+            var hs = st === 'xxx' ? (t === 0 ? 'guarreo' : 'xxx') : (t === 0 ? 'sutil' : 'guarreo');
+            return G.draw(hs, A, Object.assign({}, ctx, { style: null }), function (x) { return x.type === 'R' || x.type === 'Q' || x.type === 'J'; });
+          }
+          return G.draw(t === 0 ? 'retos' : 'previa', A, Object.assign({}, ctx, { style: st, strict: strict }), function (x) { return x.type === 'R' || x.type === 'Q' || x.type === 'J'; });
+        }) || G.draw('retos', A, Object.assign({}, ctx, { style: null }));
       }
       if (!card) card = G.fallbackCard(A, ctx, 'previa');
       card.src = NAMES[k] + ' · casilla ' + e.pos;
@@ -273,7 +284,7 @@
       hud();
       await G.wait(1400);
       var v = await G.modal({ icon: G.KIC.E, title: '¡' + esc(e.p.name) + ' gana!', html: '<p>' + G.render('Ha llegado a la meta. Todos los demás beben {S2}.', {}) + '</p>', buttons: [{ label: 'Salir', value: 'out' }, { label: 'Revancha', value: 'again', cls: 'pri' }], locked: true });
-      if (v === 'again') play(style); else G.home();
+      if (v === 'again') play(styles); else G.home();
     }
 
     /* montar el tablero 3D */

@@ -8,8 +8,7 @@ El juego de la noche. Web app que se instala en el móvil como una app (PWA), fu
 
 ## Estilos
 
-Cada juego tiene estilos, como en el G-SHOT clásico. Se eligen la primera vez que entras al juego en la noche y se cambian en la rueda de ajustes:
-- **De todo:** un poco de cada estilo y va subiendo.
+Cada juego tiene estilos, como en el G-SHOT clásico, y **se pueden marcar varios** (por ejemplo, solo Chill y Salseo). Con «Ir subiendo», empieza por lo más suave y va metiendo lo demás. Se eligen la primera vez que entras al juego en la noche y se cambian en la rueda de ajustes:
 - **Chill:** tranqui, para empezar o con gente nueva.
 - **Fiesta:** desfase, alcohol y locuras.
 - **Salseo:** chisme, secretos y mierda, sin llegar a +18.
@@ -43,6 +42,11 @@ Cada juego tiene estilos, como en el G-SHOT clásico. Se eligen la primera vez q
 
 **Eventos sorpresa:** cada 7-13 cartas (nunca dos seguidos) salta un evento a pantalla completa o una ruleta. En los modos +18 solo salen eventos +18.
 
+## Cómo se juega
+- La primera vez que se abre la app sale una **bienvenida** de cuatro pantallas.
+- El botón **?** del inicio abre la guía: jugadores, cartas, estilos, ajustes, +18, instalarla y reglas de cada juego.
+- Dentro de cada juego, el **?** de la rueda de ajustes (y el botón «Cómo se juega» al elegir estilo) enseña sus reglas.
+
 ## Jugadores y cartas inteligentes
 - Al abrir la app sale **¿Quién juega hoy?**: se marcan con un toque los jugadores recientes (con su perfil guardado) o se crea uno nuevo. Al cerrar la app del todo, los jugadores salen de la partida y quedan en recientes (botón del reloj en el inicio).
 - Al darle a **+** se abre la ficha: nombre, si es chico o chica, qué le gusta, pareja, si le va que le dominen, ficha (15, sin repetir entre los que juegan) y color.
@@ -59,7 +63,7 @@ Cada juego tiene estilos, como en el G-SHOT clásico. Se eligen la primera vez q
 ## Archivos
 - `index.html` · `css/app.css` · `fonts/` (Unbounded y Figtree, licencia OFL) · `icons/`
 - Cartas: `js/decks-fiesta.js`, `js/decks-picante.js`, `js/decks-juegos.js`, `js/decks-eventos.js`, `js/decks-estilos.js` (cartas nuevas de chill, fiesta y salseo)
-- App: `js/core.js` (estado y motor de cartas), `js/ui.js` (pantallas), `js/modes.js` (modos de cartas), `js/games.js` (juegos de mesa), `js/oca.js` (la Oca), `js/home.js` (inicio), `js/art.js` (ilustraciones), `js/sound.js` (sonidos)
+- App: `js/core.js` (estado y motor de cartas), `js/ui.js` (pantallas), `js/modes.js` (modos de cartas y estilos), `js/games.js` (juegos de mesa), `js/oca.js` (la Oca), `js/help.js` (guía, reglas y bienvenida), `js/home.js` (inicio), `js/art.js` (ilustraciones), `js/sound.js` (sonidos)
 - 3D: `js/3d.js` se genera desde `src3d/` (las fichas de la Oca están en `src3d/tokens.js`) con `cd tools && npm install && npm run build` (three.js + cannon-es)
 - `sw.js` y `manifest.webmanifest`: para instalarla (cambia la versión en `sw.js` al subir cambios)
 

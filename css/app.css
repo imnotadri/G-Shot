@@ -615,6 +615,7 @@ b, strong { font-weight: 800; }
 .ocap.many .av.big { --s: 40px; }
 @media (max-height: 700px) {
   .clsh .shint { display: none; }
+  .mset { gap: 10px; }
   .sty { min-height: 58px; padding: 8px 10px; }
   .sty .syi { width: 34px; height: 34px; }
   .stygrid.sm .sty, .stygrid.cl .sty { padding: 7px 4px 6px; }
@@ -637,3 +638,79 @@ b, strong { font-weight: 800; }
 .whogrid.many .who .av.big { --s: 42px; }
 .whogrid.many .who b { font-size: 12.5px; }
 .whos .acts { position: sticky; bottom: 0; z-index: 2; margin-top: -4px; padding-top: 12px; background: linear-gradient(180deg, rgba(23, 18, 30, 0), #17121e 14px); }
+
+/* ───────── estilos: marca de seleccionado (se pueden marcar varios) ───────── */
+.sty { position: relative; }
+.sty .ck { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; background: var(--sc); color: #fff; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .25s var(--pop); }
+.sty .ck svg { width: 12px; height: 12px; stroke-width: 3.4; }
+.sty[aria-pressed="true"] .ck { opacity: 1; transform: none; }
+.sty-todo .ck { background: #ff2e63; }
+.stygrid.sm .sty .ck, .stygrid.cl .sty .ck { top: 4px; right: 4px; width: 16px; height: 16px; }
+.stygrid.inl .sty .ck { display: none; }
+.stygrid.inl .sty[aria-pressed="true"] b::after { content: ' ✓'; font-size: 11px; }
+.fl small { font-weight: 600; color: var(--mu); }
+.rampr[hidden] { display: none !important; }
+
+/* ───────── cabecera del inicio: ayuda + ajustes ───────── */
+.hbtns { display: flex; gap: 8px; flex: none; }
+
+/* ───────── cómo se juega (reglas de un juego) ───────── */
+.hlhead { display: flex; align-items: center; gap: 12px; }
+.hlart { width: 64px; height: 64px; flex: none; border-radius: 18px; overflow: hidden; display: grid; place-items: center; background: rgba(255, 255, 255, .06); }
+.hlart svg { width: 100%; height: 100%; }
+.hlhead small { display: block; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
+.hlhead h2 { margin: 2px 0 0; font-family: var(--disp); font-size: 22px; line-height: 1.1; }
+.hlp { margin: 0; font-size: 15.5px; line-height: 1.4; font-weight: 600; color: #efe8f7; }
+.hlsteps { margin: 0; padding: 0; list-style: none; counter-reset: st; display: flex; flex-direction: column; gap: 8px; }
+.hlsteps li { counter-increment: st; position: relative; padding: 9px 12px 9px 44px; border-radius: 14px; background: rgba(255, 255, 255, .05); font-size: 14.5px; line-height: 1.35; font-weight: 600; }
+.hlsteps li::before { content: counter(st); position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--g); font-size: 13px; font-weight: 900; }
+.hltip { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 14px; background: rgba(255, 201, 60, .1); border: 1px solid rgba(255, 201, 60, .25); font-size: 13.5px; line-height: 1.35; font-weight: 600; color: #ffe8a8; }
+.hltip svg { width: 18px; height: 18px; flex: none; margin-top: 1px; }
+.legend.sm { gap: 6px; }
+
+/* ───────── guía completa ───────── */
+.gacc { display: flex; flex-direction: column; gap: 5px; }
+.guide { gap: 10px; }
+.gsec { border-radius: 16px; background: rgba(255, 255, 255, .05); border: 1px solid var(--line); overflow: hidden; }
+.gh { width: 100%; display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #fff; text-align: left; }
+.gh svg { width: 20px; height: 20px; flex: none; }
+.gh b { flex: 1; font-size: 15px; font-weight: 800; }
+.gh svg:last-child { width: 16px; height: 16px; opacity: .6; transition: transform .25s var(--ease); }
+.gb { display: flex; flex-direction: column; gap: 8px; }
+.gb p { padding: 11px 13px; border-radius: 14px; background: rgba(255, 255, 255, .05); }
+.gb p { margin: 0; font-size: 14.5px; line-height: 1.4; color: #e4dcee; font-weight: 600; }
+.gb p:last-child { margin: 0; }
+.gtl { display: block; margin-top: 4px; }
+.ggames { gap: 6px; }
+.ggames button { font-size: 12.5px; padding: 6px 10px; }
+.gver { margin: 0; text-align: center; font-size: 12px; color: var(--mu); font-weight: 600; }
+
+/* ───────── bienvenida ───────── */
+.sheet.welcome { top: 0; bottom: 0; max-height: none; height: var(--appH, 100dvh); border-radius: 0; border: 0; justify-content: flex-end; padding-top: calc(var(--st) + 20px); background: radial-gradient(120% 70% at 50% 18%, rgba(255, 46, 99, .28), rgba(139, 92, 246, .16) 45%, transparent 70%), #120e18; }
+.wslides { position: relative; flex: 1; min-height: 0; touch-action: pan-y; }
+.wsl { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 0 10px; opacity: 0; transform: translateX(40px); transition: opacity .35s, transform .45s var(--ease); pointer-events: none; }
+.wsl.left { transform: translateX(-40px); }
+.wsl.on { opacity: 1; transform: none; pointer-events: auto; }
+.wart { width: min(62vw, 250px); aspect-ratio: 1; border-radius: 40px; display: grid; place-items: center; background: rgba(255, 255, 255, .06); box-shadow: 0 30px 60px -30px rgba(255, 46, 99, .6); }
+.wart svg { width: 86%; height: 86%; }
+.wsl h2 { margin: 8px 0 0; font-family: var(--disp); font-size: 27px; line-height: 1.12; }
+.wsl p { margin: 0; max-width: 340px; font-size: 16px; line-height: 1.45; font-weight: 600; color: #e7dff0; }
+.wdots { display: flex; justify-content: center; gap: 7px; padding: 6px 0 2px; }
+.wdots i { width: 7px; height: 7px; border-radius: 99px; background: rgba(255, 255, 255, .28); transition: width .3s var(--ease), background .3s; }
+.wdots i.on { width: 22px; background: #fff; }
+@media (max-height: 700px) {
+  .hlart { width: 52px; height: 52px; border-radius: 15px; }
+  .hlhead h2 { font-size: 20px; }
+  .hlp { font-size: 14.5px; }
+  .hlsteps { gap: 6px; }
+  .hlsteps li { padding: 7px 10px 7px 40px; font-size: 13.5px; }
+  .hltip { padding: 8px 10px; font-size: 13px; }
+  .gh { padding: 8px 12px; }
+}
+@media (max-height: 700px) { .wart { width: min(48vw, 190px); border-radius: 32px; } .wsl h2 { font-size: 23px; } .wsl p { font-size: 15px; } }
+
+/* cabecera de ajustes con botón de reglas */
+.sthead { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sthead .stitle { margin: 0; min-width: 0; }
+.sthead .stitle span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sthead .ib { width: 42px; height: 42px; flex: none; }

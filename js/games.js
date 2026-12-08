@@ -181,8 +181,8 @@
   /* ───────── LA BOTELLA (3D) ───────── */
   RUN.botella = async function () {
     if (!(await G.ensureStyle('botella'))) return;
-    var scene = null, list = G.act(), ctx = G.ctxFor('botella', { theme: 'mesa', count: 0, style: G.style('botella') }), spinning = false;
-    var sh = G.shell({ mode: 'botella', title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { ctx.style = G.style('botella'); sh.sub(subLine()); }); }, onPlayers: rebuild });
+    var scene = null, list = G.act(), ctx = G.ctxFor('botella', { theme: 'mesa', count: 0, styles: G.stylesOf('botella'), ramp: G.rampOf('botella') }), spinning = false;
+    var sh = G.shell({ mode: 'botella', title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { ctx.styles = G.stylesOf('botella'); ctx.ramp = G.rampOf('botella'); sh.sub(subLine()); }); }, onPlayers: rebuild });
     function subLine() { return G.subOf('botella', 'verdad o reto, alternando'); }
     sh.stage.innerHTML = '<div class="g3host"></div>';
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.refresh + 'Girar la botella</button>';
@@ -206,11 +206,11 @@
       if (A) showVR(A);
     });
     function showVR(A) {
-      var lv = ctx.style; ctx.count++;
+      ctx.count++;
       var sheet = G.sheet('<div class="cardslot"></div><div class="acts"><button type="button" class="btn pri ok">Hecho</button></div>', { cls: 'cards' });
       var slot = $('.cardslot', sheet);
       function put(card) { slot.innerHTML = ''; var el = G.cardEl(card); slot.appendChild(el); G.refit(el); }
-      put(G.vrChoice(A, ctx, lv, function (card) { SFX.flip(); put(card); }));
+      put(G.vrChoice(A, ctx, null, function (card) { SFX.flip(); put(card); }));
       $('.ok', sheet).addEventListener('click', function () { SFX.tap(); G.stopTimer(); G.closeLayer(); });
     }
     G.onLeave = function () { if (scene) scene.dispose(); scene = null; };
@@ -235,16 +235,27 @@
   }
 
   /* ───────── LA RULETA ───────── */
-  var RUL_SET = { todo: 'fiesta', chill: 'chill', fiesta: 'fiesta', salseo: 'salseo', x18: 'picante', xxx: 'xxx' };
+  var RUL_SET = { chill: 'chill', fiesta: 'fiesta', salseo: 'salseo', x18: 'picante', xxx: 'xxx' };
+  /* casillas de la ruleta: las del estilo marcado o, si hay varios, repartidas entre ellos */
+  function rulSegs(styles) {
+    var sets = styles.map(function (k) { return shuffle((GS.ruleta[RUL_SET[k]] || GS.ruleta.fiesta).map(function (x) { return { label: x[0], text: x[1], st: k }; })); });
+    if (sets.length === 1) return (GS.ruleta[RUL_SET[styles[0]]] || GS.ruleta.fiesta).map(function (x) { return { label: x[0], text: x[1], st: styles[0] }; });
+    var n = styles.length > 2 ? 10 : 8, out = [], seen = {}, i = 0, guard = 0;
+    while (out.length < n && guard++ < 200) {
+      var set = sets[i++ % sets.length], seg = set.shift();
+      if (!seg || seen[seg.label]) continue;
+      seen[seg.label] = 1; out.push(seg);
+    }
+    return shuffle(out);
+  }
   RUN.ruleta = async function () {
     if (!(await G.ensureStyle('ruleta'))) return;
-    var lv = G.style('ruleta');
-    var ctx = G.ctxFor('ruleta', { theme: 'mesa', count: 0, style: lv }), turns = G.Turns(ctx.players), A = turns.next();
+    var ctx = G.ctxFor('ruleta', { theme: 'mesa', count: 0 }), turns = G.Turns(ctx.players), A = turns.next();
     var sh = G.shell({ mode: 'ruleta', title: 'La Ruleta', sub: '', theme: 'mesa', onGear: function () { G.modeSettings('ruleta', redraw); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); redraw(); } });
     var segs, busy = false, panel;
     function redraw() {
-      lv = G.style('ruleta'); ctx.style = lv;
-      segs = (GS.ruleta[RUL_SET[lv]] || GS.ruleta.fiesta).map(function (s) { return { label: s[0], text: s[1] }; });
+      ctx.styles = G.stylesOf('ruleta');
+      segs = rulSegs(ctx.styles);
       sh.sub(G.subOf('ruleta', 'gira y cumple'));
       sh.stage.innerHTML = '<div class="rulw"><div class="rturn">Gira ' + G.pill(A) + '</div><div class="wwrap big"><div class="pointer"></div>' + G.wheelSVG(segs) + '</div></div>';
       panel = resultPanel(sh.stage);
@@ -258,9 +269,10 @@
       var k = rnd(segs.length);
       await G.spinWheel($('.wwrap', sh.stage), segs.length, k);
       ctx.count++;
-      var out = G.resolveSeg(segs[k].text, A, ctx);
+      var st = segs[k].st;
+      var out = G.resolveSeg(segs[k].text, A, Object.assign({}, ctx, { style: G.isHotStyle(st) ? null : st }));
       SFX.chime();
-      panel.show(textCard(out.html, { label: segs[k].label, icon: 'W', timer: out.timer, theme: lv === 'xxx' ? 'xxx' : lv === 'x18' ? 'guarreo' : lv === 'salseo' ? 'salseo' : 'mesa' }));
+      panel.show(textCard(out.html, { label: segs[k].label, icon: 'W', timer: out.timer, theme: st === 'xxx' ? 'xxx' : st === 'x18' ? 'guarreo' : st === 'salseo' ? 'salseo' : 'mesa' }));
       busy = false; btn.disabled = false; btn.textContent = 'Siguiente'; btn.dataset.state = 'next';
     });
     redraw();
@@ -269,8 +281,8 @@
   /* ───────── DADOS LOCOS (3D) ───────── */
   RUN.dados = async function () {
     if (!(await G.ensureStyle('dados'))) return;
-    var ctx = G.ctxFor('dados', { theme: 'mesa', count: 0, style: G.style('dados') }), turns = G.Turns(ctx.players), A = turns.next(), tray = null, busy = false;
-    var sh = G.shell({ mode: 'dados', title: 'Dados locos', sub: G.subOf('dados', 'tira y que decida el dado'), theme: 'mesa', onGear: function () { G.modeSettings('dados', function () { ctx.style = G.style('dados'); sh.sub(G.subOf('dados', 'tira y que decida el dado')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
+    var ctx = G.ctxFor('dados', { theme: 'mesa', count: 0, styles: G.stylesOf('dados'), ramp: G.rampOf('dados') }), turns = G.Turns(ctx.players), A = turns.next(), tray = null, busy = false;
+    var sh = G.shell({ mode: 'dados', title: 'Dados locos', sub: G.subOf('dados', 'tira y que decida el dado'), theme: 'mesa', onGear: function () { G.modeSettings('dados', function () { ctx.styles = G.stylesOf('dados'); ctx.ramp = G.rampOf('dados'); sh.sub(G.subOf('dados', 'tira y que decida el dado')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
     sh.stage.innerHTML = '<div class="g3host"></div><div class="dturn"></div>';
     var host = $('.g3host', sh.stage), panel = resultPanel(sh.stage);
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.dice + 'Tirar los dados</button>';
@@ -295,8 +307,8 @@
       else if (act === 'Reparte') out = textCard(rs('{A}, reparte %T como quieras.'), { label: 'Reparte ' + t, icon: 'B' });
       else if (act === 'Todos') out = textCard(rs((two ? 'Los dos bebéis' : 'Todos bebéis') + ' %T. ¡Salud!'), { label: 'Todos', icon: 'T' });
       else if (act === 'Salvado') out = textCard(rs('{A}, te libras. Elige quién bebe %T por ti.'), { label: 'Salvado', icon: 'E' });
-      else if (act === 'Reto') { ctx.count++; out = G.vrCard('r', A, ctx, ctx.style); }
-      else { ctx.count++; out = G.vrCard('v', A, ctx, ctx.style); }
+      else if (act === 'Reto') { ctx.count++; out = G.vrCard('r', A, ctx); }
+      else { ctx.count++; out = G.vrCard('v', A, ctx); }
       SFX.pop();
       panel.show(out);
       busy = false; btn.disabled = false; btn.innerHTML = 'Siguiente turno' + G.ic.next; btn.dataset.state = 'next';
@@ -371,9 +383,7 @@
           sh.root.classList.add('shake'); setTimeout(function () { sh.root.classList.remove('shake'); }, 600);
           var top = (((-rot / 60) % 6) + 6) % 6;
           $$('.bul', cyl)[Math.round(top) % 6].setAttribute('opacity', 1);
-          var lv = G.style('rusa');
-          var set = lv === 'x18' ? 'picante' : lv === 'todo' ? pick(['chill', 'fiesta', 'fiesta', 'salseo']) : lv;
-          var list = (GS.rusa[set] || GS.rusa.fiesta).map(function (r) { return G.parse(r); });
+          var set = pick(G.stylesOf('rusa')), list = (GS.rusa[set === 'x18' ? 'picante' : set] || GS.rusa.fiesta).map(function (r) { return G.parse(r); });
           var ok = shuffle(list).find(function (it) { return G.okFor(it, A, ctx); }) || G.parse('{A}, bebe {S2}.');
           var f = G.fill(ok, A, ctx) || G.fill(G.parse('{A}, bebe {S2}.'), A, ctx);
           panel.show(textCard(f.html, { label: '¡BANG!', icon: 'K', theme: 'rusa', timer: f.timer }));

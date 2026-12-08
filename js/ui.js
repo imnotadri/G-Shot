@@ -30,7 +30,9 @@
     map: I('<path d="M3.5 6.5l5-2.5 7 2.5 5-2.5v13.5l-5 2.5-7-2.5-5 2.5Z"/><path d="M8.5 4v13.5M15.5 6.5V20"/>'),
     flag: I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
     home: I('<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/>'),
-    clock: I('<path d="M4 12.5a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M12 8v4.5l3 2"/>')
+    clock: I('<path d="M4 12.5a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M12 8v4.5l3 2"/>'),
+    cards: I('<rect x="4" y="5.5" width="11" height="15" rx="2.5"/><path d="M9 3.5h8.5A2.5 2.5 0 0 1 20 6v12"/>'),
+    help: I('<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8v.4"/><path d="M12 17v.2"/>')
   };
 
   /* iconos de cada tipo de carta */

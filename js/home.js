@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.1.0';
+  G.VERSION = '3.2.0';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -47,7 +47,7 @@
     var list = G.act(), rec = S.players.filter(function (p) { return p.on === false; });
     G.app.innerHTML = '<div class="screen home">' +
       '<header class="hdr"><div class="brand">' + LOGO + '<div><span class="logo">G-SHOT</span><small>Juegos para la previa y lo que venga</small></div></div>' +
-      '<button type="button" class="ib sets" aria-label="Ajustes">' + G.ic.gear + '</button></header>' +
+      '<div class="hbtns"><button type="button" class="ib hlp" aria-label="Cómo se juega">' + G.ic.help + '</button><button type="button" class="ib sets" aria-label="Ajustes">' + G.ic.gear + '</button></div></header>' +
       '<section class="pl"><button type="button" class="padd" aria-label="Añadir jugador">' + G.ic.plus + '</button>' +
       (rec.length ? '<button type="button" class="prec' + (list.length ? '' : ' big') + '" aria-label="Jugadores recientes">' + G.ic.clock + (list.length ? '<i>' + rec.length + '</i>' : '<span>Recientes</span>') + '</button>' : '') +
       '<div class="pscroll">' +
@@ -57,6 +57,7 @@
       '<main class="tiles"></main></div>';
     var root = $('.home', G.app);
     $('.sets', root).addEventListener('click', function () { SFX.tap(); G.settingsSheet(); });
+    $('.hlp', root).addEventListener('click', function () { SFX.tap(); G.guide(); });
     G.onSettingsClosed = function () { if ($('.home', G.app)) G.home(); };
     $('.padd', root).addEventListener('click', function () {
       SFX.pop();
@@ -126,8 +127,12 @@
   /* ───────── arranque ───────── */
   SFX.set(S.sound);
   G.home();
-  /* al abrir la app (o si no juega nadie), lo primero: ¿quién juega hoy? */
-  if (!G.act().length && !G.sess('who')) { G.sess('who', 1); setTimeout(function () { if ($('.home', G.app) && !G.layer.classList.contains('on')) G.whoPlays(function () { if ($('.home', G.app)) G.home(); }); }, 350); }
+  /* al abrir la app: la primera vez, bienvenida; luego (o si no juega nadie), ¿quién juega hoy? */
+  function askWho() { if (!G.act().length && !G.sess('who')) { G.sess('who', 1); if ($('.home', G.app) && !G.layer.classList.contains('on')) G.whoPlays(function () { if ($('.home', G.app)) G.home(); }); } }
+  setTimeout(function () {
+    if (!S.welcomed && $('.home', G.app) && !G.layer.classList.contains('on')) G.welcome().then(function () { setTimeout(askWho, 260); });
+    else askWho();
+  }, 350);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }

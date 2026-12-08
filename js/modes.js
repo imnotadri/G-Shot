@@ -62,7 +62,7 @@
   G.items = items; G.deck = deck;
 
   /* ───────── modos ───────── */
-  var ST4 = ['todo', 'chill', 'fiesta', 'salseo'], ST5 = ST4.concat(['x18']), ST6 = ST5.concat(['xxx']);
+  var ST4 = ['chill', 'fiesta', 'salseo'], ST5 = ST4.concat(['x18']), ST6 = ST5.concat(['xxx']);
   var MODES = G.MODES = {
     mezcla: { tab: 'fiesta', title: 'G-SHOT clásico', sub: 'Eliges estilo y qué sale', theme: 'mezcla', min: 2, banner: true },
     previa: { tab: 'fiesta', title: 'La Previa', sub: 'Retos, duelos, mímica y más', theme: 'previa', min: 2, cats: GS.catsFiesta.previa, styles: ST4 },
@@ -100,7 +100,7 @@
   function level(mode) { var M = MODES[mode], cfg = G.cfg(mode); var v = cfg.level || M.levels[0][0]; if (M.levels.every(function (l) { return l[0] !== v; })) v = M.levels[0][0]; return v; }
   G.level = level;
 
-  /* ───────── estilos de cada juego (como en el G-SHOT clásico) ───────── */
+  /* ───────── estilos de cada juego (como en el G-SHOT clásico): se pueden marcar uno o varios ───────── */
   var STYLES = G.STYLES = {
     todo: { n: 'De todo', d: 'Un poco de cada y va subiendo' },
     chill: { n: 'Chill', d: 'Tranqui, para empezar o con gente nueva' },
@@ -109,31 +109,54 @@
     x18: { n: '+18', d: 'Picante de verdad', hot: true },
     xxx: { n: 'XXX', d: 'Lo más fuerte, sin cortarse', hot: true }
   };
-  var VIBE = { chill: 'c', fiesta: 'f', salseo: 's' };
-  function style(mode) {
+  var VIBE = { chill: 'c', fiesta: 'f', salseo: 's' }, LV = { chill: 0, fiesta: 1, salseo: 2, x18: 3, xxx: 4 };
+  function isHot(st) { return !!(STYLES[st] && STYLES[st].hot); }
+  function sortSt(list) { return list.slice().sort(function (a, b) { return LV[a] - LV[b]; }); }
+  /* estilos marcados de un juego (si no hay nada guardado: chill, fiesta y salseo) */
+  function stylesOf(mode) {
     var M = MODES[mode], cfg = G.cfg(mode);
     if (!M || !M.styles) return null;
-    var v = cfg.style;
-    if (M.styles.indexOf(v) < 0 || (STYLES[v].hot && !S.adult)) v = M.styles[0];
-    return v;
+    var list = Array.isArray(cfg.styles) ? cfg.styles.slice() : cfg.style && cfg.style !== 'todo' ? [cfg.style] : null;
+    if (!list) list = ['chill', 'fiesta', 'salseo'];
+    list = list.filter(function (k, i) { return M.styles.indexOf(k) >= 0 && list.indexOf(k) === i && (!isHot(k) || S.adult); });
+    if (!list.length) list = M.styles.filter(function (k) { return !isHot(k); });
+    return sortSt(list);
   }
-  function isHot(st) { return !!(STYLES[st] && STYLES[st].hot); }
-  G.style = style; G.isHotStyle = isHot;
-  /* orden de estilos para sacar la siguiente carta; «De todo» empieza tranquilo y se va calentando */
-  function vibeOrder(ctx) {
-    var st = ctx.style;
-    if (VIBE[st]) return [VIBE[st]];
-    if (st !== 'todo') return null;
-    var n = ctx.count || 0;
-    var w = n < 6 ? { c: 5, f: 4, s: 1 } : n < 16 ? { c: 3, f: 4, s: 3 } : { c: 2, f: 4, s: 4 };
-    var pool = ['c', 'f', 's'], order = [];
-    while (pool.length) {
-      var tot = pool.reduce(function (a, k) { return a + w[k]; }, 0), r = Math.random() * tot, k = 0;
-      for (; k < pool.length - 1; k++) { r -= w[pool[k]]; if (r <= 0) break; }
-      order.push(pool.splice(k, 1)[0]);
+  function rampOf(mode) { return G.cfg(mode).ramp !== false; }
+  G.stylesOf = stylesOf; G.rampOf = rampOf; G.isHotStyle = isHot;
+  G.anyHot = function (list) { return (list || []).some(isHot); };
+  /* nombre corto de lo marcado: «De todo», «Chill + Salseo», «+18»… */
+  function styleLabel(list) {
+    if (!list || !list.length) return '';
+    var soft = list.filter(function (k) { return !isHot(k); }), hot = list.filter(isHot);
+    var parts = soft.length === 3 ? [STYLES.todo.n] : soft.map(function (k) { return STYLES[k].n; });
+    return parts.concat(hot.map(function (k) { return STYLES[k].n; })).join(' + ');
+  }
+  G.styleLabel = styleLabel;
+  /* qué estilo toca en esta carta: con «subiendo», empieza por el más suave y va metiendo los demás */
+  function pickSt(ctx) {
+    var st = ctx.styles;
+    if (!st || !st.length) return null;
+    if (st.length === 1) return st[0];
+    if (!ctx.ramp) return pick(st);
+    var top = Math.min(st.length - 1, Math.floor((ctx.count || 0) / 7));
+    var pool = st.slice(0, top + 1), w = pool.map(function (k, i) { return i === top ? 1.8 : 1; });
+    var tot = w.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * tot;
+    for (var i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
+    return pool[pool.length - 1];
+  }
+  G.pickSt = pickSt;
+  /* prueba primero con el estilo que toca y luego con los demás marcados; nunca saca de un estilo no marcado si hay alternativa */
+  function withStyles(ctx, fn) {
+    if (!ctx.styles || !ctx.styles.length) return fn(null, false);
+    var first = pickSt(ctx), order = [first].concat(shuffle(ctx.styles.filter(function (k) { return k !== first; })));
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < order.length; i++) { var c = fn(order[i], pass === 0); if (c) { ctx.lastStyle = order[i]; return c; } }
     }
-    return order;
+    return null;
   }
+  G.withStyles = withStyles;
+  function vibeOrder(ctx) { return VIBE[ctx.style] ? [VIBE[ctx.style]] : null; }
   G.vibeOrder = vibeOrder;
   var SIC = {
     todo: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/>',
@@ -145,41 +168,62 @@
   };
   function styleIcon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SIC[k] || '') + '</svg>'; }
   G.styleIcon = styleIcon;
-  function styleBtns(list, cur) {
-    return list.map(function (k) { var st = STYLES[k]; return '<button type="button" class="sty sty-' + k + '" data-v="' + k + '" aria-pressed="' + (k === cur) + '"><span class="syi">' + styleIcon(k) + '</span><b>' + st.n + '</b><small>' + st.d + '</small></button>'; }).join('');
+  function styleBtns(list, sel) {
+    return list.map(function (k) { var st = STYLES[k]; return '<button type="button" class="sty sty-' + k + '" data-v="' + k + '" aria-pressed="' + (sel.indexOf(k) >= 0) + '"><span class="syi">' + styleIcon(k) + '</span><b>' + st.n + '</b><small>' + st.d + '</small><i class="ck">' + G.ic.check + '</i></button>'; }).join('');
   }
   G.styleBtns = styleBtns;
-  /* hoja para elegir estilo: sale la primera vez que entras a cada juego en la noche */
+  /* lógica común de las rejillas de estilos: marcar y desmarcar, al menos uno, +18 con confirmación */
+  G.bindStyles = function (grid, sel, onChange, onReopen) {
+    grid.addEventListener('click', async function (e) {
+      var b = e.target.closest('.sty'); if (!b) return;
+      var k = b.dataset.v, i = sel.indexOf(k);
+      if (i >= 0) {
+        if (sel.length <= 1) { G.toast('Deja al menos un estilo'); SFX.bad(); return; }
+        sel.splice(i, 1);
+      } else {
+        if (isHot(k) && !S.adult) { if (!(await G.adultGate())) { if (onReopen) onReopen(); return; } sel.push(k); if (onChange) onChange(sel, true); return; }
+        sel.push(k);
+      }
+      SFX.tap();
+      $$('.sty', grid).forEach(function (x) { x.setAttribute('aria-pressed', sel.indexOf(x.dataset.v) >= 0); });
+      if (onChange) onChange(sel);
+    });
+  };
+  /* hoja para elegir estilos: sale la primera vez que entras a cada juego en la noche */
   G.pickStyle = function (mode) {
     var M = MODES[mode], cfg = G.cfg(mode);
+    var sel = stylesOf(mode).slice(), ramp = rampOf(mode);
     return new Promise(function (res) {
       function open() {
         var done = false;
-        var html = '<h2 class="stitle">' + G.ic.spark + '¿Qué estilo?</h2><p class="shint">' + esc(M.title) + '. Lo puedes cambiar cuando quieras en la rueda de ajustes.</p>' +
-          '<div class="stygrid">' + styleBtns(M.styles, style(mode)) + '</div>';
+        var html = '<h2 class="stitle">' + G.ic.spark + '¿Qué estilo?</h2><p class="shint">' + esc(M.title) + ' · marca uno o varios. Se cambia cuando quieras en la rueda de ajustes.</p>' +
+          '<div class="stygrid multi">' + styleBtns(M.styles, sel) + '</div>' +
+          '<label class="frow tog rampr"' + (sel.length > 1 ? '' : ' hidden') + '><span class="fl">Ir subiendo<small>Empieza por lo más suave y va metiendo lo demás</small></span>' + G.swHTML('ramp', ramp) + '</label>' +
+          '<div class="acts"><button type="button" class="btn ghostb help">' + G.ic.help + 'Cómo se juega</button><button type="button" class="btn pri go">Empezar</button></div>';
         var sh = G.sheet(html, { cls: 'tall stys', onClose: function () { if (!done) { done = true; res(null); } } });
-        $('.stygrid', sh).addEventListener('click', async function (e) {
-          var b = e.target.closest('.sty'); if (!b || done) return;
-          var v = b.dataset.v;
-          if (isHot(v) && !S.adult) { done = true; if (!(await G.adultGate())) { open(); return; } }
+        var rr = $('.rampr', sh);
+        G.bindStyles($('.stygrid', sh), sel, function (x, fromGate) { if (fromGate) { done = true; open(); return; } rr.hidden = sel.length < 2; }, function () { done = true; open(); });
+        $('.ramp', sh).addEventListener('change', function (e) { ramp = e.target.checked; SFX.tap(); });
+        $('.help', sh).addEventListener('click', function () { SFX.tap(); done = true; G.helpSheet(mode).then(open); });
+        $('.go', sh).addEventListener('click', function () {
           done = true; SFX.pop();
-          cfg.style = v; G.sess('st.' + mode, 1); G.save();
-          G.closeLayer(); res(v);
+          cfg.styles = sortSt(sel); cfg.ramp = ramp; delete cfg.style; G.sess('st.' + mode, 1); G.save();
+          G.closeLayer(); res(cfg.styles);
         });
       }
       open();
     });
   };
-  /* antes de empezar un juego: estilo (una vez por noche) y, si es +18, la hoja de «Antes de empezar» */
+  /* antes de empezar un juego: estilos (una vez por noche) y, si hay +18, la hoja de «Antes de empezar» */
   G.ensureStyle = async function (mode) {
     var M = MODES[mode];
     if (!M || !M.styles) return true;
-    var st = style(mode);
+    var st = stylesOf(mode);
     if (!G.sess('st.' + mode)) { st = await G.pickStyle(mode); if (!st) return false; }
-    if (isHot(st) && !(await G.hotIntro(mode))) return false;
+    if (st.some(isHot) && !(await G.hotIntro(mode))) return false;
     return st;
   };
-  function subOf(mode, sub) { var st = style(mode); return st ? STYLES[st].n + ' · ' + sub : sub; }
+  function subOf(mode, sub) { var st = stylesOf(mode); return st ? styleLabel(st) + ' · ' + sub : sub; }
   G.subOf = subOf;
 
   /* ───────── turnos ───────── */
@@ -308,22 +352,24 @@
   G.modeSettings = function (mode, onChange, pre) {
     var M = MODES[mode], cfg = G.cfg(mode);
     var on = catsOn(mode);
-    var html = '<h2 class="stitle">' + G.ic.gear + 'Ajustes · ' + esc(M.title) + '</h2>';
+    var html = '<div class="sthead"><h2 class="stitle">' + G.ic.gear + '<span>Ajustes · ' + esc(M.title) + '</span></h2>' + (G.HELP && G.HELP[mode] ? '<button type="button" class="ib hlp" aria-label="Cómo se juega">' + G.ic.help + '</button>' : '') + '</div>';
     if (M.cats) {
       html += '<div class="fsec"><span class="fl">Qué cartas salen</span><div class="chips cats">' + M.cats.map(function (c) {
         var hot = M.hotCats && M.hotCats.indexOf(c[0]) >= 0;
         return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (on.indexOf(c[0]) >= 0) + '"' + (hot ? ' class="hotc"' : '') + '>' + esc(c[1]) + '</button>';
       }).join('') + '</div></div>';
     }
-    if (M.styles) html += '<div class="fsec"><span class="fl">Estilo</span><div class="stygrid sm" style="--n:' + (M.styles.length > 4 ? 3 : M.styles.length) + '">' + styleBtns(M.styles, style(mode)) + '</div></div>';
+    var ssel = M.styles ? stylesOf(mode).slice() : null;
+    if (M.styles) html += '<div class="fsec"><span class="fl">Estilo<small>Marca uno o varios</small></span><div class="stygrid inl">' + styleBtns(M.styles, ssel) + '</div></div>' +
+      '<label class="frow tog rampr"' + (ssel.length > 1 ? '' : ' hidden') + '><span class="fl">Ir subiendo<small>Empieza por lo más suave y va metiendo lo demás</small></span>' + G.swHTML('ramp', rampOf(mode)) + '</label>';
     if (M.levels) html += '<div class="frow"><span class="fl">Nivel</span>' + G.segHTML('level', M.levels, level(mode)) + '</div>';
     if (M.events !== false) html += '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Cada pocas cartas, nunca seguidos</small></span>' + G.swHTML('evs', cfg.events !== false && S.events !== false) + '</label>';
     html += '<div class="frow"><span class="fl">Tragos</span>' + G.segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>';
     html += '<label class="frow tog"><span class="fl">Sonido</span>' + G.swHTML('snd', S.sound) + '</label>';
-    if (M.hot || isHot(style(mode))) html += '<button type="button" class="frow link toys">' + G.ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Nada marcado') + '</small></span>' + G.ic.next + '</button>';
+    if (M.hot || (M.styles && stylesOf(mode).some(isHot))) html += '<button type="button" class="frow link toys">' + G.ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Nada marcado') + '</small></span>' + G.ic.next + '</button>';
     html += '<div class="acts"><button type="button" class="btn pri ok">Listo</button></div>';
     var changed = !!pre;
-    var sh = G.sheet(html, { cls: 'tall', onClose: function () { if (changed && onChange) onChange(); } });
+    var sh = G.sheet(html, { cls: 'tall mset', onClose: function () { if (changed && onChange) onChange(); } });
     var cats = $('.cats', sh);
     if (cats) cats.addEventListener('click', async function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -340,17 +386,19 @@
       b.setAttribute('aria-pressed', turningOn); changed = true; G.save();
     });
     var sg = $('.stygrid', sh);
-    if (sg) sg.addEventListener('click', async function (e) {
-      var b = e.target.closest('.sty'); if (!b) return;
-      var v = b.dataset.v;
-      if (isHot(v) && (!S.adult || !G.sess('hot'))) {
-        var ok = (await G.adultGate()) && (await G.hotIntro(mode));
-        if (ok) { cfg.style = v; G.sess('st.' + mode, 1); G.save(); }
-        G.modeSettings(mode, onChange, ok || changed); return;
-      }
-      SFX.tap(); cfg.style = v; G.sess('st.' + mode, 1); changed = true; G.save();
-      $$('.sty', sg).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
-    });
+    if (sg) {
+      var rr = $('.rampr', sh);
+      G.bindStyles(sg, ssel, async function (x, fromGate) {
+        rr.hidden = ssel.length < 2;
+        cfg.styles = sortSt(ssel); delete cfg.style; G.sess('st.' + mode, 1); changed = true; G.save();
+        if (ssel.some(isHot) && !G.sess('hot')) {
+          var ok = await G.hotIntro(mode);
+          if (!ok) { cfg.styles = cfg.styles.filter(function (k) { return !isHot(k); }); if (!cfg.styles.length) cfg.styles = ['chill', 'fiesta', 'salseo']; G.save(); }
+          G.modeSettings(mode, onChange, true);
+        } else if (fromGate) G.modeSettings(mode, onChange, true);
+      }, function () { G.modeSettings(mode, onChange, changed); });
+      $('.ramp', sh).addEventListener('change', function (e) { cfg.ramp = e.target.checked; changed = true; G.save(); SFX.tap(); });
+    }
     var lv = $('.seg[data-f="level"]', sh);
     if (lv) lv.addEventListener('click', async function (e) {
       var b = e.target.closest('button'); if (!b) return;
@@ -363,6 +411,7 @@
     if ($('.evs', sh)) $('.evs', sh).addEventListener('change', function (e) { cfg.events = e.target.checked; if (e.target.checked) S.events = true; G.save(); SFX.tap(); });
     $('.snd', sh).addEventListener('change', function (e) { S.sound = e.target.checked; SFX.set(S.sound); G.save(); SFX.tap(); });
     if ($('.toys', sh)) $('.toys', sh).addEventListener('click', function () { SFX.tap(); var oc = onChange; G.toysSheet().then(function () { G.modeSettings(mode, oc, true); }); });
+    if ($('.hlp', sh)) $('.hlp', sh).addEventListener('click', function () { SFX.tap(); var oc = onChange, ch = changed; G.helpSheet(mode).then(function () { G.modeSettings(mode, oc, ch); }); });
     $('.ok', sh).addEventListener('click', function () { SFX.tap(); G.closeLayer(); });
   };
 
@@ -433,7 +482,7 @@
     var ctx = ctxFor(mode, { theme: M.theme, count: 0 });
     var turns = Turns(ctx.players);
     var sub = function () { return subOf(mode, opt.sub || M.sub); };
-    function refresh() { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); ctx.cats = catsOn(mode); ctx.style = style(mode); }
+    function refresh() { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); ctx.cats = catsOn(mode); ctx.styles = stylesOf(mode); ctx.ramp = rampOf(mode); }
     refresh();
     var game = G.deckGame({
       mode: mode, title: M.title, sub: sub(), theme: M.theme,
@@ -442,7 +491,7 @@
         var A = turns.next();
         return opt.next(A, ctx, ctl) || fallbackCard(A, ctx, M.theme);
       },
-      event: M.events === false ? null : function () { return opt.event ? opt.event(ctx) : isHot(ctx.style) ? hotEvent(ctx, [1, 2]) : partyEvent(ctx); },
+      event: M.events === false ? null : function () { return opt.event ? opt.event(ctx) : isHot(ctx.lastStyle) ? hotEvent(ctx, [1, 2]) : partyEvent(ctx); },
       onGear: function () { G.modeSettings(mode, function () { refresh(); game.sh.sub(sub()); if (opt.onSettings) opt.onSettings(ctx); }); },
       onPlayers: function () { refresh(); if (opt.onSettings) opt.onSettings(ctx); }
     });
@@ -452,14 +501,20 @@
   G.cardMode = cardMode;
 
   var RUN = G.RUN = {};
-  /* según el estilo: cartas +18 o normales (filtradas por chill, fiesta o salseo) */
+  /* según el estilo que toque: cartas +18 o normales (filtradas por chill, fiesta o salseo) */
   function styled(id) {
     return function (A, ctx) {
-      var hot = isHot(ctx.style);
-      return draw(id, A, ctx, function (x) { return hot ? x.cats.indexOf('picante') >= 0 : x.cats.indexOf('picante') < 0; });
+      return withStyles(ctx, function (st, strict) {
+        var hot = isHot(st);
+        var c2 = Object.assign({}, ctx, { style: hot ? null : st, strict: strict });
+        return draw(id, A, c2, function (x) { return hot ? x.cats.indexOf('picante') >= 0 : x.cats.indexOf('picante') < 0; });
+      });
     };
   }
-  RUN.previa = async function () { if (!(await G.ensureStyle('previa'))) return; cardMode('previa', { next: function (A, ctx) { return draw('previa', A, ctx); } }); };
+  RUN.previa = async function () {
+    if (!(await G.ensureStyle('previa'))) return;
+    cardMode('previa', { next: function (A, ctx) { return withStyles(ctx, function (st, strict) { return draw('previa', A, Object.assign({}, ctx, { style: st, strict: strict })); }); } });
+  };
   ['yonunca', 'probable', 'salseo', 'prefieres'].forEach(function (m) {
     RUN[m] = async function () { if (!(await G.ensureStyle(m))) return; cardMode(m, { next: styled(m) }); };
   });
@@ -481,27 +536,25 @@
       html: G.render('{A}, ¿verdad o reto?', { A: A }),
       foot: last ? (last === 'v' ? 'La última vez elegiste verdad: ahora toca reto.' : 'La última vez elegiste reto: ahora toca verdad.') : 'Elige. La próxima vez te tocará lo contrario.',
       choices: [
-        { label: 'Verdad', icon: G.KIC.Q, cls: 'v', disabled: last === 'v', go: function () { lastVR[A.id] = 'v'; onPick(vrCard('v', A, ctx, st)); } },
-        { label: 'Reto', icon: G.KIC.R, cls: 'r', disabled: last === 'r', go: function () { lastVR[A.id] = 'r'; onPick(vrCard('r', A, ctx, st)); } }
+        { label: 'Verdad', icon: G.KIC.Q, cls: 'v', disabled: last === 'v', go: function () { lastVR[A.id] = 'v'; onPick(vrCard('v', A, ctx)); } },
+        { label: 'Reto', icon: G.KIC.R, cls: 'r', disabled: last === 'r', go: function () { lastVR[A.id] = 'r'; onPick(vrCard('r', A, ctx)); } }
       ]
     };
   };
-  function vrCard(k, A, ctx, st) {
-    var hot = isHot(st);
-    var c2 = ctx.style === st ? ctx : Object.assign({}, ctx, { style: st });
-    var ids = k === 'v' ? (hot ? ['verdades18', 'verdades'] : ['verdades']) : (hot ? ['retos18', 'retos'] : ['retos']);
-    for (var i = 0; i < ids.length; i++) {
-      var c = draw(ids[i], A, c2, null, { verdad: k === 'v', label: k === 'v' ? 'Verdad' : 'Reto', theme: k === 'v' ? 'verdad' : 'reto' });
-      if (c) return c;
-    }
-    return fallbackCard(A, ctx, 'verdad');
+  function vrCard(k, A, ctx) {
+    var meta = { verdad: k === 'v', label: k === 'v' ? 'Verdad' : 'Reto', theme: k === 'v' ? 'verdad' : 'reto' };
+    var c = withStyles(ctx, function (st, strict) {
+      if (isHot(st)) return draw(k === 'v' ? 'verdades18' : 'retos18', A, Object.assign({}, ctx, { style: null }), null, meta) || (strict ? null : draw(k === 'v' ? 'verdades' : 'retos', A, Object.assign({}, ctx, { style: null }), null, meta));
+      return draw(k === 'v' ? 'verdades' : 'retos', A, Object.assign({}, ctx, { style: st, strict: strict }), null, meta);
+    });
+    return c || fallbackCard(A, ctx, 'verdad');
   }
   G.vrCard = vrCard;
   RUN.verdad = async function () {
     if (!(await G.ensureStyle('verdad'))) return;
     cardMode('verdad', {
       sub: 'alternando verdad y reto',
-      next: function (A, ctx, ctl) { return G.vrChoice(A, ctx, ctx.style, function (card) { ctl.replace(card); }); }
+      next: function (A, ctx, ctl) { return G.vrChoice(A, ctx, null, function (card) { ctl.replace(card); }); }
     });
   };
 
@@ -628,14 +681,15 @@
     function draw0() {
       var hot = sty.indexOf('x18') >= 0;
       var html = '<h2 class="stitle">' + G.ic.spark + 'G-SHOT clásico</h2><p class="shint">Elige el estilo y qué cartas salen. Se van mezclando solas.</p>' +
-        '<div class="fsec"><span class="fl">Estilo</span><div class="stygrid cl">' + CL_STY.map(function (k) { var st = STYLES[k]; return '<button type="button" class="sty sty-' + k + '" data-v="' + k + '" aria-pressed="' + (sty.indexOf(k) >= 0) + '"><span class="syi">' + styleIcon(k) + '</span><b>' + st.n + '</b></button>'; }).join('') + '</div></div>' +
+        '<div class="fsec"><span class="fl">Estilo<small>Marca uno o varios</small></span><div class="stygrid cl">' + CL_STY.map(function (k) { var st = STYLES[k]; return '<button type="button" class="sty sty-' + k + '" data-v="' + k + '" aria-pressed="' + (sty.indexOf(k) >= 0) + '"><span class="syi">' + styleIcon(k) + '</span><b>' + st.n + '</b><i class="ck">' + G.ic.check + '</i></button>'; }).join('') + '</div></div>' +
         '<div class="fsec"><span class="fl">Qué sale</span><div class="chips mixc">' + CLASSIC.filter(function (m) { return !m.hotOnly || hot; }).map(function (m) {
           var dis = !clOk(m, n, sty);
           return '<button type="button" data-id="' + m.id + '" aria-pressed="' + (sel.indexOf(m.id) >= 0 && !dis) + '"' + (dis ? ' disabled' : '') + (m.hotOnly ? ' class="hotc"' : '') + '>' + esc(m.name) + (m.min && n < m.min ? ' <small>(3+)</small>' : '') + '</button>';
         }).join('') + '</div></div>' +
-        (sty.length > 1 ? '<label class="frow tog"><span class="fl">Subida progresiva<small>Empieza tranqui y se va calentando</small></span>' + G.swHTML('ramp', mx.ramp) + '</label>' : '') +
-        '<div class="acts"><button type="button" class="btn pri go">Empezar</button></div>';
+        (sty.length > 1 ? '<label class="frow tog"><span class="fl">Ir subiendo<small>Empieza por lo más suave y va metiendo lo demás</small></span>' + G.swHTML('ramp', mx.ramp) + '</label>' : '') +
+        '<div class="acts"><button type="button" class="btn ghostb help">' + G.ic.help + 'Cómo se juega</button><button type="button" class="btn pri go">Empezar</button></div>';
       var sh = G.sheet(html, { cls: 'tall clsh' });
+      $('.help', sh).addEventListener('click', function () { SFX.tap(); G.helpSheet('mezcla').then(draw0); });
       $('.stygrid', sh).addEventListener('click', async function (e) {
         var b = e.target.closest('.sty'); if (!b) return;
         var k = b.dataset.v, i = sty.indexOf(k);
