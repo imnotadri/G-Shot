@@ -2,16 +2,20 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.4.0';
+  G.VERSION = '3.4.1';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
-    var h = window.innerHeight;
-    var ae = document.activeElement;
+    /* el body está fijo a toda la pantalla visible: su alto es el de verdad (ni más, que corta, ni menos, que deja franja) */
+    var ae = document.activeElement, b = document.body ? document.body.getBoundingClientRect().height : 0;
+    var h = Math.round(b || window.innerHeight);
     if (window.visualViewport && !(ae && ae.matches && ae.matches('input,textarea'))) h = Math.max(h, Math.round(window.visualViewport.height));
+    h = Math.min(h, Math.round(Math.max(window.innerHeight, b)));
     document.documentElement.style.setProperty('--appH', h + 'px');
   }
   setH();
+  document.addEventListener('DOMContentLoaded', setH);
+  window.addEventListener('load', function () { setH(); setTimeout(setH, 400); });
   window.addEventListener('resize', setH);
   window.addEventListener('orientationchange', function () { setTimeout(setH, 250); });
   document.addEventListener('focusout', function () { setTimeout(setH, 60); });
@@ -47,7 +51,7 @@
     G.setTheme(S.tab === 'hot' ? 'hot' : 'home');
     var list = G.act(), rec = S.players.filter(function (p) { return p.on === false; });
     G.app.innerHTML = '<div class="screen home">' +
-      '<header class="hdr"><div class="brand">' + LOGO + '<div><span class="logo">G-SHOT</span><small>Juegos para la previa y lo que venga</small></div></div>' +
+      '<header class="hdr"><div class="brand">' + LOGO + '<div><span class="logo">G-SHOT</span><small>La previa y lo que venga</small></div></div>' +
       '<div class="hbtns"><button type="button" class="ib sala" aria-label="Jugar con varios móviles">' + G.ic.sala + '</button><button type="button" class="ib hlp" aria-label="Cómo se juega">' + G.ic.help + '</button><button type="button" class="ib sets" aria-label="Ajustes">' + G.ic.gear + '</button></div></header>' +
       '<section class="pl"><button type="button" class="padd" aria-label="Añadir jugador">' + G.ic.plus + '</button>' +
       (rec.length ? '<button type="button" class="prec' + (list.length ? '' : ' big') + '" aria-label="Jugadores recientes">' + G.ic.clock + (list.length ? '<i>' + rec.length + '</i>' : '<span>Recientes</span>') + '</button>' : '') +

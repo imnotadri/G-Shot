@@ -1067,3 +1067,10 @@ b, strong { font-weight: 800; }
 .aukick { display: block; font-size: .5em; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
 .aubig { display: block; font-family: var(--disp); font-size: 1.35em; line-height: 1.1; margin: .2em 0; }
 .audesc { display: block; font-size: .62em; opacity: .9; }
+
+/* inicio: el texto de la marca no se mete debajo de los botones; las fichas de juegos se pueden deslizar si no caben */
+.home .hdr .brand { flex: 1 1 auto; }
+.brand > div { min-width: 0; overflow: hidden; }
+.home .tiles { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; grid-auto-rows: minmax(min(104px, 15vh), 1fr); padding-bottom: 4px; }
+.home .tiles::-webkit-scrollbar { display: none; }
+@media (max-width: 400px) { .brand small { font-size: 11px; } .hbtns { gap: 6px; } .hbtns .ib { width: 42px; height: 42px; } }
