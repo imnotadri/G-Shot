@@ -53,7 +53,7 @@
   var MAXSAVED = 40;
   var KEY = 'gshot.v3';
   function defaults() {
-    return { v: 3, players: [], drink: 'normal', sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { styles: ['chill', 'fiesta', 'salseo'], subs: ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'], ramp: true }, seen: {} };
+    return { v: 3, players: [], drink: 'suave', drinkV: 2, sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { styles: ['chill', 'fiesta', 'salseo'], subs: ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'], ramp: true }, seen: {} };
   }
   var S = (function () {
     var d = null;
@@ -65,7 +65,9 @@
       } catch (e) { d = null; }
     }
     var s = Object.assign(defaults(), d || {});
-    if (['suave', 'normal', 'fuerte'].indexOf(s.drink) < 0) s.drink = 'normal';
+    if (['suave', 'normal', 'fuerte'].indexOf(s.drink) < 0) s.drink = 'suave';
+    /* tragos nuevos (1-2 · 3-4 · 5-6): todos empiezan en lo normal, 1-2 */
+    if (!d || d.drinkV !== 2) { s.drinkV = 2; s.drink = 'suave'; }
     if (['fiesta', 'mesa', 'hot'].indexOf(s.tab) < 0) s.tab = 'fiesta';
     s.players = (s.players || []).filter(function (p) { return p && p.name; }).slice(0, MAXSAVED).map(function (p) {
       return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, noAlc: !!p.noAlc, on: p.on !== false, seen: +p.seen || 0 };
@@ -138,7 +140,7 @@
   Object.assign(G, { act: act, byId: byId, activate: activate, forget: forget, MAXSAVED: MAXSAVED, partnerOf: partnerOf, setPartner: setPartner, likesOk: likesOk, profileOk: profileOk, mates: mates, freeToken: freeToken, freeColor: freeColor, glyph: glyph, glyphSVG: glyphSVG, avatar: avatar, pill: pill });
 
   /* ───────── tragos ───────── */
-  var SIPS = { suave: [1, 2], normal: [2, 4], fuerte: [3, 5] };
+  var SIPS = { suave: [1, 2], normal: [3, 4], fuerte: [5, 6] };
   function sipsN(two) { return SIPS[S.drink][two ? 1 : 0]; }
   function sipsTxt(two) { var n = sipsN(two); return n === 1 ? '1 trago' : n + ' tragos'; }
   G.sipsN = sipsN; G.sipsTxt = sipsTxt;

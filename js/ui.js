@@ -791,7 +791,7 @@
   G.swHTML = swHTML;
   G.settingsSheet = function () {
     var html = '<h2 class="stitle">' + ic.gear + 'Ajustes</h2>' +
-      '<div class="frow"><span class="fl">Tragos</span>' + segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>' +
+      '<div class="frow"><span class="fl">Tragos<small>Normal 1-2 · Medio 3-4 · Fuerte 5-6</small></span>' + segHTML('drink', [['suave', 'Normal'], ['normal', 'Medio'], ['fuerte', 'Fuerte']], S.drink) + '</div>' +
       '<label class="frow tog"><span class="fl">Sonido<small>Suena aunque el iPhone esté en silencio</small></span>' + swHTML('snd', S.sound) + '</label>' +
       '<label class="frow tog"><span class="fl">Música de fondo<small>Ritmo suave y bajito mientras jugáis</small></span>' + swHTML('mus', !!S.music) + '</label>' +
       '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Saltan de vez en cuando, nunca seguidos</small></span>' + swHTML('evs', S.events) + '</label>' +

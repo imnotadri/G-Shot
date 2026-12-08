@@ -322,6 +322,63 @@
         '<ellipse cx="45" cy="86" rx="3.4" ry="2" fill="#ff7a59" opacity=".5"/><ellipse cx="71" cy="86" rx="3.4" ry="2" fill="#ff7a59" opacity=".5"/>' +
         '<circle cx="95" cy="26" r="15" fill="url(#b)" stroke="#fff" stroke-width="2.4"/><path d="M89 20l12 12M101 20 89 32" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>');
     },
+    calenton: function () {
+      var ticks = '';
+      for (var y = 26; y <= 70; y += 11) ticks += '<path d="M66 ' + y + 'h7" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>';
+      return wrap(lg('gl', 44, 0, 76, 0, [[0, '#ffffff', .35], [.5, '#ffffff', .12], [1, '#ffffff', .4]]) + lg('lq', 0, 30, 0, 96, [[0, '#ff7a59'], [1, '#e11d48']]) + rg('bb', 54, 86, 20, [[0, '#ff8fa8'], [.6, '#e11d48'], [1, '#9d0f35']]) + lg('f', 0, 30, 0, 100, [[0, '#ffe066'], [.5, '#ff8a00'], [1, '#e2283b']]),
+        shadow(60, 110, 30, 5) +
+        '<path d="M92 50c8 9 12 15 12 22a12 12 0 0 1-24 0c0-5 3-9 6-12 0 4 2 7 5 8-1-7 0-13 1-18Z" fill="url(#f)"/><path d="M92 70c3 4 5 6 5 9a5 5 0 0 1-10 0c0-2 1-4 2-5 0 2 1 3 2 3 0-3 0-5 1-7Z" fill="#fff3b0"/>' +
+        '<path d="M26 60c6 7 9 12 9 17a9 9 0 0 1-18 0c0-4 2-7 4-9 0 3 2 5 4 6-1-5 0-10 1-14Z" fill="url(#f)" opacity=".85"/>' +
+        '<rect x="47" y="10" width="26" height="74" rx="13" fill="url(#gl)" stroke="#fff" stroke-opacity=".85" stroke-width="2.6"/>' +
+        '<rect x="54" y="34" width="12" height="54" rx="6" fill="url(#lq)"/>' + ticks +
+        '<path d="M60 112S38 99 38 84a11 11 0 0 1 22-4 11 11 0 0 1 22 4c0 15-22 28-22 28Z" fill="url(#bb)" stroke="#fff" stroke-width="2.4"/>' +
+        '<path d="M45 82a6 6 0 0 1 7-5" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7" fill="none"/><path d="M52 18v40" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/>');
+    },
+    /* dibujos de la guía */
+    g_moviles: function () {
+      var ph = function (x, r, c1, c2) { return '<g transform="rotate(' + r + ' ' + (x + 17) + ' 62)"><rect x="' + x + '" y="24" width="34" height="66" rx="8" fill="#1f1a28" stroke="#4b4058" stroke-width="2"/><rect x="' + (x + 4) + '" y="31" width="26" height="50" rx="4" fill="url(#' + c1 + ')"/><rect x="' + (x + 12) + '" y="84" width="10" height="2.5" rx="1.2" fill="#6b5f7a"/><path d="M' + (x + 8) + ' 40h10" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/><circle cx="' + (x + 17) + '" cy="60" r="7" fill="#fff" opacity=".9"/><path d="M' + (x + 14) + ' 60l2 2 4-4" stroke="' + c2 + '" stroke-width="2" fill="none" stroke-linecap="round"/></g>'; };
+      return wrap(lg('s1', 0, 30, 0, 80, [[0, '#ff6b9a'], [1, '#8b5cf6']]) + lg('s2', 0, 30, 0, 80, [[0, '#5ee7c8'], [1, '#3d7bff']]),
+        shadow(60, 108, 44, 6) + ph(14, -12, 's1', '#8b5cf6') + ph(72, 12, 's2', '#3d7bff') +
+        '<path d="M50 40q10-8 20 0M46 32q14-12 28 0" stroke="#ffc93c" stroke-width="3.4" fill="none" stroke-linecap="round"/><circle cx="60" cy="47" r="3.4" fill="#ffc93c"/>');
+    },
+    g_agua: function () {
+      return wrap(lg('gl', 36, 0, 84, 0, [[0, '#ffffff', .5], [.3, '#ffffff', .15], [1, '#ffffff', .45]]) + lg('w', 0, 50, 0, 104, [[0, '#7dd3fc'], [1, '#0284c7']]),
+        shadow(60, 110, 30, 5) +
+        '<path d="M36 28h48l-6 76c-.3 3-3 5-6 5H48c-3 0-5.7-2-6-5Z" fill="url(#gl)" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M38.6 54h42.8l-4.2 49c-.2 2-2 3.5-4 3.5H46.8c-2 0-3.8-1.5-4-3.5Z" fill="url(#w)"/><path d="M38.6 54q10.7-5 21.4 0t21.4 0" fill="#bae6fd" opacity=".8"/>' +
+        '<circle cx="52" cy="72" r="2.4" fill="#fff" opacity=".8"/><circle cx="66" cy="86" r="2" fill="#fff" opacity=".7"/><circle cx="56" cy="94" r="1.6" fill="#fff" opacity=".7"/>' +
+        '<path d="M86 22c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15Z" fill="#38bdf8"/><path d="M83 36a3.5 3.5 0 0 0 3 3" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8" fill="none"/>' +
+        '<path d="M44 34l3 64" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>');
+    },
+    g_ajustes: function () {
+      var t = '';
+      for (var i = 0; i < 8; i++) t += '<rect x="53" y="10" width="14" height="18" rx="4" fill="url(#g)" transform="rotate(' + (i * 45) + ' 60 60)"/>';
+      return wrap(lg('g', 0, 10, 0, 110, [[0, '#e2e8f0'], [.5, '#94a3b8'], [1, '#475569']]) + lg('c', 0, 40, 0, 80, [[0, '#ff6b9a'], [1, '#c2185b']]),
+        shadow(60, 110, 34, 5) + t + '<circle cx="60" cy="60" r="36" fill="url(#g)"/><circle cx="60" cy="60" r="16" fill="url(#c)" stroke="#fff" stroke-width="3"/>' +
+        '<path d="M34 44a30 30 0 0 1 20-14" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round" fill="none"/>');
+    },
+    g_instalar: function () {
+      return wrap(lg('s', 0, 18, 0, 100, [[0, '#ff6b9a'], [1, '#8b5cf6']]) + lg('b', 0, 64, 0, 96, [[0, '#5ee7c8'], [1, '#14b8a6']]),
+        shadow(60, 110, 30, 5) +
+        '<rect x="30" y="6" width="60" height="104" rx="13" fill="#1f1a28" stroke="#4b4058" stroke-width="2.4"/><rect x="35" y="14" width="50" height="86" rx="7" fill="url(#s)"/>' +
+        '<rect x="41" y="22" width="16" height="16" rx="4" fill="#fff" opacity=".85"/><rect x="63" y="22" width="16" height="16" rx="4" fill="#fff" opacity=".55"/><rect x="41" y="44" width="16" height="16" rx="4" fill="#fff" opacity=".55"/>' +
+        '<rect x="63" y="44" width="16" height="16" rx="4" fill="#ffc93c"/><path d="M66.5 49h9l-1.2 8h-6.6Z" fill="#fff"/>' +
+        '<circle cx="86" cy="86" r="16" fill="url(#b)" stroke="#fff" stroke-width="3"/><path d="M86 78v16M78 86h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/>');
+    },
+    g_cabeza: function () {
+      return wrap(lg('s', 0, 8, 0, 112, [[0, '#86efac'], [1, '#15803d']]),
+        shadow(60, 110, 32, 5) +
+        '<path d="M60 8 100 22v30c0 28-18 46-40 56-22-10-40-28-40-56V22Z" fill="url(#s)" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>' +
+        '<path d="M60 84S40 72 40 58a10 10 0 0 1 20-4 10 10 0 0 1 20 4c0 14-20 26-20 26Z" fill="#fff"/><path d="M30 30v18" stroke="#fff" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>');
+    },
+    g_trofeo: function () {
+      return wrap(lg('g', 30, 10, 90, 100, [[0, '#fff3b0'], [.45, '#ffc93c'], [1, '#c98a10']]) + lg('b', 0, 88, 0, 112, [[0, '#7c2d12'], [1, '#431407']]),
+        shadow(60, 112, 30, 5) +
+        '<path d="M34 22c-14 0-18 8-16 16 2 9 10 14 20 15M86 22c14 0 18 8 16 16-2 9-10 14-20 15" stroke="url(#g)" stroke-width="6" fill="none"/>' +
+        '<path d="M32 12h56v20c0 20-12 34-28 34S32 52 32 32Z" fill="url(#g)"/><path d="M52 66h16l4 18H48Z" fill="url(#g)"/><rect x="38" y="84" width="44" height="24" rx="4" fill="url(#b)"/>' +
+        '<rect x="46" y="90" width="28" height="10" rx="2" fill="#ffc93c" opacity=".85"/><path d="M60 22l4 8 9 1-6.5 6 1.5 9-8-4.2-8 4.2 1.5-9-6.5-6 9-1Z" fill="#fff"/>' +
+        '<path d="M40 18v16" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>');
+    },
     /* dibujitos de las cartas (cabecera de cada carta según su tipo) */
     k_reto: function () {
       return wrap(lg('b', 30, 6, 90, 114, [[0, '#fff3b0'], [.45, '#ffc21a'], [1, '#f97316']]),

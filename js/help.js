@@ -7,7 +7,7 @@
   var HELP = {
     mezcla: {
       p: 'El modo de siempre: tú eliges el estilo y qué tipo de cartas salen, y se van mezclando solas.',
-      steps: ['Marca uno o varios estilos: Chill, Fiesta, Salseo o +18.', 'Marca qué sale: Yo nunca, Verdad, Reto, Más probable, Mímica, Duelos, Tragos… (con +18 también Sutil, Guarreo, XXX y Bestia).', 'Con varios estilos e «Ir subiendo», empieza tranqui y se va calentando.', 'Cada carta dice a quién le toca. Si no la cumple, bebe lo que pone abajo.'],
+      steps: ['Marca uno o varios estilos: Chill, Fiesta o Salseo.', 'Marca qué sale: Yo nunca, Verdad, Reto, Más probable, Salseo, Mímica, Duelos, Tragos…', 'Con varios estilos e «Ir subiendo», empieza tranqui y se va calentando.', 'Cada carta dice a quién le toca. Si no la cumple, bebe lo que pone abajo.'],
       tips: ['Si un estilo no tiene cartas de ese tipo (por ejemplo, mímica de salseo), sale otra de las que hayas marcado.']
     },
     previa: {
@@ -58,7 +58,7 @@
     oca: {
       p: 'La Oca de toda la vida, en un tablero de verdad y con tragos.',
       steps: ['Cada uno mueve su ficha: la que eligió en su perfil. Toca «Tirar el dado» y el dado rueda por el tablero.', 'Las casillas clásicas funcionan como siempre y hay que llegar justo a la 63; si te pasas, rebotas.', 'Las casillas de reto, trago, duelo, pareja, turbo, cambio y escudo cambian cada ronda según cómo va la partida.', 'Gana quien llega primero a la meta. Los demás beben.'],
-      tips: ['Las casillas de reto y duelo salen de los estilos que marques. Con +18 aparecen casillas de pareja.'],
+      tips: ['Las casillas de reto y duelo salen de los estilos que marques.'],
       legend: true
     },
     botella: {
@@ -111,6 +111,11 @@
     steps: ['Por turnos, toca «Robar carta»: sale una de las que rodean la copa.', 'Cada carta tiene su norma (las tienes aquí abajo) y se cumple en el momento.', 'Los tres primeros reyes echan un chorrito en la copa del rey.', 'Quien saque el cuarto rey, se bebe la copa. Y se acaba la partida.'],
     tips: ['Las normas se cumplen en el momento: nada de normas que duran toda la partida.', 'Si quien saca el cuarto rey no bebe alcohol, elige quién se bebe la copa.']
   };
+  HELP.calenton = {
+    p: 'Para la pareja, antes de lo bueno: besos, roces y tocamientos por encima de la ropa. Empieza suave y va subiendo muy poco a poco.',
+    steps: ['Elegid quiénes jugáis.', 'Por turnos, cada carta es para uno: lo cumple con el otro. Si lleva tiempo, toca el reloj.', 'Hay tres niveles: Calentando, Roces y A punto. Se sube cada 10 cartas (se cambia en la rueda).', 'Si alguien se raja, bebe (o en el último nivel, prenda fuera).'],
+    tips: ['Todo por encima de la ropa hasta el final: la gracia es aguantar.']
+  };
   HELP.conoces = {
     p: 'Para parejas: uno contesta en secreto sobre sí mismo y el otro tiene que adivinar qué ha contestado. Se pasa el móvil y se van turnando.',
     steps: ['Pasa el móvil a quien contesta: elige su respuesta sin que el otro mire.', 'Pasa el móvil a quien adivina: elige lo que cree que ha contestado.', 'Si acierta, se lleva el punto y un premio (beso o lo que toque). Si falla, bebe… o en las picantes, se quita una prenda.', 'Al final, Finalizar dice quién conoce más al otro.'],
@@ -158,6 +163,7 @@
     dados: ['Dados', 'Blanco: 4 · Rojo: «Reparte». [Leo] reparte 4 tragos.', ''],
     rusa: ['¡Pimba!', 'Le ha tocado la bala a [Nerea]: bebe 3 tragos.', 'Se recarga y sigue la ronda'],
     pareja: ['Picante', '[Hugo], dale a [Vega] un beso donde más le guste.', 'O bebe 3 tragos'],
+    calenton: ['Roces', '[Leo], acaricia los muslos de [Vega] por encima de la ropa durante 30 segundos.', 'Si no, bebe 2 tragos'],
     conoces: ['Pregunta', '¿Qué pediría [Irene] en un restaurante italiano? Pizza · Pasta · Risotto · Ensalada', '[Dani] adivina lo que ha contestado'],
     cuerpo: ['Ruleta del cuerpo', '[Leo]: besa el cuello de [Nerea] durante 15 segundos.', 'Si te rajas, bebe o quítate una prenda'],
     vapareja: ['Atrevimiento', '[Vega], dale a [Hugo] un masaje de hombros de un minuto.', 'Si no, bebe 2 tragos'],
@@ -202,46 +208,83 @@
   };
 
   /* guía completa (botón «?» del inicio) */
+  /* guía: cada apartado con su dibujo, una frase corta y pasos con una palabra clave en negrita */
   var GUIDE = [
-    ['users', 'Jugadores', ['Al abrir la app eliges quién juega hoy: los recientes se marcan con un toque y entran con su perfil guardado.', 'Con «+» creas a alguien nuevo: nombre, si es chico o chica, qué le gusta, su pareja si juega, si le va que le dominen, su ficha y su color.', 'Al cerrar la app del todo, los jugadores salen de la partida y quedan en recientes (el botón del reloj).']],
-    ['cards', 'Cartas', ['Arriba sale a quién le toca. Desliza la carta a la derecha para pasar a la siguiente y a la izquierda para volver.', 'Abajo pone lo que se bebe si no se cumple.', 'Las cartas no se repiten hasta que habéis visto el mazo, aunque cambiéis de día.']],
-    ['spark', 'Estilos y ejemplos', 'styles'],
-    ['trophy', 'Premios', ['El trofeo de arriba termina la partida y entrega los premios: el más valiente, quien más se ha rajado, la reina o el rey del salseo…', 'En las cartas personales puedes tocar «Hecho» o «Bebe»: así la app sabe quién cumple y quién se raja. Si no tocas nada, no pasa nada.', 'Además hay una votación rápida: decidís entre todos y tocáis la ficha. Al final se puede compartir el resumen por WhatsApp.']],
-    ['sala', 'Varios móviles', ['Se puede jugar con un solo móvil (pasándolo) o conectando varios: toca el botón de los dos móviles en el inicio y «Crear sala».', 'Los demás escanean el QR con la cámara (o abren G-SHOT, tocan ese mismo botón y meten el código) y eligen quién son.', 'Con la sala, cada uno vota desde su móvil en «Más probable» y en los premios (con o sin anonimato), ve las cartas, recibe en secreto lo que solo debe ver (la mímica, la conducta sospechosa, sus cartas de la Pirámide) y tira los dados o roba carta cuando le toca en la Oca, Dados locos, Kings Cup y Solo en caso de fiesta.', 'Hace falta internet en todos los móviles. Es gratis y no hay que registrarse.']],
-    ['glass', 'Sin alcohol', ['En la ficha de cada jugador se marca si bebe alcohol.', 'A quien no bebe, las cartas le cambian los tragos por sorbos sin alcohol (salen en azul) y los chupitos por chupitos sin alcohol.']],
-    ['gear', 'Ajustes', ['En cada juego, la rueda deja cambiar el estilo, quitar categorías, apagar los eventos sorpresa, cambiar los tragos (suave, normal o fuerte) y el sonido.', 'Los eventos sorpresa saltan cada pocas cartas, nunca seguidos.']],
-    ['heart', '+18', ['Se desbloquea confirmando que todos sois mayores de edad.', 'La primera vez de la noche marcáis qué tenéis a mano (juguetes, hielo, nata…). Se cambia en la rueda de ajustes.', 'Lo sexual siempre es entre dos personas que se gustan. Quien tiene pareja, solo con su pareja, aunque esté en otra parte. Nada de tríos.']],
-    ['home', 'Instalarla', ['En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». Funciona sin conexión.', 'Suena aunque el móvil esté en silencio y la pantalla no se apaga mientras jugáis.']],
-    ['info', 'Con cabeza', ['Nadie está obligado a nada: todo se puede pasar bebiendo… o con agua.', 'Bebed agua entre ronda y ronda y que nadie conduzca después.']]
+    { a: 'k_todos', t: 'Jugadores', d: 'Quién juega y su ficha', c: '#ff6b9a', b: [
+      ['Elige quién juega', 'Al abrir, toca a los que estáis hoy. Los de otras noches salen en el reloj.'],
+      ['Crea a alguien', 'Con «+»: nombre, si es chico o chica y qué le gusta.'],
+      ['Pareja', 'Si su pareja juega, márcala: las cartas lo tienen en cuenta.'],
+      ['Ficha y color', 'Toca «Ficha y color» y elige en grande la tuya.']] },
+    { a: 'k_reto', t: 'Cartas', d: 'Cómo se pasan y se cumplen', c: '#ffb020', b: [
+      ['Arriba', 'sale a quién le toca y el dibujito de qué es: reto, verdad, duelo…'],
+      ['Desliza', 'a la derecha para la siguiente y a la izquierda para volver.'],
+      ['Abajo', 'pone lo que se bebe si no se cumple. Toca «Hecho» o «Bebe».'],
+      ['El reloj', 'de algunas cartas se toca para empezar la cuenta atrás.']] },
+    { a: 'mezcla', t: 'Estilos', d: 'Chill, Fiesta y Salseo', c: '#8b5cf6', styles: true },
+    { a: 'g_trofeo', t: 'Premios', d: 'Podio al acabar la noche', c: '#f59e0b', b: [
+      ['Finalizar', 'arriba termina la partida y empiezan los premios.'],
+      ['Votad', 'entre todos al alma de la fiesta y más cosas.'],
+      ['Premios', 'uno a uno con redoble: el más valiente, el rey del salseo…'],
+      ['Podio', 'final con los tres primeros. Se puede compartir por WhatsApp.']] },
+    { a: 'g_moviles', t: 'Varios móviles', d: 'Cada uno vota desde el suyo', c: '#3d7bff', b: [
+      ['Crea sala', 'con el botón de los dos móviles del inicio.'],
+      ['Entrad', 'escaneando el QR o metiendo el código en ese mismo botón.'],
+      ['Votad', 'en «Más probable» y en los premios desde cada móvil.']] },
+    { a: 'g_agua', t: 'Sin alcohol', d: 'Sorbos sin alcohol', c: '#0ea5e9', b: [
+      ['En su ficha', 'marca «Bebe alcohol: No».'],
+      ['Sus cartas', 'cambian los tragos por sorbos sin alcohol (salen en azul).']] },
+    { a: 'g_ajustes', t: 'Ajustes', d: 'Tragos, sonido y música', c: '#64748b', b: [
+      ['Tragos', 'Normal 1-2, Medio 3-4 o Fuerte 5-6.'],
+      ['Sonido y música', 'de fondo, suave y bajita, si os apetece.'],
+      ['En cada juego', 'la rueda cambia el estilo, quita categorías o apaga los eventos.']] },
+    { a: 'pareja', t: '+18', d: 'Solo en su pestaña', c: '#e11d48', b: [
+      ['Aparte', 'lo +18 solo sale en su pestaña; el resto es chisme y fiesta.'],
+      ['Confirmad', 'que todos sois mayores de edad para abrirla.'],
+      ['Entre dos', 'que se gustan. Quien tiene pareja, solo con su pareja.'],
+      ['Sube despacio', 'empieza suave y va calentando poco a poco.']] },
+    { a: 'g_instalar', t: 'Instalarla', d: 'En la pantalla de inicio', c: '#14b8a6', b: [
+      ['Safari', '→ Compartir → «Añadir a pantalla de inicio».'],
+      ['Sin conexión', 'funciona igual y se actualiza sola.'],
+      ['En silencio', 'también suena, y la pantalla no se apaga mientras jugáis.']] },
+    { a: 'g_cabeza', t: 'Con cabeza', d: 'Agua y nadie conduce', c: '#16a34a', b: [
+      ['Nadie', 'está obligado a nada: todo se puede pasar bebiendo… o con agua.'],
+      ['Agua', 'entre ronda y ronda.'],
+      ['Nadie conduce', 'después. Nunca.']] }
   ];
-  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
+  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa', 'pareja', 'calenton', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
   G.guide = function () {
-    var secs = GUIDE.concat([['play', 'Reglas de cada juego', null]]);
     var html = '<h2 class="stitle">' + G.ic.help + 'Cómo se juega</h2>' +
-      '<div class="gacc">' + secs.map(function (g, i) { return '<div class="gsec"><button type="button" class="gh" data-i="' + i + '">' + (G.ic[g[0]] || G.ic.dice) + '<b>' + g[1] + '</b>' + G.ic.next + '</button></div>'; }).join('') + '</div>' +
+      '<button type="button" class="gtile gall" data-i="rules"><span class="gta">' + GA.get('dados') + '</span><span class="gtt"><b>Reglas de cada juego</b><small>Con dibujo, pasos y una carta de ejemplo</small></span>' + G.ic.next + '</button>' +
+      '<div class="ggrid">' + GUIDE.map(function (g, i) { return '<button type="button" class="gtile" data-i="' + i + '" style="--gc:' + g.c + '"><span class="gta">' + GA.get(g.a) + '</span><b>' + g.t + '</b><small>' + g.d + '</small></button>'; }).join('') + '</div>' +
       '<p class="gver">G-SHOT ' + esc(G.VERSION || '') + ' · Solo para mayores de 18. Bebe con cabeza.</p>' +
       '<div class="acts"><button type="button" class="btn ghostb wel">Ver bienvenida</button><button type="button" class="btn pri ok">Listo</button></div>';
     var sh = G.sheet(html, { cls: 'tall guide' });
-    $('.gacc', sh).addEventListener('click', function (e) {
-      var b = e.target.closest('.gh'); if (!b) return; SFX.tap();
-      guideSec(secs, +b.dataset.i);
+    sh.addEventListener('click', function (e) {
+      var b = e.target.closest('.gtile'); if (!b) return; SFX.tap();
+      if (b.dataset.i === 'rules') rulesList(); else guideSec(+b.dataset.i);
     });
     $('.wel', sh).addEventListener('click', function () { SFX.tap(); G.welcome(true); });
     $('.ok', sh).addEventListener('click', function () { SFX.tap(); G.closeLayer(); });
   };
-  /* cada apartado de la guía en su propia hoja (así siempre cabe) */
-  function guideSec(secs, i) {
-    var g = secs[i];
-    var games = GAMES.filter(function (m) { return G.MODES[m] && (!G.MODES[m].hot || S.adult); });
-    if (g[2] === 'styles') { G.styleExamples('mezcla', function () { G.guide(); }); return; }
-    var body = g[2] ? '<div class="gb">' + g[2].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' :
-      '<p class="shint">Toca un juego para ver sus reglas.</p><div class="chips ggames">' + games.map(function (m) { return '<button type="button" data-m="' + m + '">' + esc(G.MODES[m].title) + '</button>'; }).join('') + '</div>';
-    var html = '<h2 class="stitle">' + (G.ic[g[0]] || G.ic.dice) + g[1] + '</h2>' + body + '<div class="acts"><button type="button" class="btn pri back">Volver</button></div>';
+  function guideSec(i) {
+    var g = GUIDE[i];
+    if (g.styles) { G.styleExamples('mezcla', function () { G.guide(); }); return; }
+    var html = '<div class="ghero" style="--gc:' + g.c + '"><span class="gha">' + GA.get(g.a) + '</span><div><small>Cómo se juega</small><h2>' + g.t + '</h2><p>' + g.d + '</p></div></div>' +
+      '<ol class="gsteps">' + g.b.map(function (x) { return '<li style="--gc:' + g.c + '"><p><b>' + esc(x[0]) + '</b> ' + esc(x[1]) + '</p></li>'; }).join('') + '</ol>' +
+      '<div class="acts"><button type="button" class="btn pri back">' + G.ic.back + 'Volver</button></div>';
     var sh = G.sheet(html, { cls: 'tall guide' });
-    if ($('.ggames', sh)) $('.ggames', sh).addEventListener('click', function (e) {
-      var b = e.target.closest('button'); if (!b) return; SFX.tap();
-      G.helpSheet(b.dataset.m).then(function () { guideSec(secs, i); });
-    });
+    $('.back', sh).addEventListener('click', function () { SFX.tap(); G.guide(); });
+  }
+  /* todos los juegos con su dibujo, por pestañas */
+  function rulesList() {
+    var tabs = [['fiesta', 'Fiesta'], ['mesa', 'Mesa'], ['hot', '+18']];
+    var html = '<h2 class="stitle">' + G.ic.play + 'Reglas de cada juego</h2>' + tabs.map(function (t) {
+      var list = GAMES.filter(function (m) { var M = G.MODES[m]; return M && M.tab === t[0] && (!M.hot || S.adult); });
+      if (!list.length) return '';
+      return '<span class="gtab">' + t[1] + '</span><div class="grules">' + list.map(function (m) { return '<button type="button" class="grule m-' + m + '" data-m="' + m + '"><span class="gra">' + GA.get(m) + '</span><b>' + esc(G.MODES[m].title) + '</b></button>'; }).join('') + '</div>';
+    }).join('') + '<div class="acts"><button type="button" class="btn pri back">' + G.ic.back + 'Volver</button></div>';
+    var sh = G.sheet(html, { cls: 'tall guide' });
+    sh.addEventListener('click', function (e) { var b = e.target.closest('.grule'); if (!b) return; SFX.tap(); G.helpSheet(b.dataset.m).then(rulesList); });
     $('.back', sh).addEventListener('click', function () { SFX.tap(); G.guide(); });
   }
 
@@ -255,7 +298,7 @@
   };
   G.styleExamples = function (mode, back) {
     var M = G.MODES[mode] || G.MODES.mezcla, ST = G.STYLES;
-    var list = (M.styles || ['chill', 'fiesta', 'salseo', 'x18']).filter(function (k) { return !G.isHotStyle(k) || S.adult; });
+    var list = (M.styles || ['chill', 'fiesta', 'salseo']).filter(function (k) { return !G.isHotStyle(k) || S.adult; });
     /* nombres inventados: en los ejemplos nunca salen los vuestros */
     var FAKE = [
       { id: 'ej1', name: 'Nora', g: 'm', likes: 'h', color: '#ff2e63', token: 'corazon', on: true },
@@ -276,7 +319,7 @@
       list.map(function (k) {
         var a = ex(k, 'v'), b = ex(k, 'r');
         return '<div class="stx s-' + k + '" style="--d:' + list.indexOf(k) * 70 + 'ms"><div class="stxh">' + G.styleIcon(k) + '<b>' + esc(ST[k].n) + '</b></div><p>' + esc(LVTXT[k] || ST[k].d) + '</p>' + (a ? '<q>' + a + '</q>' : '') + (b ? '<q>' + b + '</q>' : '') + '</div>';
-      }).join('') + (S.adult ? '' : '<p class="hltip">' + G.ic.info + '<span>Los estilos +18 y XXX aparecen cuando confirmáis que sois mayores de edad.</span></p>') + '</div>' +
+      }).join('') + '<p class="hltip">' + G.ic.info + '<span>Lo +18 está aparte, en su pestaña: aquí todo es chisme, retos y fiesta.</span></p>' + '</div>' +
       '<div class="acts"><button type="button" class="btn pri back">' + (back ? 'Volver' : 'Entendido') + '</button></div>';
     var sh = G.sheet(html, { cls: 'tall guide' });
     $('.back', sh).addEventListener('click', function () { if (back) back(); else G.closeLayer(); });
@@ -286,7 +329,7 @@
   var SLIDES = [
     ['mezcla', 'Bienvenidos a G-SHOT', 'Juegos para la previa y lo que venga. Funciona sin conexión y suena aunque el móvil esté en silencio.'],
     ['impostor', 'Primero, quién juega', 'Cread a cada jugador una vez: nombre, si es chico o chica, qué le gusta y su ficha. Las cartas se escriben solas para cada uno.'],
-    ['salseo', 'Elige juego y estilo', 'Chill, Fiesta, Salseo o +18. Marca uno o varios, o deja que vaya subiendo solo.'],
+    ['salseo', 'Elige juego y estilo', 'Chill, Fiesta o Salseo. Marca uno o varios, o deja que vaya subiendo solo. Lo +18, en su pestaña.'],
     ['previa', 'Desliza y bebe', 'Desliza la carta a la derecha para pasar y a la izquierda para volver. Todo se puede pasar bebiendo. Solo para mayores de 18: bebed con cabeza.']
   ];
   G.welcome = function (again) {

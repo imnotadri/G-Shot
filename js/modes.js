@@ -63,7 +63,8 @@
   G.items = items; G.deck = deck;
 
   /* ───────── modos ───────── */
-  var ST4 = ['chill', 'fiesta', 'salseo'], ST5 = ST4.concat(['x18']), ST6 = ST5.concat(['xxx']);
+  /* el +18 solo vive en la pestaña +18: el resto de juegos van de chill, fiesta y salseo */
+  var ST4 = ['chill', 'fiesta', 'salseo'], ST5 = ST4, ST6 = ST4;
   var MODES = G.MODES = {
     mezcla: { tab: 'fiesta', title: 'G-SHOT clásico', sub: 'Eliges estilo y qué sale', theme: 'mezcla', min: 2, wide: true },
     previa: { tab: 'fiesta', title: 'La Previa', sub: 'Retos, duelos, mímica y más', theme: 'previa', min: 2, cats: GS.catsFiesta.previa, styles: ST4 },
@@ -85,7 +86,7 @@
     guarreo: { tab: 'hot', title: 'Guarreo', sub: 'Besos, roces y prendas', theme: 'guarreo', min: 2, hot: true, cats: GS.cats.guarreo, heat: [1, 2] },
     xxx: { tab: 'hot', title: 'XXX', sub: 'Preliminares y lo que venga', theme: 'xxx', min: 2, hot: true, cats: GS.cats.xxx, heat: [2, 3] },
     bestia: { tab: 'hot', title: 'Bestia', sub: 'Sin frenos', theme: 'bestia', min: 2, hot: true, cats: GS.cats.bestia, heat: [3, 3] },
-    dadopicante: { tab: 'hot', title: 'Dado picante', sub: 'Acción, zona y cómo', theme: 'hot', min: 2, hot: true, levels: [['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']], events: false }
+    dadopicante: { tab: 'hot', wide: true, title: 'Dado picante', sub: 'Acción, zona y cómo', theme: 'hot', min: 2, hot: true, levels: [['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']], events: false }
   };
 
   /* categorías activas de un modo (las +18 apagadas por defecto) */
@@ -140,7 +141,7 @@
     if (!st || !st.length) return null;
     if (st.length === 1) return st[0];
     if (!ctx.ramp) return pick(st);
-    var top = Math.min(st.length - 1, Math.floor((ctx.count || 0) / 7));
+    var top = Math.min(st.length - 1, Math.floor((ctx.count || 0) / 12));
     var pool = st.slice(0, top + 1), w = pool.map(function (k, i) { return i === top ? 1.8 : 1; });
     var tot = w.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * tot;
     for (var i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
@@ -373,7 +374,7 @@
     /* opciones propias del juego (tamaño del mazo, segundos por turno…) */
     (M.opts || []).forEach(function (o) { html += '<div class="frow"><span class="fl">' + esc(o.l) + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</span>' + G.segHTML('o_' + o.k, o.v, String(cfg[o.k] != null ? cfg[o.k] : o.d)) + '</div>'; });
     if (M.events !== false) html += '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Cada pocas cartas, nunca seguidos</small></span>' + G.swHTML('evs', cfg.events !== false && S.events !== false) + '</label>';
-    html += '<div class="frow"><span class="fl">Tragos</span>' + G.segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>';
+    html += '<div class="frow"><span class="fl">Tragos<small>Normal 1-2 · Medio 3-4 · Fuerte 5-6</small></span>' + G.segHTML('drink', [['suave', 'Normal'], ['normal', 'Medio'], ['fuerte', 'Fuerte']], S.drink) + '</div>';
     html += '<label class="frow tog"><span class="fl">Sonido</span>' + G.swHTML('snd', S.sound) + '</label>';
     html += '<label class="frow tog"><span class="fl">Música de fondo</span>' + G.swHTML('mus', !!S.music && S.sound) + '</label>';
     if (M.hot || (M.styles && stylesOf(mode).some(isHot))) html += '<button type="button" class="frow link toys">' + G.ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Nada marcado') + '</small></span>' + G.ic.next + '</button>';
@@ -608,7 +609,7 @@
     if (!(await G.hotIntro('pareja', { players: couple, pairOnly: true, title: 'Lo que tenéis a mano' }))) return;
     var count = 0;
     var ORDER = ['romantico', 'picante', 'fuego'];
-    function curLevel() { if (cfg.level !== 'ramp') return cfg.level; return count < 9 ? 'romantico' : count < 21 ? 'picante' : 'fuego'; }
+    function curLevel() { if (cfg.level !== 'ramp') return cfg.level; return count < 16 ? 'romantico' : count < 38 ? 'picante' : 'fuego'; }
     var NAMES = { romantico: 'Romántico', picante: 'Picante', fuego: 'Fuego' };
     var ctx = { mode: 'pareja', players: couple.slice(), memo: {}, pairOnly: true, theme: 'pareja' };
     var turns = Turns(ctx.players);
@@ -673,7 +674,7 @@
     { id: 'xxx', name: 'XXX', hotOnly: 'xxx', theme: 'xxx' },
     { id: 'bestia', name: 'Bestia', hotOnly: 'bestia', theme: 'bestia' }
   ];
-  var CL_STY = ['chill', 'fiesta', 'salseo', 'x18'], CL_LV = { chill: 0, fiesta: 1, salseo: 2, x18: 3 };
+  var CL_STY = ['chill', 'fiesta', 'salseo'], CL_LV = { chill: 0, fiesta: 1, salseo: 2, x18: 3 };
   var CL_DEF = ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'];
   G.CLASSIC = CLASSIC;
   function clById(id) { return CLASSIC.find(function (m) { return m.id === id; }); }
@@ -740,7 +741,7 @@
     function names() { return styles.map(function (st) { return STYLES[st].n; }).join(' · '); }
     function pickSt() {
       if (styles.length === 1) return styles[0];
-      var top = ramp ? Math.min(styles.length - 1, Math.floor(ctx.count / 7)) : styles.length - 1;
+      var top = ramp ? Math.min(styles.length - 1, Math.floor(ctx.count / 12)) : styles.length - 1;
       var pool = styles.slice(0, top + 1), w = pool.map(function (st, i) { return i === top && ramp ? 2.4 : 1; });
       var tot = w.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * tot;
       for (var i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.6.1';
+  G.VERSION = '3.7.0';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -39,7 +39,7 @@
   G.shell = function (o) { G.wake(true); return _shell(o); };
 
   /* ───────── inicio ───────── */
-  var TABS = { fiesta: ['mezcla', 'auto', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'encaso'], mesa: ['oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa'], hot: ['pareja', 'conoces', 'cuerpo', 'vapareja', 'contrarreloj', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante'] };
+  var TABS = { fiesta: ['mezcla', 'auto', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'encaso'], mesa: ['oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa'], hot: ['pareja', 'calenton', 'conoces', 'cuerpo', 'vapareja', 'contrarreloj', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante'] };
   var LOGO = '<svg viewBox="0 0 40 40" class="lgi" aria-hidden="true"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lgg)"/><path d="M11 9h18l-2.6 23H13.6Z" fill="#fff"/><path d="M12.4 18h15.2l-1.6 12.2H14Z" fill="#ffc93c"/><path d="M12 13.5h16" stroke="#ff2e63" stroke-width="1.2" opacity=".35"/></svg>';
 
   G.home = function () {

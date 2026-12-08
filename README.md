@@ -71,6 +71,15 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 ## Sonido
 - Sin sonidos al tocar botones: solo suenan las bombas, los dados, las fichas, los disparos, las ruletas, los eventos, el confeti y los premios. Funciona aunque el móvil esté en silencio.
 
+## Novedades 3.7
+
+- **Calentón** (pareja, +18): besos, roces y tocamientos por encima de la ropa, en tres niveles (Calentando, Roces y A punto) que suben muy poco a poco (cada 6, 10 o 15 cartas).
+- **Tragos:** Normal 1-2, Medio 3-4 y Fuerte 5-6.
+- **El +18 solo vive en su pestaña:** G-SHOT clásico y el resto de juegos de fiesta y mesa van de chill, fiesta y salseo (chisme, secretos y mierda, sin ser +18).
+- **Suben más despacio:** «Ir subiendo» cambia de estilo cada 12 cartas, En pareja tarda más en pasar a picante y a fuego, y el Reto contrarreloj sube cada 5 retos por defecto.
+- **Más cartas en todo:** cientos nuevas, sobre todo de salseo (yo nunca, verdades, retos, más probable, salseo, qué prefieres, la previa, anécdotas, la bomba, cultura chupística, solo en caso de fiesta, eventos y los +18).
+- **Guía nueva:** cuadros con dibujo para cada apartado, pasos cortos con la palabra clave en negrita y todas las reglas de cada juego con su dibujo, por pestañas.
+
 ## Aspecto y sonido
 
 - Cada carta lleva en la cabecera un dibujito de su tipo (reto, verdad, duelo, mímica, anécdota, trago, yo nunca…).

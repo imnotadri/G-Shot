@@ -1,0 +1,448 @@
+/* G-SHOT · más cartas para todo (sobre todo salseo: chisme, secretos y mierda, sin ser +18)
+   Mismas marcas que el resto: !c chill · !f fiesta · !s salseo · #categoría · {A} {B} {P} {S} {S2} */
+window.GS = window.GS || {};
+
+/* ─────────── YO NUNCA ─────────── */
+GS.yoNunca.push(
+  "!s Yo nunca he cotilleado el móvil de alguien de esta mesa.",
+  "!s Yo nunca he tenido un grupo de WhatsApp para criticar a otro grupo.",
+  "!s Yo nunca he dejado en visto a alguien de esta mesa a propósito.",
+  "!s Yo nunca he dicho que no podía quedar y luego he salido con otra gente.",
+  "!s Yo nunca he hablado con dos personas a la vez sin que lo supieran.",
+  "!s Yo nunca he vuelto con un ex sabiendo que era mala idea.",
+  "!s Yo nunca me he liado con alguien que tenía pareja.",
+  "!s Yo nunca he borrado un mensaje antes de que lo leyeran.",
+  "!s Yo nunca he mirado quién veía mis historias para saber si alguien me cotilleaba.",
+  "!s Yo nunca he subido una historia solo para que la viera una persona.",
+  "!s Yo nunca he hecho captura de una historia para mandarla a un grupo.",
+  "!s Yo nunca he silenciado a alguien de esta mesa en redes.",
+  "!s Yo nunca he fingido que no había visto un mensaje.",
+  "!s Yo nunca he tenido envidia de alguien de esta mesa.",
+  "!s Yo nunca he contado algo que me pidieron que no contara.",
+  "!s Yo nunca he dicho que estaba soltero o soltera sin estarlo.",
+  "!s Yo nunca me he liado con alguien en una boda.",
+  "!s Yo nunca he ido a un sitio solo para encontrarme con alguien «por casualidad».",
+  "!s Yo nunca he buscado a la nueva pareja de mi ex en redes.",
+  "!s Yo nunca he comparado a mi pareja con un ex.",
+  "!s Yo nunca he tenido un rollo en el trabajo o en clase.",
+  "!s Yo nunca he leído una conversación entera de otro por encima de su hombro.",
+  "!s Yo nunca me he inventado una excusa para no ir a un cumpleaños de alguien de aquí.",
+  "!s Yo nunca he dicho «ya estoy llegando» sin haber salido de casa.",
+  "!s Yo nunca he criticado el regalo que me hizo alguien de esta mesa.",
+  "!s Yo nunca he dejado a alguien por mensaje.",
+  "!s Yo nunca me he enterado de un cotilleo y lo he contado esa misma noche.",
+  "!s Yo nunca he mentido en este juego.",
+  "!s Yo nunca he escrito a un ex borracho o borracha.",
+  "!s Yo nunca he tenido algo con alguien que a mi amigo o amiga le gustaba.",
+  "!s Yo nunca he usado a alguien para olvidar a otra persona.",
+  "!s Yo nunca he guardado capturas «por si acaso».",
+  "!s Yo nunca he tenido un mejor amigo o amiga al que no soportaba en el fondo.",
+  "!s Yo nunca he pensado que la pareja de un amigo es demasiado para él o para ella.",
+  "!s Yo nunca he fingido una llamada para huir de una conversación.",
+  "!s Yo nunca he tenido un ghosting del que me arrepienta.",
+  "!s Yo nunca me he hecho la víctima para salir ganando de una pelea.",
+  "!s Yo nunca he dicho «me alegro por ti» sin alegrarme nada.",
+  "!s Yo nunca he dado like a una foto antigua de alguien sin querer mientras cotilleaba.",
+  "!s Yo nunca he sabido algo de alguien de aquí antes que su pareja.",
+  "!f Yo nunca he salido de fiesta un lunes.",
+  "!f Yo nunca he llegado a casa cuando mis padres ya se estaban levantando.",
+  "!f Yo nunca me he dormido en el baño de una discoteca.",
+  "!f Yo nunca he pedido un taxi y luego me he ido andando.",
+  "!f Yo nunca he bailado encima de una mesa.",
+  "!f Yo nunca me he colado en una discoteca.",
+  "!f Yo nunca he perdido a mis amigos de fiesta y he acabado con desconocidos.",
+  "!f Yo nunca he hecho una videollamada borracho o borracha de la que no me acuerdo.",
+  "!f Yo nunca he cantado en la calle a las tantas.",
+  "!f Yo nunca he ido a trabajar o a clase sin dormir después de salir.",
+  "!f Yo nunca he mezclado cinco bebidas distintas en una noche.",
+  "!f Yo nunca he prometido no volver a beber y lo he incumplido esa semana.",
+  "!f Yo nunca he dicho «solo una y me voy».",
+  "!f Yo nunca he perdido un zapato de fiesta.",
+  "!f Yo nunca he hecho un after en casa de alguien que no conocía.",
+  "!c Yo nunca he hablado solo o sola por la calle.",
+  "!c Yo nunca me he caído delante de mucha gente.",
+  "!c Yo nunca he ido al súper en pijama.",
+  "!c Yo nunca me he equivocado de nombre al saludar a alguien.",
+  "!c Yo nunca he saludado a alguien que no me saludaba a mí.",
+  "!c Yo nunca he fingido saber de un tema para no quedar mal.",
+  "!c Yo nunca he olvidado el cumpleaños de mi mejor amigo o amiga.",
+  "!c Yo nunca me he quedado encerrado o encerrada en un baño.",
+  "!c Yo nunca he dicho que había leído un libro sin leerlo.",
+  "!c Yo nunca he llorado con un anuncio.",
+  "!c Yo nunca he hablado con mi mascota como si fuera una persona.",
+  "!c Yo nunca he buscado mi nombre en Google."
+);
+
+/* ─────────── VERDADES ─────────── */
+GS.verdades.suave.push(
+  "!s {A}, ¿de quién de esta mesa sabes un secreto que nadie más sabe? Sin contarlo.",
+  "!s {A}, ¿qué es lo peor que has pensado de {B} y nunca le has dicho?",
+  "!s {A}, ¿a qué ex volverías a escribir esta noche?",
+  "!s {A}, ¿quién de aquí te cae mejor cuando bebe que cuando no?",
+  "!s {A}, ¿cuál es el cotilleo más fuerte que te han contado este año?",
+  "!s {A}, ¿a quién de aquí le has mentido esta semana?",
+  "!s {A}, ¿qué es lo que más te molesta de {B}? Con cariño.",
+  "!s {A}, ¿alguna vez te has liado con alguien solo por despecho?",
+  "!s {A}, ¿con quién de tus ex quedarías otra vez si no se enterara nadie?",
+  "!s {A}, ¿qué pareja de vuestro entorno crees que no va a durar?",
+  "!s {A}, ¿cuál es la mayor mentira que le has contado a tus padres?",
+  "!s {A}, ¿alguna vez te han puesto los cuernos? ¿Cómo te enteraste?",
+  "!s {A}, ¿has puesto los cuernos alguna vez? Sí o no, sin detalles si no quieres.",
+  "!s {A}, ¿qué amigo o amiga te ha fallado más?",
+  "!s {A}, ¿qué es lo que más vergüenza te daría que se supiera de ti?",
+  "!s {A}, ¿quién de aquí crees que tiene más secretos?",
+  "!s {A}, ¿de quién estabas pillado o pillada sin que se enterara?",
+  "!s {A}, ¿cuál es la conversación más fuerte que tienes guardada en el móvil?",
+  "!s {A}, ¿qué opinas de verdad de la pareja de {B}?",
+  "!s {A}, ¿has hablado mal de {B} alguna vez? ¿De qué?",
+  "!s {A}, ¿qué es lo más tóxico que has hecho en una relación?",
+  "!s {A}, ¿qué es lo más tóxico que te han hecho?",
+  "!s {A}, ¿alguna vez has mirado el móvil de una pareja? ¿Encontraste algo?",
+  "!s {A}, ¿quién de aquí crees que se ha liado con alguien y no lo ha contado?",
+  "!s {A}, ¿cuál es el mensaje que más te arrepientes de haber mandado?",
+  "!s {A}, ¿has fingido alguna vez estar enfadado o enfadada para conseguir algo?",
+  "!s {A}, ¿qué es lo que nunca perdonarías a un amigo?",
+  "!s {A}, ¿a quién de esta mesa no presentarías a tus padres?",
+  "!s {A}, ¿cuánto tiempo tardaste en olvidar a tu último ex?",
+  "!s {A}, ¿qué es lo más raro que has buscado sobre alguien en internet?",
+  "!f {A}, ¿cuál ha sido tu noche más desfasada y qué pasó?",
+  "!f {A}, ¿qué es lo más tonto que has hecho borracho o borracha?",
+  "!f {A}, ¿has besado a alguien de quien no recuerdas el nombre?",
+  "!f {A}, ¿cuál es la peor resaca que has tenido y qué la provocó?",
+  "!f {A}, ¿qué es lo que más te arrepientes de haber hecho de fiesta?",
+  "!c {A}, ¿qué es lo que más te ilusiona ahora mismo?",
+  "!c {A}, ¿qué serie podrías ver mil veces?",
+  "!c {A}, ¿qué te da vergüenza ajena?",
+  "!c {A}, ¿cuál es tu manía más rara?",
+  "!c {A}, ¿qué canción no te atreverías a admitir que te encanta?",
+  "!c {A}, ¿a quién de aquí pedirías consejo para un problema serio?",
+  "!c {A}, ¿cuál ha sido el mejor día de tu vida?"
+);
+
+/* ─────────── RETOS ─────────── */
+GS.retos.suave.push(
+  "!s {A}, enséñale a {B} tu última búsqueda de Google.",
+  "!s {A}, deja que {B} lea en alto tu último mensaje de WhatsApp.",
+  "!s {A}, enseña tu lista de chats fijados y explica por qué están ahí.",
+  "!s {A}, enseña a todos la última foto que le has mandado a alguien.",
+  "!s {A}, abre Instagram y enseña a quién has dado like por última vez.",
+  "!s {A}, deja que la mesa elija a quién le mandas un «te echo de menos».",
+  "!s {A}, lee en alto el último audio que te mandaron… bueno, ponlo.",
+  "!s {A}, dile a {B} algo que te haya molestado de él o de ella y que nunca le has dicho.",
+  "!s {A}, enseña la última conversación que tuviste con tu madre o tu padre.",
+  "!s {A}, deja que {B} mire tu galería 10 segundos.",
+  "!s {A}, escribe a tu ex «¿qué tal?» y enséñalo. O bebe {S2}.",
+  "!s {A}, enseña tu historial de YouTube o TikTok.",
+  "!s {A}, cuenta el último chisme que te contaron sin decir de quién es.",
+  "!f {A}, bebe sin manos de un vaso que te sujete {B}.",
+  "!f {A}, haz un brindis épico por {B} de 30 segundos.",
+  "!f {A}, baila la canción que elija {B} como si estuvieras en la final de un concurso.",
+  "!f {A}, haz de DJ: pon una canción y todos tienen que bailarla 20 segundos.",
+  "!f {A}, imita cómo baila {B} de fiesta.",
+  "!f {A}, habla en tercera persona hasta tu próximo turno.",
+  "!f {A}, pide una ronda imaginaria al camarero imaginario con toda la seriedad.",
+  "!f {A}, di un piropo cutre a cada persona de la mesa.",
+  "!f {A}, canta como si fueras artista de reguetón lo que estás haciendo ahora mismo.",
+  "!f {A}, haz el baile del verano que más odies.",
+  "!f {A}, cambia de sitio con {B} y quédate allí hasta el final.",
+  "!c {A}, imita a un famoso hasta que lo adivinen.",
+  "!c {A}, cuenta un chiste malo. Si nadie se ríe, bebe {S}.",
+  "!c {A}, haz la mejor cara de enfado que sepas y aguántala 10 segundos.",
+  "!c {A}, describe a {B} con tres emojis.",
+  "!c {A}, habla como un presentador de telediario hasta tu próximo turno.",
+  "!c {A}, di el abecedario al revés lo más rápido que puedas.",
+  "!c {A}, ponle un mote nuevo a {B} que dure toda la noche.",
+  "!c {A}, haz una reseña de esta fiesta como si fuera un restaurante.",
+  "!c {A}, imita a {B} pidiendo en un restaurante.",
+  "!c {A}, quédate como una estatua hasta que alguien te haga reír.",
+  "!c {A}, enseña tu foto más antigua del móvil.",
+  "!c {A}, inventa una canción de diez segundos sobre {B}."
+);
+
+/* ─────────── MÁS PROBABLE ─────────── */
+GS.probable.push(
+  "!s tenga un perfil secreto para cotillear", "!s vuelva con su ex antes de fin de año", "!s se líe con alguien de esta mesa", "!s se entere de todo antes que nadie",
+  "!s tenga más capturas guardadas de los demás", "!s haya leído el móvil de su pareja", "!s esté hablando con alguien ahora mismo y no lo cuente", "!s le haya puesto los cuernos a alguien",
+  "!s cuente un secreto en menos de una hora", "!s haga ghosting después de una cita", "!s tenga un crush en alguien de aquí", "!s critique esta fiesta mañana",
+  "!s se haya liado con el ex de un amigo", "!s mande un audio de cinco minutos contando un chisme", "!s haga una lista de pros y contras de su pareja", "!s se haya inventado un novio o una novia",
+  "!s mire las historias de su ex cada día", "!s tenga más dramas por WhatsApp", "!s se enamore en una sola noche", "!s se pelee con alguien en el grupo de amigos",
+  "!s tenga un ex en cada ciudad", "!s se líe con alguien del trabajo", "!s acabe saliendo con alguien que conoció en una app", "!s guarde rencor durante años",
+  "!s haya dejado a alguien con una excusa falsa", "!s escriba primero después de una pelea", "!s tenga una lista de gente a la que no soporta", "!s se haga la víctima en una discusión",
+  "!s lea las conversaciones del grupo y no conteste nunca", "!s le mande a su ex una canción indirecta",
+  "!f acabe la noche sin zapatos", "!f se quede dormido o dormida en el taxi", "!f pida la última ronda", "!f acabe en un after", "!f pierda las llaves esta noche",
+  "!f se pase la noche en el baño", "!f haga amigos nuevos en la cola del baño", "!f llame a alguien a las 5 de la mañana", "!f baile solo o sola en medio de la pista",
+  "!f mañana no se acuerde de nada", "!f se líe con alguien en la discoteca", "!f se coma un kebab a las 6 de la mañana",
+  "!c llegue tarde a su propia boda", "!c tenga diez hijos", "!c se vaya a vivir al extranjero", "!c se haga vegano o vegana", "!c monte un negocio y le salga bien",
+  "!c sea el primero en jubilarse", "!c se presente a Pasapalabra", "!c llore viendo un vídeo de perritos", "!c tenga el móvil sin batería siempre", "!c se pierda con el GPS puesto",
+  "!c salga en las noticias", "!c se compre una casa en el pueblo", "!c escriba un libro", "!c se haga influencer", "!c sobreviva a un apocalipsis zombi"
+);
+
+/* ─────────── SALSEO ─────────── */
+GS.salseo.push(
+  "!s {A}, ¿quién de aquí crees que se ha liado con alguien de esta mesa sin contarlo?",
+  "!s {A}, ¿qué ex de alguien de aquí te caía peor?",
+  "!s {A}, ¿qué pareja de aquí o de vuestro entorno crees que no se aguanta?",
+  "!s {A}, ¿quién de esta mesa es más falso o falsa? Razónalo.",
+  "!s {A}, ¿con quién de aquí no te irías de viaje ni loco o loca?",
+  "!s {A}, ¿quién de aquí tiene peor ojo para elegir pareja?",
+  "!s {A}, ¿quién de aquí se cree más de lo que es?",
+  "!s {A}, ¿a quién de aquí le cuentas todo y a quién nada?",
+  "!s {A}, ¿qué secreto de alguien que no está aquí te mueres por contar? Sin nombres.",
+  "!s {A}, ¿quién de aquí cambia cuando tiene pareja?",
+  "!s {A}, ¿quién de aquí es el más rencoroso o la más rencorosa?",
+  "!s {A}, ¿qué es lo que más te ha dolido que te hiciera un amigo?",
+  "!s {A}, ¿quién de esta mesa crees que habla de ti cuando no estás?",
+  "!s {A}, ¿qué es lo más fuerte que has visto en un grupo de WhatsApp?",
+  "!s {A}, ¿quién de aquí liga más de lo que cuenta?",
+  "!s {A}, ¿a quién de aquí le dirías que deje a su pareja?",
+  "!s {A}, ¿cuál ha sido la mayor bronca que has tenido con alguien de aquí?",
+  "!s {A}, ¿qué amistad de esta mesa te da más envidia?",
+  "!s {A}, ¿quién de aquí es más cotilla? Que lo demuestre contando algo.",
+  "!s {A}, ¿qué es lo peor que te ha hecho un ex?",
+  "!s {A}, ¿qué es lo peor que le has hecho tú a un ex?",
+  "!s {A}, ¿quién de aquí te ha sorprendido para mal alguna vez?",
+  "!s {A}, ¿a quién de aquí le has guardado un secreto que te costaba guardar?",
+  "!s {A}, ¿quién de aquí crees que tiene un crush con quien menos esperamos?",
+  "!s {A}, ¿qué opinas de verdad del último ligue de {B}?",
+  "!s {A}, ¿qué le dirías al ex de {B} si lo tuvieras delante?",
+  "!s {A}, ¿quién de aquí miente mejor? ¿Cómo lo sabes?",
+  "!s {A}, ¿alguna vez te has sentido de lado en este grupo? ¿Cuándo?",
+  "!s {A}, ¿quién de aquí es más interesado o interesada con el dinero?",
+  "!s {A}, ¿quién de aquí da peores consejos amorosos?",
+  "!s {A}, ¿quién de esta mesa sería capaz de liarse con un ex de otro?",
+  "!s {A}, ¿qué es lo que más te ha cabreado de esta noche hasta ahora?",
+  "!s {A}, ¿quién de aquí tiene la peor reputación y por qué?",
+  "!s {A}, ¿quién crees que tiene más cosas que esconder en el móvil?",
+  "!s {A}, ¿qué amigo de fuera de esta mesa te cae fatal pero aguantas?",
+  "!s {A}, ¿quién de aquí te ha decepcionado últimamente? Sin dramas.",
+  "!s {A}, ¿qué rumor sobre ti es verdad?",
+  "!s {A}, ¿qué rumor sobre ti es mentira y te fastidia?",
+  "!s {A}, ¿a quién de aquí no le dejarías a tu pareja ni una noche?",
+  "!s {A}, ¿quién de esta mesa crees que se casará por interés?",
+  "!s {A}, ¿qué te contó {B} que no deberías saber? Si {B} te deja, cuéntalo.",
+  "!s {A}, ¿quién de aquí tiene la ex más loca o el ex más loco?",
+  "!s {A}, ¿qué pareja famosa te recuerda a alguien de aquí?",
+  "!s {A}, ¿quién de esta mesa es el más pesado en el grupo de WhatsApp?",
+  "!s {A}, ¿qué es lo que nadie se atreve a decirle a {B}?",
+  "!s {A}, ¿quién de aquí cambiaría a sus amigos por una pareja?",
+  "!s {A}, ¿cuál fue la última vez que lloraste por alguien? ¿Por quién?",
+  "!s {A}, ¿qué es lo más fuerte que has hecho por celos?",
+  "!s {A}, ¿quién de aquí te pide más favores y te devuelve menos?",
+  "!s {A}, ¿quién de esta mesa crees que no te soporta del todo?",
+  "!s {A}, ¿qué foto de alguien de aquí borrarías de internet?",
+  "!s {A}, ¿qué chisme de este grupo nunca se ha aclarado del todo?",
+  "!s {A}, ¿con quién de aquí te liarías si te pagaran mucho dinero? Elige o bebe {S2}.",
+  "!s {A}, ¿qué es lo que te ha contado alguien en confianza y ojalá no supieras?",
+  "!s {A}, ¿quién de aquí es el más infiel en potencia?",
+  "!s {A}, ¿quién de aquí tiene más tonteo con alguien que no es su pareja?",
+  "!s {A}, ¿qué es lo que menos te gusta de cómo te trata {B}?",
+  "!s {A}, puntúa del 1 al 10 al último ligue de cada uno de aquí. Sin piedad.",
+  "!s {A}, ¿qué cotilleo de famosos te tiene enganchado o enganchada?",
+  "!s {A}, ¿quién de esta mesa crees que acabará con quien ahora no soporta?",
+  "!c {A}, ¿quién de aquí sería mejor en un reality y por qué?",
+  "!c {A}, ¿quién de aquí acabaría siendo famoso o famosa por algo absurdo?",
+  "!c {A}, ¿quién de aquí es más dramático o dramática por una tontería?",
+  "!c {A}, ¿quién de esta mesa sobreviviría menos en Supervivientes?",
+  "!c {A}, ¿quién de aquí es el que más se queja?",
+  "!f {A}, ¿quién de aquí se transforma más cuando sale de fiesta?",
+  "!f {A}, ¿quién de aquí tiene la peor anécdota de fiesta? Que la cuente.",
+  "!f {A}, ¿con quién de aquí no saldrías de fiesta nunca más?"
+);
+
+/* ─────────── ¿QUÉ PREFIERES? ─────────── */
+GS.prefieres.push(
+  ["Que tu ex lea todos tus mensajes", "Que tus padres vean toda tu galería", "s"], ["Saber todo lo que dicen de ti", "No enterarte nunca", "s"],
+  ["Que tu pareja tenga amigos que te odian", "Que tus amigos odien a tu pareja", "s"], ["Contar tu peor secreto aquí", "Beber diez tragos seguidos", "s"],
+  ["Volver con tu ex", "Quedarte soltero o soltera cinco años", "s"], ["Que te pongan los cuernos y no saberlo", "Saberlo y no poder hacer nada", "s"],
+  ["Leer el móvil de tu mejor amigo una hora", "Que él lea el tuyo una hora", "s"], ["Que se filtren tus audios", "Que se filtren tus búsquedas", "s"],
+  ["Liarte con el ex de tu mejor amigo", "Que tu mejor amigo se líe con tu ex", "s"], ["Tener una pareja guapísima y aburrida", "Una normalita y divertidísima", "s"],
+  ["Enterarte de un cotilleo y no poder contarlo", "Contarlo y que todos sepan que fuiste tú", "s"], ["Que tu crush lea lo que dices de él o de ella", "Que lo lean tus padres", "s"],
+  ["Pasar una noche con tu ex", "Pasar una noche con el ex de tu pareja", "s"], ["Que publiquen tus fotos de hace diez años", "Que publiquen tus mensajes de hace diez años", "s"],
+  ["Ser el tema de conversación de todo el grupo", "Que nadie hable de ti nunca", "s"], ["Saber quién te tiene en silencio", "Saber quién te cotillea", "s"],
+  ["Una cita con tu peor ex", "Una cita a ciegas que elija tu madre", "s"], ["Que tu pareja sea súper celosa", "Que le dé igual todo", "s"],
+  ["Ser el último en enterarte de todo", "Ser el que cuenta todo", "s"], ["Que tu jefe vea tu Instagram", "Que tu abuela vea tu TikTok", "s"],
+  ["Ir de fiesta con tus padres", "Ir de fiesta con tu ex", "f"], ["Bailar en una boda delante de todos", "Dar un discurso improvisado", "f"],
+  ["Cerrar la discoteca", "Irte a la una con buen sabor de boca", "f"], ["Solo cerveza el resto de tu vida", "Solo cubatas el resto de tu vida", "f"],
+  ["Despertarte en una ciudad desconocida", "Despertarte en casa de tu ex", "f"], ["Pagar todas las rondas de esta noche", "Beber solo agua esta noche", "f"],
+  ["Resaca de dos días", "No poder salir un mes", "f"], ["Un festival de una semana", "Un viaje de lujo de un fin de semana", "f"],
+  ["Cantar en el karaoke la canción que elija la mesa", "Bailar sola o solo la siguiente canción", "f"], ["Tener siempre la canción perfecta", "Tener siempre la bebida perfecta", "f"],
+  ["Vivir sin móvil un mes", "Vivir sin amigos un mes", "c"], ["Saber cocinar de todo", "Que siempre te cocinen", "c"], ["Teletransportarte", "Detener el tiempo", "c"],
+  ["Ser muy guapo o guapa y torpe", "Normal y con mucha gracia", "c"], ["Vivir en una serie de Netflix", "Vivir en un videojuego", "c"],
+  ["Hablar con los animales", "Hablar todos los idiomas", "c"], ["Una casa en la playa", "Un piso en el centro de Madrid", "c"],
+  ["Tener siempre la razón", "Caer siempre bien", "c"], ["Ver el futuro de los demás", "Ver tu propio futuro", "c"], ["Ganar un Óscar", "Ganar un Mundial", "c"]
+);
+
+/* ─────────── LA PREVIA ─────────── */
+GS.previa.push(
+  "!s #preguntas {A}, ¿quién de aquí sabe más de tu vida amorosa? Que lo demuestre o bebéis los dos {S}.",
+  "!s #preguntas {A}, cuenta el último cotilleo que te ha llegado. Si no quieres, bebe {S2}.",
+  "!s #preguntas {A}, ¿quién de aquí te ha dado el peor consejo? Esa persona bebe {S}.",
+  "!s #preguntas {A}, di quién de esta mesa crees que tiene un secreto gordo. Esa persona decide si lo cuenta o bebe {S2}.",
+  "!s #retos {A}, enseña tu último chat archivado. Si te niegas, bebe {S2}.",
+  "!s #retos {A}, lee en alto el último mensaje que te mandó tu ex. Si no hay, reparte {S}.",
+  "!s #retos {A}, deja que {B} mande un emoji a quien quiera de tus contactos. O bebe {S2}.",
+  "!s #todos Todos los que hayan cotilleado hoy el perfil de un ex, beben {S}.",
+  "!s #todos Todos los que tengan un chat que no enseñarían ni muertos, beben {S}.",
+  "!s #todos Quien haya hablado hoy mal de alguien que conoce, bebe {S}. Sinceridad.",
+  "!s #todos El último en enseñar su tiempo de pantalla de hoy, bebe {S2}.",
+  "!s #ranking Ordenaos del más al menos cotilla. El primero bebe {S2}.",
+  "!s #ranking Ordenaos de quién tiene el ex más tóxico al que menos. El primero reparte {S}.",
+  "!s #duelos {A} contra {B}: quien sepa más cotilleos de la mesa, gana. Contad uno cada uno; la mesa decide. Quien pierde, bebe {S}.",
+  "!f #retos {A}, invéntate un baile para la próxima canción y todos lo copian. Quien no lo haga, bebe {S}.",
+  "!f #retos {A}, brinda con cada persona de la mesa diciéndole algo bonito.",
+  "!f #todos Todos los que hayan acabado alguna noche sin saber cómo llegaron a casa, beben {S}.",
+  "!f #todos El último en levantar el vaso, bebe {S}.",
+  "!f #todos Quien lleve más tiempo sin salir de fiesta, bebe {S}… para coger ritmo.",
+  "!f #ranking Ordenaos de quién aguanta más de fiesta al que menos. El último bebe {S2}.",
+  "!f #duelos {A} contra {B}: el que diga más canciones de reguetón en 20 segundos, gana. El otro bebe {S}.",
+  "!f #duelos {A} contra {B}: aguantad la mirada sin reír. Quien se ría, bebe {S}.",
+  "!f #tragos {A}, bebe {S} por cada ex que tengas. Máximo tres.",
+  "!f #tragos {A} y {B}, brindad y bebed {S} cada uno por la mejor noche que habéis pasado juntos.",
+  "!f #tragos Quien tenga la batería más baja, bebe {S}.",
+  "!c #preguntas {A}, ¿qué es lo primero que harías si te tocara la lotería? Si los demás dicen que mientes, bebe {S}.",
+  "!c #preguntas {A}, ¿cuál es la peor película que has visto en el cine?",
+  "!c #retos {A}, haz de presentador o presentadora y presenta a {B} como si fuera una estrella.",
+  "!c #retos {A}, di tres cosas buenas de {B} en diez segundos. Si te atascas, bebe {S}.",
+  "!c #todos Todos señalan a la vez al más despistado de la mesa. El más señalado bebe {S}.",
+  "!c #ranking Ordenaos por quién tiene la peor letra. El primero bebe {S}.",
+  "!c #duelos {A} contra {B}: piedra, papel o tijera al mejor de tres. Quien pierde, bebe {S}.",
+  "!c #duelos {A} contra {B}: decid nombres de frutas por turnos. Quien se atasque o repita, bebe {S}."
+);
+
+/* ─────────── ANÉCDOTAS ─────────── */
+GS.anecdotas.push(
+  "!s cuenta cómo te enteraste de que alguien te mentía", "!s cuenta tu ruptura más rara", "!s cuenta el mayor drama que has vivido en un grupo de amigos",
+  "!s cuenta la vez que más celos has pasado", "!s cuenta tu peor ligue de aplicación", "!s cuenta la vez que te pillaron cotilleando",
+  "!s cuenta algo que hiciste por un ex y que ahora te da vergüenza", "!s cuenta el secreto más gordo que has guardado (sin nombres)",
+  "!f cuenta la noche que más tarde has vuelto a casa", "!f cuenta la peor cosa que has perdido de fiesta", "!f cuenta tu after más raro",
+  "!c cuenta tu peor regalo", "!c cuenta la vez que más vergüenza has pasado en el trabajo o en clase", "!c cuenta tu viaje más desastroso", "!c cuenta la mejor broma que has gastado"
+);
+
+/* ─────────── LA BOMBA (temas) ─────────── */
+GS.bomba.push(
+  "Excusas para no quedar", "Cosas que dices cuando mientes", "Cosas que haces cuando stalkeas a alguien", "Motivos para dejar a alguien", "Frases de ex tóxico",
+  "Cosas que se dicen borracho", "Apps para ligar", "Realities de la tele", "Concursantes de Operación Triunfo", "Personajes de La que se avecina",
+  "Canciones del verano", "Cosas que llevas en el bolso o en la riñonera", "Cosas que pides en un bar", "Marcas de cerveza", "Tipos de chupito",
+  "Cosas que hay en una discoteca", "Palabras que rimen con «fiesta»", "Cosas que haces por la mañana", "Grupos de música", "Youtubers y streamers",
+  "Series españolas", "Cosas que se pierden en una mudanza", "Cosas que odias de un compañero de piso", "Islas", "Postres",
+  "Cosas que tienen ruedas", "Cosas que se hacen en una boda", "Palabras en inglés que usamos sin pensar", "Cosas que da vergüenza que te pillen haciendo", "Excusas para llegar tarde"
+);
+
+/* ─────────── CULTURA CHUPÍSTICA ─────────── */
+if (GS.cultura) GS.cultura.push(
+  ['Excusas para no contestar un mensaje', 's'], ['Cosas que miras al cotillear un perfil', 's'], ['Motivos de ruptura', 's'], ['Frases típicas de un ex', 's'],
+  ['Cosas que se cuentan en un grupo de WhatsApp de chicas o de chicos', 's'], ['Señales de que alguien te pone los cuernos', 's'], ['Mentiras típicas en una primera cita', 's'],
+  ['Programas de cotilleo de la tele', 's'], ['Cosas que harías si tu ex apareciera aquí', 's'], ['Banderas rojas en una persona', 's'],
+  ['Bebidas que lleven limón', 'f'], ['Cosas que se gritan en una despedida de soltero o soltera', 'f'], ['Canciones para el karaoke', 'f'], ['Cosas que llevas a un festival', 'f'],
+  ['Discotecas famosas', 'f'], ['Juegos de cartas', 'f'], ['Sitios donde has acabado una noche', 'f'],
+  ['Marcas de patatas fritas', 'c'], ['Personajes de Harry Potter', 'c'], ['Cosas de color rojo', 'c'], ['Capitales de Europa', 'c'], ['Futbolistas españoles', 'c'],
+  ['Programas de televisión de los 2000', 'c'], ['Pokémon', 'c'], ['Cosas que hay en un aeropuerto', 'c']
+);
+
+/* ─────────── SOLO EN CASO DE FIESTA ─────────── */
+if (GS.encaso && GS.encaso.acciones) GS.encaso.acciones.push(
+  ['Cuenta el cotilleo más gordo que sepas de alguien que no está aquí. Sin nombres.', 's'], ['Enseña la última captura de pantalla que hiciste.', 's'],
+  ['Di quién de la mesa te parece que miente más y por qué.', 's'], ['Lee en alto el último mensaje de tu chat más reciente.', 's'],
+  ['Confiesa algo que hayas hecho esta semana y que no hayas contado.', 's'], ['Di qué ex de alguien de aquí te caía mejor.', 's'],
+  ['Enseña tu tiempo de pantalla y explica la app que más usas.', 's'], ['Di a quién de aquí le has cotilleado el perfil últimamente.', 's'],
+  ['Cuenta la última vez que dijiste una mentira piadosa.', 's'], ['Puntúa del 1 al 10 el estilo de cada uno esta noche.', 's'],
+  ['Haz un brindis por la persona de la mesa que más quieres. Sin nombres: que adivinen.', 'f'], ['Baila la próxima canción como si fuera la última de la noche.', 'f'],
+  ['Pide a todos que beban contigo un trago a la vez.', 'f'], ['Di un «yo nunca» que te haga beber solo a ti.', 'f'], ['Invéntate un grito de guerra para el grupo.', 'f'],
+  ['Habla como un locutor de radio hasta tu próximo turno.', 'c'], ['Haz una pose de foto de revista y que alguien te la saque.', 'c'],
+  ['Di tres cosas que te gustan de la persona de tu derecha.', 'c'], ['Cuenta tu sueño más raro.', 'c'], ['Imita a alguien de la mesa hasta que lo adivinen.', 'c']
+);
+
+/* ─────────── EVENTOS ─────────── */
+if (GS.eventos) GS.eventos.push(
+  "¡Hora del chisme! :: Cada uno cuenta un cotilleo (sin nombres). El que la mesa vote como más fuerte, reparte {S2}.",
+  "¡Juicio! :: {A} es acusad{A:o|a} de ser quien más cotillea. Se defiende 20 segundos; si la mesa no se lo cree, bebe {S2}.",
+  "¡Confesionario! :: {A}, confiesa algo de esta semana que nadie sepa. Si no, bebe {S2}.",
+  "¡Ronda de ex! :: Todos los que hayan hablado con un ex este mes, beben {S}.",
+  "¡Pacto de silencio! :: {A} y {B} se cuentan un secreto al oído. Si alguno lo dice en alto esta noche, bebe {S2}.",
+  "¡El móvil al centro! :: Todos dejan el móvil en la mesa. El primero que lo coja antes de la próxima carta, bebe {S2}.",
+  "¡Cambio de sitio! :: Todos se mueven un sitio a la derecha. El último en sentarse, bebe {S}.",
+  "¡Brindis general! :: Todos brindáis por lo que no se cuenta fuera de esta mesa. Un trago cada uno."
+);
+
+/* ─────────── +18 (solo en su pestaña) ─────────── */
+GS.sutil.push(
+  "#tension {A}, dile a {P} al oído qué es lo que más te gusta de cómo huele.",
+  "#tension {A}, acércate a {P} como si fueras a besarl{P:e|a}… y para a dos centímetros. Aguanta 10 segundos.",
+  "#tension {A}, describe a {P} cómo sería vuestra cita perfecta.",
+  "#tension {A}, mira los labios de {P} 10 segundos sin decir nada.",
+  "#caricias {A}, acaricia la mano de {P} con un dedo, muy despacio, 20 segundos.",
+  "#caricias {A}, colócale el pelo a {P} detrás de la oreja y quédate cerca.",
+  "#caricias {A}, acaricia el cuello de {P} con el dorso de la mano.",
+  "#caricias {A}, dibuja con un dedo una letra en la espalda de {P}. Si la adivina, bebes tú {S}.",
+  "#masaje {A}, masajea las manos de {P} un minuto.",
+  "#masaje {A}, masajea la nuca de {P} 30 segundos.",
+  "#masaje {A}, masajea los pies de {P} 30 segundos (con calcetines vale).",
+  "#preguntas {A}, ¿qué es lo primero en lo que te fijas de alguien que te gusta?",
+  "#preguntas {A}, ¿qué detalle de {P} te parece más sexy?",
+  "#preguntas {A}, ¿cuál ha sido el beso que más recuerdas?",
+  "#prendas {A}, quítate una prenda o bebe {S2}."
+);
+GS.guarreo.push(
+  "#besos {A}, besa a {P} sin manos, solo labios, 20 segundos.",
+  "#besos {A}, dale a {P} un beso de esos que dejan sin aire.",
+  "#besos {A}, besa a {P} subiendo desde el hombro hasta la oreja.",
+  "#besos {A}, besa la boca de {P} con los ojos abiertos 10 segundos.",
+  "#roces {A}, siéntate encima de {P} hasta tu próximo turno.",
+  "#roces {A}, acaricia los muslos de {P} por encima de la ropa 20 segundos.",
+  "#roces {A}, abraza a {P} por detrás y pégate bien 20 segundos.",
+  "#roces {A}, pasa las manos por la espalda de {P} por debajo de la camiseta.",
+  "#roces {A}, baila pegad{A:o|a} a {P} 30 segundos, sin dejar aire entre los dos.",
+  "#cuerpo {A}, muerde suave el lóbulo de la oreja de {P}.",
+  "#cuerpo {A}, besa el cuello de {P} y sopla después.",
+  "#cuerpo {A}, recorre con la nariz la clavícula de {P}.",
+  "#prendas {A}, quítale a {P} una prenda con los dientes. O bebe {S2}.",
+  "#prendas {A}, elige una prenda de {P} y que se la quite para ti.",
+  "#preguntas {A}, ¿dónde es el sitio más raro en el que te has liado con alguien?",
+  "#preguntas {A}, ¿qué te pone más: que te besen el cuello o la oreja?",
+  "#preguntas {A}, ¿qué es lo más atrevido que has hecho en público?",
+  "#duelos {A} contra {P}: aguantad mirándoos a 5 centímetros sin besaros. El primero que caiga, bebe {S}."
+);
+GS.xxx.push(
+  "#manos {A}, acaricia a {P} por encima de la ropa interior 20 segundos.",
+  "#manos {A}, recorre el cuerpo de {P} con las manos, de los pies a la cabeza, sin prisa.",
+  "#manos {A}, desabrocha a {P} el pantalón y para ahí. Que sufra.",
+  "#prendas {A}, quítate una prenda bailando para {P}.",
+  "#prendas {A}, quédate solo con dos prendas puestas hasta el final.",
+  "#posturas {A}, enséñale a {P} tu postura favorita… con ropa.",
+  "#posturas {A}, colócate encima de {P} y moveos 20 segundos como si no hubiera ropa.",
+  "#crono {A}, tienes 30 segundos para hacer que {P} suspire.",
+  "#crono {A}, un minuto de besos donde {P} te vaya diciendo.",
+  "#roleplay {A}, haz de desconocid{A:o|a} que liga con {P} en un bar. Un minuto.",
+  "#roleplay {A}, eres masajista y {P} tu cliente. Dos minutos.",
+  "#preguntas {A}, ¿qué es lo que más te gusta que te hagan con la boca?",
+  "#preguntas {A}, ¿cuál es tu fantasía que nunca has contado?",
+  "#preguntas {A}, ¿cuál ha sido tu mejor vez y qué la hizo especial?",
+  "#preguntas {A}, ¿dónde te gustaría hacerlo que aún no hayas probado?"
+);
+GS.bestia.push(
+  "#posturas {A}, elige postura y {P} decide cuánto dura: entre 30 segundos y un minuto.",
+  "#crono {A}, dos minutos para volver loc{P:o|a} a {P} como quieras.",
+  "#roleplay {A}, profe y alumn{P:o|a}: {P} ha suspendido y tiene que recuperar. Dos minutos.",
+  "#preguntas {A}, ¿qué es lo más fuerte que has hecho en la cama?",
+  "#preguntas {A}, ¿qué no has probado nunca y te mueres por probar?",
+  "@d #dominacion {A}, decide durante dos turnos qué prenda se quita {P}.",
+  "@s #dominacion {A}, deja que {P} decida qué te quitas y cómo."
+);
+if (GS.pareja) {
+  GS.pareja.romantico.push(
+    "Q| {A}, ¿qué canción te recuerda a {P}?", "Q| {A}, ¿qué es lo que más admiras de {P}?", "Q| {A}, ¿qué plan te gustaría hacer con {P} este año?",
+    "Q| {A}, ¿cuál fue el momento en que te diste cuenta de que querías estar con {P}?", "{A}, dile a {P} tres cosas que te enamoraron.",
+    "{A}, recuérdale a {P} vuestra primera cita con todos los detalles que recuerdes.", "J| Haceos una foto juntos ahora mismo, la más bonita posible.",
+    "{A}, dale a {P} un abrazo de un minuto sin hablar."
+  );
+  GS.pareja.picante.push(
+    "Q| {A}, ¿qué ropa de {P} te pone más?", "Q| {A}, ¿cuál es el sitio más atrevido donde os habéis liado?", "Q| {A}, ¿qué le pedirías a {P} esta noche?",
+    "{A}, susúrrale a {P} lo que le vas a hacer luego.", "{A}, besa a {P} donde más cosquillas tenga.", "{A}, siéntate encima de {P} y besaos 30 segundos.",
+    "{A}, acaricia a {P} por encima de la ropa donde quieras 20 segundos.", "J| Besaos sin manos hasta que uno de los dos se ría."
+  );
+  GS.pareja.fuego.push(
+    "Q| {A}, ¿qué es lo que más te gusta que te haga {P} con las manos?", "Q| {A}, ¿qué postura repetirías todas las noches?", "Q| {A}, ¿qué fantasía quieres cumplir con {P}?",
+    "{A}, quítale a {P} una prenda con la boca.", "{A}, besa a {P} de la boca al ombligo muy despacio.", "{A}, deja que {P} te toque donde quiera un minuto.",
+    "{A}, elige dónde besar a {P} durante 30 segundos.", "J| Los dos en ropa interior hasta la próxima carta."
+  );
+}
