@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.3.0';
+  G.VERSION = '3.3.1';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
