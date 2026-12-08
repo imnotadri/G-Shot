@@ -34,7 +34,7 @@
     trivial: function () {
       var out = [];
       Object.keys(GS.trivial).forEach(function (cat) { GS.trivial[cat].forEach(function (q) { out.push(P(q[0], { type: 'X', kind: 'trivia', cats: [cat], q: q, topic: cat, min: 0 })); }); });
-      Object.keys(GS.trivialHard || {}).forEach(function (cat) { GS.trivialHard[cat].forEach(function (q) { out.push(P(q[0], { type: 'X', kind: 'trivia', cats: [cat], q: q, topic: cat + ' · difícil', min: 0 })); }); });
+      Object.keys(GS.trivialHard || {}).forEach(function (cat) { GS.trivialHard[cat].forEach(function (q) { out.push(P(q[0], { type: 'X', kind: 'trivia', cats: [cat], q: q, topic: cat, min: 0 })); }); });
       return out;
     },
     sutil: function () { return GS.sutil.map(function (r) { return P(r, { heat: 1 }); }); },
@@ -71,7 +71,7 @@
     verdad: { tab: 'fiesta', title: 'Verdad o reto', sub: 'Si eliges verdad, luego toca reto', theme: 'verdad', min: 2, styles: ST5 },
     probable: { tab: 'fiesta', title: 'Más probable', sub: 'A la de tres, todos señalan', theme: 'probable', min: 3, styles: ST5 },
     salseo: { tab: 'fiesta', title: 'Salseo', sub: 'Preguntas que lían', theme: 'salseo', min: 3, styles: ST5 },
-    prefieres: { tab: 'fiesta', title: '¿Qué prefieres?', sub: 'La minoría bebe', theme: 'prefieres', min: 2, styles: ST5 },
+    prefieres: { tab: 'fiesta', title: '¿Qué prefieres?', sub: 'Los que queden en minoría beben', theme: 'prefieres', min: 2, styles: ST5 },
     trivial: { tab: 'fiesta', title: 'Trivial', sub: 'Tablero, quesitos y tragos', theme: 'trivial', min: 1, events: false, opts: [{ k: 'meta', l: 'Quesitos para ganar', s: 'Menos quesitos, partida más corta', v: [['3', '3'], ['4', '4'], ['6', '6']], d: '4' }] },
     bomba: { tab: 'fiesta', title: 'La Bomba', sub: 'Que no te explote', theme: 'bomba', min: 2, events: false },
     impostor: { tab: 'fiesta', title: 'Impostor', sub: 'Uno no sabe la palabra', theme: 'impostor', min: 3, events: false },
@@ -79,7 +79,7 @@
     botella: { tab: 'mesa', title: 'La Botella', sub: 'Gira y al que apunte, le toca', theme: 'mesa', min: 2, styles: ST5, events: false, cats: [['vr', 'Verdad o reto'], ['yonunca', 'Yo nunca'], ['probable', 'Más probable'], ['previa', 'Retos'], ['prefieres', 'Qué prefieres'], ['salseo', 'Salseo'], ['beso', 'Beso o trago']], offCats: ['prefieres', 'salseo', 'beso'] },
     ruleta: { tab: 'mesa', title: 'La Ruleta', sub: 'Gira y cumple', theme: 'mesa', min: 1, styles: ST6, events: false },
     dados: { tab: 'mesa', title: 'Dados locos', sub: 'Tira y que decida el dado', theme: 'mesa', min: 1, styles: ST5, events: false },
-    rusa: { tab: 'mesa', title: 'Ruleta rusa', sub: 'Una bala, seis huecos', theme: 'rusa', min: 2, banner: true, events: false },
+    rusa: { tab: 'mesa', title: 'Ruleta rusa', sub: 'Una bala, seis huecos', theme: 'rusa', min: 2, events: false },
     pareja: { tab: 'hot', title: 'En pareja', sub: 'Para los dos solos', theme: 'pareja', min: 2, banner: true, hot: true, cats: GS.cats.pareja },
     sutil: { tab: 'hot', title: 'Sutil', sub: 'Tensión y caricias', theme: 'sutil', min: 2, hot: true, cats: GS.cats.sutil, heat: [1, 1] },
     guarreo: { tab: 'hot', title: 'Guarreo', sub: 'Besos, roces y prendas', theme: 'guarreo', min: 2, hot: true, cats: GS.cats.guarreo, heat: [1, 2] },
@@ -248,7 +248,7 @@
     var t = it.type, who = A ? { A: A } : {};
     if (t === 'Y') return G.render('Quien lo haya hecho, bebe {S}.', {});
     if (t === 'P') return G.render('A la de tres, todos señaláis. El más señalado bebe {S}.', {});
-    if (t === 'W') return n <= 2 ? G.render('Elegid a la vez. Si no coincidís, bebéis los dos {S}.', {}) : G.render('Votad a la vez a la de tres. La minoría bebe {S}.', {});
+    if (t === 'W') return n <= 2 ? G.render('Elegid a la vez. Si no coincidís, bebéis los dos {S}.', {}) : G.render('Votad a la vez a la de tres. Bebe el grupo con menos votos {S}. Si empatáis, bebéis todos.', {});
     if (t === 'X' || t === 'T' || t === 'D' || t === 'B' || t === 'M' || t === 'H') return '';
     if (t === 'Q' || t === 'S') return G.render('¿No contestas? Bebe {S2}.', who);
     return G.render('¿No lo haces? Bebe {S2}.', who);

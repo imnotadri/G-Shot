@@ -195,7 +195,7 @@
     { k: 'verdad', n: 'Verdad o reto', d: 'Cada uno el suyo: ¡sin rajarse!', theme: 'verdad', min: 2, max: 4 },
     { k: 'previa', n: 'La Previa', d: 'Retos, duelos y preguntas para todos.', theme: 'previa', min: 3, max: 5 },
     { k: 'salseo', n: 'Salseo', d: 'Chisme del bueno.', theme: 'salseo', min: 2, max: 4, st: 'salseo' },
-    { k: 'prefieres', n: '¿Qué prefieres?', d: 'Elegid todos a la vez. La minoría bebe.', theme: 'prefieres', min: 2, max: 3 },
+    { k: 'prefieres', n: '¿Qué prefieres?', d: 'Elegid todos a la vez. Bebe el grupo con menos votos; si empatáis, todos.', theme: 'prefieres', min: 2, max: 3 },
     { k: 'cultura', n: 'Cultura chupística', d: 'Por turnos y sin repetir.', theme: 'cultura', min: 1, max: 2 },
     { k: 'encaso', n: 'Solo en caso de fiesta', d: 'Acciones y confesiones: cúmplela o bebe.', theme: 'encaso', min: 2, max: 4 },
     { k: 'kings', n: 'Normas de la copa', d: 'Como en Kings Cup: lo que salga, se cumple.', theme: 'mesa', min: 2, max: 3 }

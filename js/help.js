@@ -37,7 +37,7 @@
     },
     prefieres: {
       p: 'Dos opciones y hay que mojarse.',
-      steps: ['Se leen las dos opciones.', 'A la de tres votáis todos a la vez (un dedo o dos).', 'Bebe quien quede en minoría. Si sois dos y no coincidís, bebéis los dos.'],
+      steps: ['Se leen las dos opciones.', 'A la de tres votáis todos a la vez (un dedo o dos).', 'Bebe el grupo con menos votos. Si empatáis (por ejemplo, 2 contra 2), bebéis todos.', 'Si sois dos y no coincidís, bebéis los dos.'],
       tips: []
     },
     trivial: {
@@ -146,7 +146,7 @@
     verdad: ['Verdad', '[Vega], ¿qué es lo más vergonzoso que has buscado en internet?', 'Si no contestas, bebe 2 tragos'],
     probable: ['Más probable', '¿Quién es más probable que acabe la noche cantando en un karaoke?', 'El más señalado bebe 2 tragos'],
     salseo: ['Salseo', '[Leo], ¿con quién de aquí te irías de viaje una semana sin dudar?', 'Si no contestas, bebe 3 tragos'],
-    prefieres: ['¿Qué prefieres?', 'Saber siempre cuándo te mienten o que nadie sepa cuándo mientes tú.', 'Votad a la vez. La minoría bebe'],
+    prefieres: ['¿Qué prefieres?', 'Saber siempre cuándo te mienten o que nadie sepa cuándo mientes tú.', 'Bebe el grupo con menos votos. Si empatáis, todos'],
     trivial: ['Quesito', '¿Qué río pasa por Sevilla? Guadalquivir · Guadiana · Tajo · Segura', 'Acierta y te llevas el quesito'],
     cultura: ['Cultura chupística', 'Marcas de coche. Por turnos y en 6 segundos: Seat, Toyota, Kia…', 'Quien se quede en blanco, bebe'],
     bomba: ['La Bomba', 'Tema: cosas que hay en una playa. Di una y pasa el móvil, ¡rápido!', 'A quien le explote, bebe'],

@@ -219,7 +219,7 @@
     }
     function ask(cat, kind) {
       var Q = question(cat, kind);
-      var c = { kind: 'trivia', label: (kind === 'final' ? 'Pregunta final' : kind === 'hq' ? 'Quesito' : 'Pregunta') + (Q.hard ? ' · difícil' : ''), icon: 'T', theme: 'trivial', A: A, reader: A, q: Q.q, opts: Q.opts, ok: Q.ok, foot: '' };
+      var c = { kind: 'trivia', label: (kind === 'final' ? 'Pregunta final' : kind === 'hq' ? 'Quesito' : 'Pregunta'), icon: 'T', theme: 'trivial', A: A, reader: A, q: Q.q, opts: Q.opts, ok: Q.ok, foot: '' };
       var res = null;
       c.onAnswer = function (ok) { res = ok; (ok ? stats.ok : stats.ko)[A.id] = ((ok ? stats.ok : stats.ko)[A.id] || 0) + 1; setTimeout(function () { $('.tvgo', sheet).disabled = false; }, 250); };
       var sheet = G.sheet('<div class="tvqh" style="--qc:' + COL[cat] + '"><span class="tvqc"></span><b>' + esc(CATS[cat]) + '</b>' + (kind === 'hq' && wedges[A.id].indexOf(cat) < 0 ? '<small>¡Acierta y te llevas el quesito!</small>' : kind === 'final' ? '<small>Acierta y ganas la partida</small>' : '') + '</div><div class="cardslot"></div><div class="acts"><button type="button" class="btn pri tvgo" disabled>Seguir</button></div>', { cls: 'cards tvq', onClose: function () { after(cat, kind, res); } });

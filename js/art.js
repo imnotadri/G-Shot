@@ -120,12 +120,16 @@
         '<circle cx="22" cy="24" r="9" fill="#ffd34d"/><path d="M22 8v4M22 36v4M6 24h4M34 24h4" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>');
     },
     botella: function () {
-      return wrap(lg('g', 20, 30, 100, 90, [[0, '#5ee39a'], [.5, '#1e9a57'], [1, '#0b5d31']]) + lg('l', 0, 50, 0, 78, [[0, '#fff8ea'], [1, '#e9dcc3']]),
-        shadow(60, 100, 46, 7) +
-        '<g transform="rotate(-24 60 62)"><path d="M14 52c0-6 4-10 10-10h44c4 0 7-2 10-4l10-4h12c2 0 3 1 3 3v12c0 2-1 3-3 3H88l-10-4c-3-2-6-4-10-4" fill="url(#g)"/><path d="M14 52v20c0 6 4 10 10 10h44c4 0 7-2 10-4l10-4" fill="url(#g)"/>' +
-        '<rect x="28" y="46" width="30" height="32" rx="3" fill="url(#l)"/><text x="43" y="66" text-anchor="middle" font-family="Unbounded,Figtree,sans-serif" font-weight="800" font-size="8" fill="#e11d48">G-SHOT</text>' +
-        '<rect x="99" y="34" width="8" height="18" rx="2" fill="#f2c14e"/><path d="M20 50h34" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g>' +
-        '<path d="M18 22a50 50 0 0 1 30-12M102 96a50 50 0 0 1-26 14" stroke="#fff" stroke-opacity=".7" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M44 6l6 4-6 4" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>');
+      return wrap(lg('g', 44, 0, 76, 0, [[0, '#7a3a06'], [.28, '#d9851f'], [.55, '#f5b44a'], [1, '#6b3405']]) + lg('l', 0, 64, 0, 92, [[0, '#ffffff'], [1, '#efe6d6']]) + lg('c', 0, 8, 0, 18, [[0, '#ffe58a'], [1, '#d99a14']]),
+        shadow(60, 104, 44, 6) +
+        '<g transform="translate(60 58) rotate(-58) scale(.92) translate(-60 -60)">' +
+        '<path d="M44 60c0-10 10-14 10-22V18h12v20c0 8 10 12 10 22v42c0 4-3 7-7 7H51c-4 0-7-3-7-7Z" fill="url(#g)" stroke="#4a2303" stroke-width="1.6" stroke-linejoin="round"/>' +
+        '<rect x="52.5" y="10" width="15" height="9" rx="2.5" fill="url(#c)" stroke="#8a5a06" stroke-width="1"/>' +
+        '<rect x="44" y="66" width="32" height="26" fill="url(#l)"/><path d="M44 66h32M44 92h32" stroke="#e11d48" stroke-width="2"/>' +
+        '<text x="60" y="83" text-anchor="middle" font-family="Unbounded,Figtree,sans-serif" font-weight="900" font-size="7.6" fill="#e11d48">G-SHOT</text>' +
+        '<path d="M49 58c1-5 4-8 6-11M49 96V95" stroke="#fff" stroke-opacity=".75" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M57.5 22v12" stroke="#fff" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/><path d="M49 97v4" stroke="#fff" stroke-opacity=".6" stroke-width="3" stroke-linecap="round"/></g>' +
+        '<path d="M16 34a48 48 0 0 1 32-24" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M42 4l8 6-9 4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M104 84a48 48 0 0 1-32 24" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 114l-8-6 9-4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>');
     },
     ruleta: function () {
       var cols = ['#ff2e63', '#ffb020', '#8b5cf6', '#14c8a8', '#3d7bff', '#ff7a2f', '#ec4899', '#22c55e'], segs = '';

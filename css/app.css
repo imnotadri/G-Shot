@@ -1077,3 +1077,7 @@ b, strong { font-weight: 800; }
 .game .ttl.two b { hyphens: auto; -webkit-hyphens: auto; }
 /* en las hojas largas (perfil, ajustes, instrucciones) los botones de abajo se quedan siempre a la vista */
 .sheet.tall > .acts { position: sticky; bottom: calc(-1 * (var(--sb) + 16px)); z-index: 3; margin: 0 -18px calc(-1 * (var(--sb) + 16px)); padding: 14px 18px calc(var(--sb) + 16px); background: linear-gradient(180deg, rgba(23, 18, 30, 0) 0%, #17121e 34%); }
+/* fichas anchas: el dibujo no se come el título */
+.tile.wide .art { width: min(64cqh, 42cqw); height: min(64cqh, 42cqw); }
+.tile.wide .tt { flex: 1; min-width: 0; }
+.tile.wide .tt b { white-space: normal; overflow-wrap: break-word; }
