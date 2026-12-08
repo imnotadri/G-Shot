@@ -1,6 +1,6 @@
 /* G-SHOT · funciona sin conexión. Cambia la versión al subir cambios. */
-const V = 'gshot-v3.5.2';
-const Q = '?v=3.5.2';
+const V = 'gshot-v3.6.0';
+const Q = '?v=3.6.0';
 const FILES = ['./', 'index.html', 'css/app.css' + Q, 'js/decks-fiesta.js' + Q, 'js/decks-picante.js' + Q, 'js/decks-juegos.js' + Q, 'js/decks-eventos.js' + Q, 'js/decks-estilos.js' + Q, 'js/decks-nuevos.js' + Q,
   'js/sound.js' + Q, 'js/core.js' + Q, 'js/ui.js' + Q, 'js/art.js' + Q, 'js/modes.js' + Q, 'js/noche.js' + Q, 'js/games.js' + Q, 'js/oca.js' + Q, 'js/nuevos.js' + Q, 'js/trivial.js' + Q, 'js/conoces.js' + Q, 'js/pareja2.js' + Q, 'js/sala.js' + Q, 'js/vendor/peerjs.min.js', 'js/vendor/qrcode.js', 'js/help.js' + Q, 'js/home.js' + Q, 'js/3d.js' + Q,
   'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png',

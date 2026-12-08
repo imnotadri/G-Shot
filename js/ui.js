@@ -84,9 +84,15 @@
     cultura: ['#0a1020', 'rgba(14,165,233,.36)', 'rgba(250,204,21,.26)'],
     kingscup: ['#140c05', 'rgba(255,201,60,.34)', 'rgba(124,29,63,.40)']
   };
+  var HOTT = ['pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'hot', 'conoces', 'cuerpo', 'vapareja', 'contrarreloj', 'dadopicante'], MESAT = ['mesa', 'rusa', 'kingscup', 'oca'];
   G.setTheme = function (t) {
     var th = THEMES[t] || THEMES.home;
     bgEl.style.setProperty('--bg0', th[0]); bgEl.style.setProperty('--b1', th[1]); bgEl.style.setProperty('--b2', th[2]);
+    /* capa animada según el tipo de juego: luces de discoteca, humo rojo o motas doradas */
+    var fam = HOTT.indexOf(t) >= 0 ? 'hot' : MESAT.indexOf(t) >= 0 ? 'mesa' : 'fiesta';
+    var fx = bgEl.querySelector('.fx');
+    if (!fx) { fx = document.createElement('div'); bgEl.appendChild(fx); }
+    if (fx.dataset.f !== fam) { fx.dataset.f = fam; fx.className = 'fx f-' + fam; fx.innerHTML = '<i class="fx1"></i><i class="fx2"></i><i class="fx3"></i>'; }
     var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', '#000000');
   };
 
@@ -208,7 +214,8 @@
     el.className = 'card t-' + (c.theme || 'previa') + ' k-' + (c.kind || 'text') + (c.gold ? ' gold' : '');
     var trk = c.track && G.night && G.night.get();
     var right = c.reader ? '<span class="krd">' + (c.readerLabel || 'Lee') + ' ' + G.pill(c.reader) + '</span>' : (c.src && !(trk && c.timer) ? '<span class="ksrc">' + esc(c.src) + '</span>' : '');
-    var head = '<header class="khd"><span class="kic">' + (KIC[c.icon || (c.it && c.it.type) || 'R'] || KIC.R) + '</span><span class="klb">' + esc(c.label || '') + '</span>' + right + '</header>';
+    var kt = c.icon || (c.it && c.it.type) || 'R', ill = window.GA && GA.card ? GA.card(kt) : '';
+    var head = '<header class="khd"><span class="kic' + (ill ? ' ill' : '') + '">' + (ill || KIC[kt] || KIC.R) + '</span><span class="klb">' + esc(c.label || '') + '</span>' + right + '</header>';
     var body = '';
     if (c.kind === 'choice') {
       body = '<div class="cbody"><p class="ctext">' + c.html + '</p></div><div class="choice">' + c.choices.map(function (ch, i) {
@@ -633,7 +640,7 @@
         '<label class="frow tog"><span class="fl">Le va que le dominen<small>Solo así le saldrán cartas en las que le mandan</small></span><span class="sw"><input type="checkbox" class="subin"' + (d.sub ? ' checked' : '') + '><i></i></span></label>' +
         '<div class="fsec"><span class="fl">Ficha</span><div class="toks">' + G.TOKEN_IDS.map(function (t) {
           var owner = rivals.find(function (o) { return o.token === t; });
-          return '<button type="button" class="tk' + (owner ? ' taken' : '') + '" data-tk="' + t + '" aria-pressed="' + (d.token === t) + '" aria-label="' + G.TOKENS[t].n + '">' + G.avatar({ color: owner ? owner.color : d.color, token: t }) + (owner ? '<i class="own">' + esc(owner.name.slice(0, 1)) + '</i>' : '') + '</button>';
+          return '<button type="button" class="tkn' + (owner ? ' taken' : '') + '" data-tk="' + t + '" aria-pressed="' + (d.token === t) + '" aria-label="' + G.TOKENS[t].n + '">' + G.avatar({ color: owner ? owner.color : d.color, token: t }) + (owner ? '<i class="own">' + esc(owner.name.slice(0, 1)) + '</i>' : '') + '</button>';
         }).join('') + '</div></div>' +
         '<div class="fsec"><span class="fl">Color</span><div class="cols">' + G.COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--c:' + c + '" aria-pressed="' + (d.color === c) + '" aria-label="Color"></button>'; }).join('') + '</div></div>' +
         '</div><div class="acts">' + (isNew ? '<button type="button" class="btn ghostb cancel">Cancelar</button>' : '<button type="button" class="btn ghostb del">' + ic.trash + 'Borrar</button>') + '<button type="button" class="btn pri save">' + (isNew ? 'Añadir' : 'Guardar') + '</button></div>';
@@ -655,7 +662,7 @@
       var tokOf = {}; rivals.forEach(function (o) { tokOf[o.id] = o.token; });
       function ownerOf(t) { return rivals.find(function (o) { return tokOf[o.id] === t; }); }
       function drawToks() {
-        $$('.tk', sh).forEach(function (x) {
+        $$('.tkn', sh).forEach(function (x) {
           var t = x.dataset.tk, ow = ownerOf(t);
           x.classList.toggle('taken', !!ow);
           x.setAttribute('aria-pressed', d.token === t);
@@ -663,7 +670,7 @@
         });
       }
       $('.toks', sh).addEventListener('click', function (e) {
-        var b = e.target.closest('.tk'); if (!b) return; SFX.pop();
+        var b = e.target.closest('.tkn'); if (!b) return; SFX.pop();
         var t = b.dataset.tk, owner = ownerOf(t);
         if (owner) { tokOf[owner.id] = d.token; G.toast(owner.name + ' se quedará con tu ficha anterior'); }
         d.token = t;
@@ -757,6 +764,7 @@
     var html = '<h2 class="stitle">' + ic.gear + 'Ajustes</h2>' +
       '<div class="frow"><span class="fl">Tragos</span>' + segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>' +
       '<label class="frow tog"><span class="fl">Sonido<small>Suena aunque el iPhone esté en silencio</small></span>' + swHTML('snd', S.sound) + '</label>' +
+      '<label class="frow tog"><span class="fl">Música de fondo<small>Ritmo suave y bajito mientras jugáis</small></span>' + swHTML('mus', !!S.music) + '</label>' +
       '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Saltan de vez en cuando, nunca seguidos</small></span>' + swHTML('evs', S.events) + '</label>' +
       '<label class="frow tog"><span class="fl">Modos +18<small>Solo si todos sois mayores de edad</small></span>' + swHTML('adl', S.adult) + '</label>' +
       '<button type="button" class="frow link toys">' + ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Ninguno marcado') + '</small></span>' + ic.next + '</button>' +
@@ -764,8 +772,9 @@
       '<p class="gver">Versión ' + esc(G.VERSION || '') + '</p><div class="acts"><button type="button" class="btn pri ok">Listo</button></div>';
     var sh = G.sheet(html, { cls: 'tall', onClose: function () { if (G.onSettingsClosed) G.onSettingsClosed(); } });
     $('.seg', sh).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); S.drink = b.dataset.v; $$('.seg button', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); G.save(); });
-    $('.snd', sh).addEventListener('change', function (e) { S.sound = e.target.checked; SFX.set(S.sound); G.save(); SFX.tap(); });
+    $('.snd', sh).addEventListener('change', function (e) { S.sound = e.target.checked; SFX.set(S.sound); if (!S.sound && $('.mus', sh)) $('.mus', sh).checked = false; else if ($('.mus', sh)) $('.mus', sh).checked = !!S.music; G.save(); SFX.tap(); });
     $('.evs', sh).addEventListener('change', function (e) { S.events = e.target.checked; G.save(); SFX.tap(); });
+    $('.mus', sh).addEventListener('change', function (e) { S.music = e.target.checked; if (S.music && !S.sound) { S.sound = true; SFX.set(true); $('.snd', sh).checked = true; } SFX.music(S.music); G.save(); });
     $('.adl', sh).addEventListener('change', function (e) { S.adult = e.target.checked; G.save(); SFX.tap(); });
     $('.toys', sh).addEventListener('click', function () { SFX.tap(); G.toysSheet().then(G.settingsSheet); });
     $('.reset', sh).addEventListener('click', function () { SFX.tap(); S.seen = {}; G.save(); G.toast('Mazos barajados de cero'); });

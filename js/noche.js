@@ -216,15 +216,40 @@
           if (!box.isConnected) return;
           var who = a.who, one = who.length === 1;
           $('.awh', box).textContent = one ? gt(who[0], a.t) : neutral;
-          $('.awwho', box).innerHTML = '<div class="awwin">' + who.map(function (p) { return G.avatar(p, one ? 'huge' : 'big'); }).join('') + '</div><b class="awname">' + who.map(function (p) { return esc(p.name); }).join(' y ') + '</b><p class="awline">' + esc(a.line || '') + '</p>';
+          $('.awwho', box).innerHTML = '<div class="awpod"><span class="awspot"></span><div class="awwin">' + who.map(function (p) { return G.avatar(p, one ? 'huge' : 'big'); }).join('') + '</div><span class="awped"></span></div><b class="awname">' + who.map(function (p) { return esc(p.name); }).join(' y ') + '</b><p class="awline">' + esc(a.line || '') + '</p>';
           $('.awwho', box).animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
-          SFX.win(); G.confetti(90);
+          SFX.win(); G.confetti(90); rain(10);
           if (G.room) G.room.card({ theme: 'mezcla', label: 'Premio', icon: 'P', html: esc(one ? gt(who[0], a.t) : neutral) + ': ' + who.map(function (p) { return G.pill(p); }).join(' '), foot: a.line || '' });
           $('.go', box).disabled = false;
         }, 1250);
         $('.go', box).addEventListener('click', function () { SFX.tap(); reveal(i + 1); });
       }
       /* 4) quién se lleva la corona y resumen para compartir */
+      /* lluvia de trofeos y estrellas (además del confeti) */
+      function rain(n) {
+        var items = ['<svg viewBox="0 0 120 120" aria-hidden="true">' + TROPHY.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '') + '</svg>', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l3 7 7.5.7-5.7 5 1.8 7.3L12 17.6l-6.6 3.9 1.8-7.3-5.7-5 7.5-.7Z" fill="#ffd76a" stroke="#b7791f" stroke-width="1"/></svg>'];
+        for (var k = 0; k < n; k++) {
+          var d = document.createElement('i'); d.className = 'awdrop'; d.innerHTML = items[k % 3 === 0 ? 0 : 1];
+          var x = Math.random() * 100, sz = 20 + Math.random() * 26, dur = 1700 + Math.random() * 1400, rot = (Math.random() * 2 - 1) * 260;
+          d.style.left = x + '%'; d.style.width = sz + 'px'; d.style.height = sz + 'px';
+          el.appendChild(d);
+          var an = d.animate([{ transform: 'translateY(-60px) rotate(0deg)', opacity: 1 }, { transform: 'translateY(' + (window.innerHeight + 80) + 'px) rotate(' + rot + 'deg)', opacity: 1 }], { duration: dur, delay: Math.random() * 500, easing: 'cubic-bezier(.4,.1,.7,1)', fill: 'backwards' });
+          an.onfinish = (function (x) { return function () { x.remove(); }; })(d);
+        }
+      }
+      function ranking() {
+        var count = {};
+        awards.forEach(function (a) { if (a.who.length === 1 && a.id !== 'rajado' && a.id !== 'esponja') count[a.who[0].id] = (count[a.who[0].id] || 0) + 1; });
+        return players.map(function (p) { var n = count[p.id] || 0, st = N.per[p.id] || {}; return { p: p, n: n, s: n * 100 + (st.ok || 0) * 3 - (st.ko || 0) + (st.cards || 0) * 0.01 }; }).sort(function (a, b) { return b.s - a.s; });
+      }
+      function podium(w) {
+        var r = ranking().filter(function (x) { return x.p !== w.p; }).slice(0, 2), top = [w.p].concat(r.map(function (x) { return x.p; }));
+        var order = top.length === 3 ? [1, 0, 2] : top.length === 2 ? [1, 0] : [0];
+        return '<div class="awpodium n' + top.length + '">' + order.map(function (k) {
+          var p = top[k];
+          return '<div class="pst p' + (k + 1) + '"><div class="psa">' + (k === 0 ? '<span class="awcr">' + aic('crown') + '</span>' : '') + G.avatar(p, k === 0 ? 'huge' : 'big') + (k === 0 ? '' : '<b>' + esc(p.name) + '</b>') + '</div><div class="psb"><span>' + (k + 1) + '</span></div></div>';
+        }).join('') + '</div>';
+      }
       function crown() {
         if (opt.winner) return opt.winner;
         var count = {};
@@ -246,14 +271,14 @@
       }
       function final() {
         var w = crown();
-        set((w ? '<div class="awking"><span class="awcr">' + aic('crown') + '</span>' + G.avatar(w.p, 'huge') + '</div><small class="awk">' + esc(gt(w.p, w.t)) + '</small><h2 class="awh big">' + esc(w.p.name) + '</h2>' + (w.line ? '<p class="awline">' + esc(w.line) + '</p>' : '') : '<h2 class="awh">Resumen</h2>') +
+        set((w ? (players.length >= 2 ? podium(w) : '<div class="awking"><span class="awcr">' + aic('crown') + '</span>' + G.avatar(w.p, 'huge') + '</div>') + '<small class="awk">' + esc(gt(w.p, w.t)) + '</small><h2 class="awh big">' + esc(w.p.name) + '</h2>' + (w.line ? '<p class="awline">' + esc(w.line) + '</p>' : '') : '<h2 class="awh">Resumen</h2>') +
           (awards.length ? '<div class="awlist">' + awards.map(function (a) {
             var one = a.who.length === 1;
             return '<div class="awrow"><span class="awri">' + aic(a.ic) + '</span><span class="awrt">' + esc(one ? gt(a.who[0], a.t) : (typeof a.t === 'string' ? a.t : a.t[2] || a.t[0])) + '</span><span class="awrw">' + a.who.map(function (p) { return G.pill(p); }).join('') + '</span></div>';
           }).join('') + '</div>' : '<p class="awp">Jugad unas cuantas cartas más para que haya premios.</p>') +
           '<div class="acts"><button type="button" class="btn ghostb shr">' + aic('share') + 'Compartir</button><button type="button" class="btn pri more">Seguir jugando</button></div>' +
           '<button type="button" class="btn ghostb wide out">' + G.ic.home + 'Terminar e ir al inicio</button>', 'fin');
-        SFX.win(); G.confetti(170, ['#ffc93c', '#fff3b0', '#ff2e63', '#8b5cf6', '#ffffff']);
+        SFX.win(); G.confetti(170, ['#ffc93c', '#fff3b0', '#ff2e63', '#8b5cf6', '#ffffff']); rain(18);
         $('.shr', box).addEventListener('click', function () {
           SFX.tap();
           var txt = shareText(w);

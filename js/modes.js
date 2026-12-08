@@ -375,6 +375,7 @@
     if (M.events !== false) html += '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Cada pocas cartas, nunca seguidos</small></span>' + G.swHTML('evs', cfg.events !== false && S.events !== false) + '</label>';
     html += '<div class="frow"><span class="fl">Tragos</span>' + G.segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>';
     html += '<label class="frow tog"><span class="fl">Sonido</span>' + G.swHTML('snd', S.sound) + '</label>';
+    html += '<label class="frow tog"><span class="fl">Música de fondo</span>' + G.swHTML('mus', !!S.music && S.sound) + '</label>';
     if (M.hot || (M.styles && stylesOf(mode).some(isHot))) html += '<button type="button" class="frow link toys">' + G.ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Nada marcado') + '</small></span>' + G.ic.next + '</button>';
     html += '<div class="acts"><button type="button" class="btn pri ok">Listo</button></div>';
     var changed = !!pre;
@@ -422,7 +423,8 @@
     var dr = $('.seg[data-f="drink"]', sh);
     dr.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); S.drink = b.dataset.v; changed = true; G.save(); $$('button', dr).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
     if ($('.evs', sh)) $('.evs', sh).addEventListener('change', function (e) { cfg.events = e.target.checked; if (e.target.checked) S.events = true; G.save(); SFX.tap(); });
-    $('.snd', sh).addEventListener('change', function (e) { S.sound = e.target.checked; SFX.set(S.sound); G.save(); SFX.tap(); });
+    $('.snd', sh).addEventListener('change', function (e) { S.sound = e.target.checked; SFX.set(S.sound); $('.mus', sh).checked = S.sound && !!S.music; G.save(); SFX.tap(); });
+    $('.mus', sh).addEventListener('change', function (e) { S.music = e.target.checked; if (S.music && !S.sound) { S.sound = true; SFX.set(true); $('.snd', sh).checked = true; } SFX.music(S.music); G.save(); });
     if ($('.toys', sh)) $('.toys', sh).addEventListener('click', function () { SFX.tap(); var oc = onChange; G.toysSheet().then(function () { G.modeSettings(mode, oc, true); }); });
     if ($('.hlp', sh)) $('.hlp', sh).addEventListener('click', function () { SFX.tap(); var oc = onChange, ch = changed; G.helpSheet(mode).then(function () { G.modeSettings(mode, oc, ch); }); });
     $('.ok', sh).addEventListener('click', function () { SFX.tap(); G.closeLayer(); });

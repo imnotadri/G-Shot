@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.5.2';
+  G.VERSION = '3.6.0';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -134,6 +134,7 @@
 
   /* ───────── arranque ───────── */
   SFX.set(S.sound);
+  SFX.music(!!S.music);
   var asGuest = G.room && G.room.fromUrl();
   if (!asGuest) G.home();
   /* al abrir la app: la primera vez, bienvenida; luego (o si no juega nadie), ¿quién juega hoy? */

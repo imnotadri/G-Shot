@@ -71,6 +71,13 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 ## Sonido
 - Sin sonidos al tocar botones: solo suenan las bombas, los dados, las fichas, los disparos, las ruletas, los eventos, el confeti y los premios. Funciona aunque el móvil esté en silencio.
 
+## Aspecto y sonido
+
+- Cada carta lleva en la cabecera un dibujito de su tipo (reto, verdad, duelo, mímica, anécdota, trago, yo nunca…).
+- Fondos animados suaves según el juego: haces de luz de discoteca en los de fiesta, humo rojo y brasas en los +18 y motas doradas en los de mesa.
+- Premios con foco y pedestal para cada ganador, podio final con los tres primeros y lluvia de trofeos y estrellas.
+- Sonidos con más cuerpo (explosión con eco y cascotes, dados con golpe de madera, cañón de confeti con fanfarria) y música de fondo opcional, suave y bajita (Ajustes → Música de fondo).
+
 ## Cómo se juega
 - La primera vez que se abre la app sale una **bienvenida** de cuatro pantallas.
 - El botón **?** del inicio abre la guía: jugadores, cartas, estilos, ajustes, +18, instalarla y reglas de cada juego.
