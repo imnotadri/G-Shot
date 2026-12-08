@@ -1,31 +1,19 @@
 {
+  "id": "./",
   "name": "G-SHOT",
   "short_name": "G-SHOT",
-  "description": "El juego de la noche: cartas, retos, Oca, ruleta y modos +18.",
+  "description": "El juego de la noche: cartas que se adaptan a cada uno, Oca y dados en 3D, ruleta, bomba, impostor y modos +18.",
+  "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0d0b10",
-  "theme_color": "#0d0b10",
+  "background_color": "#0b090e",
+  "theme_color": "#0b090e",
+  "categories": ["games", "entertainment"],
   "icons": [
-    {
-      "src": "icons/icon-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "icons/icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
-    }
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

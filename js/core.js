@@ -1,0 +1,262 @@
+/* G-SHOT · núcleo: estado guardado, jugadores, compatibilidad y motor de cartas inteligentes */
+(function () {
+  'use strict';
+  var G = window.G = window.G || {};
+  var GS = window.GS;
+
+  /* ───────── utilidades ───────── */
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function rnd(n) { return Math.floor(Math.random() * n); }
+  function pick(a) { return a[rnd(a.length)]; }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = rnd(i + 1), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function uid() { return Math.random().toString(36).slice(2, 9); }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  Object.assign(G, { $: $, $$: $$, esc: esc, rnd: rnd, pick: pick, shuffle: shuffle, wait: wait, uid: uid, hash: hash });
+
+  /* ───────── fichas: 15 diseños, no se repiten ───────── */
+  var TOKENS = {
+    peon: { n: 'Peón', d: '<circle cx="12" cy="6.8" r="3.3"/><path d="M8.6 12.4c0-1.5 1.5-2.6 3.4-2.6s3.4 1.1 3.4 2.6h-1.5l1.3 5.4H8.8l1.3-5.4Z"/><rect x="6.5" y="17.6" width="11" height="2.9" rx="1.45"/>' },
+    oca: { n: 'Oca', d: '<path transform="scale(.5)" d="M14 41C6 41 3.5 33 9.5 28.5 14.5 25 21 27 25.5 26 27.5 22 25.5 17 26.5 12.5 27.5 8 33.5 7.5 35.5 11.5 36 16 33.5 20 34 27.5 38.5 31 38.5 41 30 41Z"/><path transform="scale(.5)" d="M35 11 43 13.2 35 15.4Z" fill="#ffc93c"/><circle cx="15.8" cy="5.9" r=".9" fill="var(--pc)"/>' },
+    chupito: { n: 'Chupito', d: '<path d="M6 3.5h12l-1.8 17H7.8Z"/><path d="M7.2 10h9.6l-1.1 9.6H8.3Z" fill="var(--pc)" opacity=".45"/>' },
+    corona: { n: 'Corona', d: '<path d="M3.5 8.5l4.3 3.4L12 5l4.2 6.9 4.3-3.4-1.6 9.6H5.1Z"/><rect x="5" y="18.6" width="14" height="2.2" rx="1.1"/>' },
+    corazon: { n: 'Corazón', d: '<path d="M12 20.5S3.5 15.6 3.5 9.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.6c0 6-8.5 10.9-8.5 10.9Z"/>' },
+    estrella: { n: 'Estrella', d: '<path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8Z"/>' },
+    rayo: { n: 'Rayo', d: '<path d="M13.5 2 5 13.6h5.6L9.4 22 19 9.8h-5.7Z"/>' },
+    calavera: { n: 'Calavera', d: '<path d="M12 3C7.3 3 4.5 6.3 4.5 10.2c0 2.4 1.1 4.2 2.7 5.2V20h9.6v-4.6c1.6-1 2.7-2.8 2.7-5.2C19.5 6.3 16.7 3 12 3Z"/><circle cx="9" cy="10.6" r="2" fill="var(--pc)"/><circle cx="15" cy="10.6" r="2" fill="var(--pc)"/><path d="M12 13.4l-1.2 2h2.4Z" fill="var(--pc)"/><path d="M10.4 17.5v2.4M13.6 17.5v2.4" stroke="var(--pc)" stroke-width="1.2"/>' },
+    diamante: { n: 'Diamante', d: '<path d="M7 4h10l4 5-9 11.5L3 9Z"/><path d="M3 9h18M9.5 4 8 9l4 11.5L16 9l-1.5-5" fill="none" stroke="var(--pc)" stroke-width="1.1" opacity=".55"/>' },
+    dado: { n: 'Dado', d: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8.5" cy="8.5" r="1.6" fill="var(--pc)"/><circle cx="12" cy="12" r="1.6" fill="var(--pc)"/><circle cx="15.5" cy="15.5" r="1.6" fill="var(--pc)"/>' },
+    luna: { n: 'Luna', d: '<path d="M15.5 3.2A9 9 0 1 0 20.8 16 7.6 7.6 0 0 1 15.5 3.2Z"/>' },
+    cereza: { n: 'Cerezas', d: '<circle cx="8" cy="16" r="3.8"/><circle cx="16.6" cy="17" r="3.4"/><path d="M8 12.3C9 8 12 5 17 3.5M16.6 13.7c-.6-3.2-1.4-6.5.4-10.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>' },
+    fuego: { n: 'Fuego', d: '<path d="M12 21.5c-4.2 0-7-2.8-7-6.6 0-3.6 2.4-5.3 3.5-8.4 1 1.7 1.4 2.8 2.5 3.1 0-2.8 1.7-5.2 3.8-7.1 0 3.2 4.2 5.9 4.2 11.5 0 4.6-2.8 7.5-7 7.5Z"/>' },
+    cohete: { n: 'Cohete', d: '<path d="M12 2.5c3.4 2.3 5 6 5 10.3l2.6 2.9-1 4-3.7-1.9H9.1l-3.7 1.9-1-4L7 12.8c0-4.3 1.6-8 5-10.3Z"/><circle cx="12" cy="10" r="2" fill="var(--pc)"/>' },
+    trebol: { n: 'Trébol', d: '<circle cx="12" cy="7.6" r="3.7"/><circle cx="7.5" cy="12.8" r="3.7"/><circle cx="16.5" cy="12.8" r="3.7"/><path d="M12 12.5v8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' }
+  };
+  var TOKEN_IDS = Object.keys(TOKENS);
+  var COLORS = ['#ff2e63', '#3d7bff', '#ffb020', '#14c8a8', '#8b5cf6', '#ff7a2f', '#ec4899', '#22c55e', '#06b6d4', '#e11d48', '#a855f7', '#64748b'];
+  var MAXP = 15;
+  G.TOKENS = TOKENS; G.TOKEN_IDS = TOKEN_IDS; G.COLORS = COLORS; G.MAXP = MAXP;
+
+  /* ───────── estado guardado ───────── */
+  var KEY = 'gshot.v3';
+  function defaults() {
+    return { v: 3, players: [], drink: 'normal', sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { srcs: ['previa', 'yonunca', 'verdad', 'prefieres'], ramp: true }, seen: {} };
+  }
+  var S = (function () {
+    var d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { d = null; }
+    if (!d) {
+      try {
+        var o = JSON.parse(localStorage.getItem('gshot.v2') || 'null');
+        if (o && o.players) d = { players: o.players, drink: o.drink === 'saco' ? 'fuerte' : o.drink, sound: o.sound, adult: o.adult, tab: o.tab };
+      } catch (e) { d = null; }
+    }
+    var s = Object.assign(defaults(), d || {});
+    if (['suave', 'normal', 'fuerte'].indexOf(s.drink) < 0) s.drink = 'normal';
+    if (['fiesta', 'mesa', 'hot'].indexOf(s.tab) < 0) s.tab = 'fiesta';
+    s.players = (s.players || []).filter(function (p) { return p && p.name; }).slice(0, MAXP).map(function (p) {
+      return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, on: p.on !== false };
+    });
+    var used = {};
+    s.players.forEach(function (p) { if (p.token && !used[p.token]) used[p.token] = 1; else p.token = null; });
+    s.players.forEach(function (p) { if (!p.token) { p.token = TOKEN_IDS.find(function (t) { return !used[t]; }) || 'peon'; used[p.token] = 1; } });
+    return s;
+  })();
+  var saveT = 0;
+  function save() { clearTimeout(saveT); saveT = setTimeout(function () { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }, 60); }
+  function saveNow() { clearTimeout(saveT); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  window.addEventListener('pagehide', saveNow);
+  G.S = S; G.save = save; G.saveNow = saveNow;
+  G.cfg = function (mode) { return S.cfg[mode] || (S.cfg[mode] = {}); };
+
+  /* ───────── jugadores ───────── */
+  function act() { return S.players.filter(function (p) { return p.on !== false; }); }
+  function byId(id) { return S.players.find(function (p) { return p.id === id; }) || null; }
+  function partnerOf(p, list) {
+    if (!p || !p.partner) return null;
+    var q = (list || S.players).find(function (x) { return x.id === p.partner; });
+    return q && q.partner === p.id ? q : null;
+  }
+  function setPartner(p, id) {
+    var old = partnerOf(p);
+    if (old) old.partner = null;
+    p.partner = null;
+    if (id) { var q = byId(id); if (q) { var qo = partnerOf(q); if (qo) qo.partner = null; q.partner = p.id; p.partner = q.id; } }
+  }
+  function likesOk(x, y) { if (!x.likes || !y.g) return false; if (x.likes === 't') return true; return x.likes === y.g; }
+  function profileOk(p) { return !!(p.g && p.likes); }
+  /* con quién puede hacer cosas: su pareja si juega; si no, solteros que se gusten mutuamente */
+  function mates(A, list) {
+    var pa = partnerOf(A, list);
+    if (pa) return [pa];
+    return list.filter(function (p) { return p !== A && !partnerOf(p, list) && likesOk(A, p) && likesOk(p, A); });
+  }
+  function freeToken(me) {
+    var used = S.players.filter(function (o) { return o !== me; }).map(function (o) { return o.token; });
+    return TOKEN_IDS.find(function (t) { return used.indexOf(t) < 0; }) || 'peon';
+  }
+  function freeColor() {
+    var used = S.players.map(function (o) { return o.color; });
+    return COLORS.find(function (c) { return used.indexOf(c) < 0; }) || pick(COLORS);
+  }
+  function glyph(p) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">' + t.d + '</svg>'; }
+  function avatar(p, cls) { return '<span class="av' + (cls ? ' ' + cls : '') + '" style="--pc:' + p.color + '">' + glyph(p) + '</span>'; }
+  function pill(p) { return '<span class="nm" style="--pc:' + p.color + '"><span class="nt">' + glyph(p) + '</span>' + esc(p.name) + '</span>'; }
+  function glyphSVG(p, color) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff" style="--pc:' + (color || p.color) + '">' + t.d.replace(/var\(--pc\)/g, color || p.color) + '</svg>'; }
+  Object.assign(G, { act: act, byId: byId, partnerOf: partnerOf, setPartner: setPartner, likesOk: likesOk, profileOk: profileOk, mates: mates, freeToken: freeToken, freeColor: freeColor, glyph: glyph, glyphSVG: glyphSVG, avatar: avatar, pill: pill });
+
+  /* ───────── tragos ───────── */
+  var SIPS = { suave: [1, 2], normal: [2, 4], fuerte: [3, 5] };
+  function sipsN(two) { return SIPS[S.drink][two ? 1 : 0]; }
+  function sipsTxt(two) { var n = sipsN(two); return n === 1 ? '1 trago' : n + ' tragos'; }
+  G.sipsN = sipsN; G.sipsTxt = sipsTxt;
+  G.sips = function (two) { return '<b class="sp">' + sipsTxt(two) + '</b>'; };
+
+  /* ───────── cartas: lectura de marcas ───────── */
+  var TOK = /^(Q\||J\||D\||T\||M\||H\||B\||R\||@[sd]|%[AB][hmx]|#[a-z]+|#\d|\+[a-z]+|\^\d|~[sp])\s+/;
+  var GROUP = /\b(todos|todas|el resto|los demás|las demás|cada uno|cada una|votad|votación|quién de (aquí|esta mesa)|alguien de (aquí|esta mesa)|a tu (derecha|izquierda)|a su (derecha|izquierda))\b/i;
+  function parse(raw, base) {
+    var it = { raw: raw, type: 'R', cats: [], items: [], min: 0, heat: 0 };
+    if (base) for (var k in base) it[k] = base[k];
+    var s = raw, m, minSet = false;
+    while ((m = TOK.exec(s))) {
+      var t = m[1];
+      if (t.length === 2 && t[1] === '|') it.type = t[0];
+      else if (t === '@s') it.sub = true;
+      else if (t === '@d') it.dom = true;
+      else if (t[0] === '%') { if (t[1] === 'A') it.ga = t[2]; else it.gb = t[2]; }
+      else if (t[0] === '#') { if (/\d/.test(t[1])) it.heat = +t[1]; else it.cats.push(t.slice(1)); }
+      else if (t[0] === '+') it.items.push(t.slice(1));
+      else if (t[0] === '^') { it.min = +t[1]; minSet = true; }
+      else if (t === '~s') it.single = true;
+      else if (t === '~p') it.paired = true;
+      s = s.slice(m[0].length);
+    }
+    it.text = s;
+    it.needP = /\{P[}:]/.test(s);
+    it.needB = /\{B[}:]/.test(s);
+    it.needC = /\{C[}:]/.test(s);
+    if (!minSet) {
+      if (it.type === 'T' || it.needC || GROUP.test(s)) it.min = 3;
+    }
+    it.key = hash(raw);
+    return it;
+  }
+  G.parse = parse;
+
+  /* ───────── motor: ¿vale esta carta para este jugador? ───────── */
+  function targetsFor(it, A, ctx) {
+    var ts = ctx.pairOnly ? ctx.players.filter(function (p) { return p !== A; }) : mates(A, ctx.players);
+    if (it.gb) ts = ts.filter(function (p) { return p.g === it.gb; });
+    if (it.dom) ts = ts.filter(function (p) { return p.sub; });
+    return ts;
+  }
+  function okFor(it, A, ctx) {
+    var n = ctx.players.length;
+    if (it.min && n < it.min) return false;
+    if (it.needB && n < 2) return false;
+    if (it.needC && n < 3) return false;
+    if (it.items.length) { for (var i = 0; i < it.items.length; i++) if (S.toys.indexOf(it.items[i]) < 0) return false; }
+    if (ctx.cats && it.cats.length && !it.cats.some(function (c) { return ctx.cats.indexOf(c) >= 0; })) return false;
+    if (ctx.types && ctx.types.indexOf(it.type) < 0) return false;
+    if (ctx.heat && it.heat && (it.heat < ctx.heat[0] || it.heat > ctx.heat[1])) return false;
+    if (!A) return !it.needP;
+    if (it.ga && A.g !== it.ga) return false;
+    if (it.sub && !A.sub) return false;
+    if (it.single && partnerOf(A, ctx.players)) return false;
+    if (it.paired && !partnerOf(A, ctx.players)) return false;
+    if (it.needP && !targetsFor(it, A, ctx).length) return false;
+    return true;
+  }
+  G.okFor = okFor; G.targetsFor = targetsFor;
+
+  /* elige a quién va dirigida, repartiendo para que no sea siempre la misma persona */
+  function choose(list, A, ctx, slot) {
+    if (!list.length) return null;
+    if (list.length === 1) return list[0];
+    var memo = ctx.memo || (ctx.memo = {}), key = (A ? A.id : '_') + slot, last = memo[key] || [];
+    var fresh = list.filter(function (p) { return last.indexOf(p.id) < 0; });
+    var p = pick(fresh.length ? fresh : list);
+    last.push(p.id); if (last.length > Math.max(1, list.length - 1)) last.shift();
+    memo[key] = last;
+    return p;
+  }
+
+  function gform(p, opts) {
+    var o = opts.split('|');
+    if (!p) return o[0];
+    if (p.g === 'm') return o[1] != null ? o[1] : o[0];
+    if (p.g === 'x' && o[2] != null) return o[2];
+    return o[0];
+  }
+  function timerOf(s) {
+    var m = /(\d+)\s*segundos/.exec(s);
+    if (m) return +m[1];
+    m = /\b(un|dos|tres|cuatro|cinco|diez|\d+)\s+minutos?\b/.exec(s);
+    if (m) return ({ un: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, diez: 10 }[m[1]] || +m[1]) * 60;
+    return 0;
+  }
+  G.timerOf = timerOf;
+
+  /* rellena la carta con nombres, concordancias y tragos */
+  function render(text, who) {
+    var out = esc(text);
+    out = out.replace(/\{(A|B|C|P):([^}]*)\}/g, function (_, k, o) { return gform(who[k], o); });
+    out = out.replace(/\{(A|B|C|P)\}([,.;:!?…»)]*)/g, function (_, k, punct) {
+      var p = who[k];
+      if (!p) return 'alguien' + punct;
+      return '<span class="nw">' + pill(p) + punct + '</span>';
+    });
+    out = out.replace(/\{S2\}/g, G.sips(true)).replace(/\{S\}/g, G.sips(false));
+    return out;
+  }
+  G.render = render;
+  function plain(text, who) {
+    return text.replace(/\{(A|B|C|P):([^}]*)\}/g, function (_, k, o) { return gform(who[k], o); })
+      .replace(/\{(A|B|C|P)\}/g, function (_, k) { return who[k] ? who[k].name : 'alguien'; })
+      .replace(/\{S2\}/g, sipsTxt(true)).replace(/\{S\}/g, sipsTxt(false));
+  }
+  G.plain = plain;
+
+  function fill(it, A, ctx) {
+    var who = { A: A };
+    if (it.needP) { who.P = choose(targetsFor(it, A, ctx), A, ctx, 'P'); if (!who.P) return null; }
+    if (it.needB || it.needC) {
+      var others = ctx.players.filter(function (p) { return p !== A && p !== who.P; });
+      if (it.needB) { who.B = choose(others, A, ctx, 'B'); if (!who.B) return null; }
+      if (it.needC) { who.C = choose(others.filter(function (p) { return p !== who.B; }), A, ctx, 'C'); if (!who.C) return null; }
+    }
+    return { it: it, who: who, A: A, P: who.P || null, html: render(it.text, who), text: plain(it.text, who), timer: timerOf(it.text) };
+  }
+  G.fill = fill;
+
+  /* ───────── mazos con memoria: primero salen las cartas que aún no habéis visto ───────── */
+  function Deck(id, items) { this.id = id; this.items = items; this.queue = []; this.refill(); }
+  Deck.prototype.refill = function () {
+    var seen = S.seen[this.id] || [], set = {};
+    seen.forEach(function (k) { set[k] = 1; });
+    var fresh = this.items.filter(function (it) { return !set[it.key]; });
+    if (fresh.length < Math.min(12, Math.ceil(this.items.length * 0.15))) { S.seen[this.id] = []; set = {}; fresh = this.items.slice(); }
+    var old = this.items.filter(function (it) { return set[it.key]; });
+    this.queue = shuffle(fresh.slice()).concat(shuffle(old));
+  };
+  Deck.prototype.take = function (test) {
+    for (var pass = 0; pass < 2; pass++) {
+      for (var i = 0; i < this.queue.length; i++) {
+        if (test(this.queue[i])) {
+          var it = this.queue.splice(i, 1)[0];
+          var seen = S.seen[this.id] || (S.seen[this.id] = []);
+          if (seen.indexOf(it.key) < 0) seen.push(it.key);
+          save();
+          return it;
+        }
+      }
+      this.refill();
+    }
+    return null;
+  };
+  Deck.prototype.count = function (test) { return this.items.filter(test).length; };
+  G.Deck = Deck;
+})();

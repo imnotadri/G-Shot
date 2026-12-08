@@ -2,17 +2,19 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>G-SHOT</title>
-<meta name="claude:search" content="G-SHOT es un juego de fiesta para grupos: cartas de retos y tragos que se deslizan, Yo nunca, Verdad o reto, Quién es más probable, la Bomba, el Impostor, la Botella, la Ruleta y un Juego de la Oca con fichas a elegir. Tiene eventos sorpresa y modos +18 por niveles: Pareja, Sutil, Guarreo, XXX y Bestia. Estética de app nocturna oscura con degradados por modo y cartas blancas.">
-<meta name="theme-color" content="#0d0b10">
-<meta name="description" content="El juego de la noche: cartas, retos, Oca, ruleta y modos +18.">
+<meta name="claude:search" content="G-SHOT es una app de juegos para beber en grupo: cartas inteligentes que se deslizan (La Previa, Yo nunca, Verdad o reto, Más probable, Salseo, ¿Qué prefieres?, Trivial, Mímica), la Bomba, el Impostor, la Botella y los Dados en 3D, la Ruleta, la Ruleta rusa y un Juego de la Oca en 3D con cámara que sigue a cada jugador. Tiene eventos sorpresa y modos +18 por niveles (En pareja, Sutil, Guarreo, XXX, Bestia y Dado picante) con perfiles de jugador, parejas y juguetes. Estética oscura con degradados por modo e ilustraciones con volumen.">
+<meta name="theme-color" content="#0b090e">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="El juego de la noche: cartas que se adaptan a cada uno, Oca y dados en 3D, ruleta, bomba, impostor y modos +18.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="G-SHOT">
+<meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="G-SHOT · El juego de la noche">
-<meta property="og:description" content="Cartas, retos, Oca, ruleta y modos +18.">
+<meta property="og:description" content="Cartas, retos, Oca y dados en 3D, ruleta y modos +18.">
 <meta property="og:image" content="icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -20,19 +22,25 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/unbounded-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/app.css">
+<link rel="preload" href="fonts/figtree-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=3.0.0">
 </head>
 <body>
 <div id="bg"></div>
 <div id="app"></div>
 <div id="layer"></div>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="js/decks-fiesta.js"></script>
-<script src="js/decks-picante.js"></script>
-<script src="js/decks-eventos.js"></script>
-<script src="js/sound.js"></script>
-<script src="js/dice.js"></script>
-<script src="js/oca.js"></script>
-<script src="js/app.js"></script>
+<script src="js/decks-fiesta.js?v=3.0.0"></script>
+<script src="js/decks-picante.js?v=3.0.0"></script>
+<script src="js/decks-juegos.js?v=3.0.0"></script>
+<script src="js/decks-eventos.js?v=3.0.0"></script>
+<script src="js/sound.js?v=3.0.0"></script>
+<script src="js/core.js?v=3.0.0"></script>
+<script src="js/ui.js?v=3.0.0"></script>
+<script src="js/art.js?v=3.0.0"></script>
+<script src="js/modes.js?v=3.0.0"></script>
+<script src="js/games.js?v=3.0.0"></script>
+<script src="js/oca.js?v=3.0.0"></script>
+<script src="js/home.js?v=3.0.0"></script>
 </body>
 </html>

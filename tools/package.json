@@ -1,0 +1,15 @@
+{
+  "name": "gshot-3d",
+  "private": true,
+  "description": "Construye js/3d.js (three.js + cannon-es) para los modos con mesa en 3D.",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "cannon-es": "0.20.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
