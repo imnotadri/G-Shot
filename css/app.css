@@ -1148,3 +1148,33 @@ b, strong { font-weight: 800; }
 @keyframes fxsmoke2 { from { transform: translate(0, 0) scale(1.1); opacity: 1; } to { transform: translate(-20vw, 16vh) scale(.9); opacity: .7; } }
 @keyframes fxbreath { from { opacity: .6; transform: scale(.95); } to { opacity: 1; transform: scale(1.05); } }
 @media (prefers-reduced-motion: reduce) { #bg .fx i { animation: none !important; } }
+/* ficha del jugador: botón y pantalla grande para elegir ficha y color */
+.tkbtn { gap: 12px; }
+.tkbtn .tkcur { flex: none; }
+.tkbtn .tkcur .av { --s: 48px; }
+.pfhead .pvw { cursor: pointer; }
+.tkpick { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; padding: calc(var(--st) + 10px) 16px 0; background: linear-gradient(180deg, #241b2e 0%, #140f1a 100%); transform: translateY(100%); transition: transform .32s var(--ease); }
+.tkpick.in { transform: none; }
+.tkph { display: flex; align-items: center; justify-content: space-between; flex: none; }
+.tkph b { font-family: var(--disp); font-size: 22px; }
+.tkpv { flex: none; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 0 14px; }
+.tkpv .tkbig { display: block; }
+.tkpv .av.huge { --s: min(30vw, 128px); }
+.tkpv b { font-family: var(--disp); font-size: 20px; }
+.tkpv small { color: var(--mu); font-weight: 800; font-size: 14px; min-height: 1.2em; }
+.tkpb { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 12px; }
+.tkpl { font-size: 12.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; color: var(--mu); }
+.tkgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.tkb { position: relative; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: 20px; background: rgba(255, 255, 255, .06); border: 2px solid transparent; transition: transform .15s var(--pop), background .2s, border-color .2s; }
+.tkb .av.big { --s: min(15vw, 60px); }
+.tkb span { font-size: 12.5px; font-weight: 800; color: #e9e1f3; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tkb i { position: absolute; top: 6px; right: 6px; padding: 1px 6px; border-radius: 99px; background: rgba(0, 0, 0, .55); font-style: normal; font-size: 10.5px; font-weight: 800; color: #fff; max-width: 80%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tkb.taken .av { opacity: .55; }
+.tkb[aria-pressed="true"] { background: rgba(255, 255, 255, .16); border-color: #fff; transform: scale(1.04); }
+.tkb:active { transform: scale(.95); }
+.tkcols { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.tkcols button { aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .5), rgba(255, 255, 255, 0) 55%), var(--c); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2); transition: transform .15s var(--pop); }
+.tkcols button[aria-pressed="true"] { box-shadow: 0 0 0 3px #17121e, 0 0 0 6px #fff; transform: scale(1.06); }
+.tkpf { flex: none; padding: 10px 0 calc(var(--sb) + 14px); }
+.tkpf .btn { width: 100%; }
+@media (max-height: 700px) { .tkpv { padding: 4px 0 8px; } .tkpv .av.huge { --s: 88px; } .tkb { padding: 8px 2px 7px; } .tkb .av.big { --s: 44px; } }

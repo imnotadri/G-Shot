@@ -638,11 +638,7 @@
         (others.length ? '<div class="fsec"><span class="fl">Pareja<small>Si tiene pareja jugando</small></span><div class="chips pchips"><button type="button" data-v="" aria-pressed="' + !curPartner + '">Nadie</button>' + others.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="' + (curPartner === o.id) + '" style="--pc:' + o.color + '">' + G.avatar(o, 'xs') + esc(o.name) + '</button>'; }).join('') + '</div></div>' : '') +
         '<div class="frow"><span class="fl">Bebe alcohol<small>Si no, sus tragos son sorbos sin alcohol</small></span>' + seg('alc', [['si', 'Sí'], ['no', 'No']], d.noAlc ? 'no' : 'si') + '</div>' +
         '<label class="frow tog"><span class="fl">Le va que le dominen<small>Solo así le saldrán cartas en las que le mandan</small></span><span class="sw"><input type="checkbox" class="subin"' + (d.sub ? ' checked' : '') + '><i></i></span></label>' +
-        '<div class="fsec"><span class="fl">Ficha</span><div class="toks">' + G.TOKEN_IDS.map(function (t) {
-          var owner = rivals.find(function (o) { return o.token === t; });
-          return '<button type="button" class="tkn' + (owner ? ' taken' : '') + '" data-tk="' + t + '" aria-pressed="' + (d.token === t) + '" aria-label="' + G.TOKENS[t].n + '">' + G.avatar({ color: owner ? owner.color : d.color, token: t }) + (owner ? '<i class="own">' + esc(owner.name.slice(0, 1)) + '</i>' : '') + '</button>';
-        }).join('') + '</div></div>' +
-        '<div class="fsec"><span class="fl">Color</span><div class="cols">' + G.COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--c:' + c + '" aria-pressed="' + (d.color === c) + '" aria-label="Color"></button>'; }).join('') + '</div></div>' +
+        '<button type="button" class="frow link tkbtn"><span class="tkcur">' + G.avatar(d, 'big') + '</span><span class="fl">Ficha y color<small class="tkname">' + esc((G.TOKENS[d.token] || {}).n || 'Elige la tuya') + ' · toca para cambiarla</small></span>' + ic.next + '</button>' +
         '</div><div class="acts">' + (isNew ? '<button type="button" class="btn ghostb cancel">Cancelar</button>' : '<button type="button" class="btn ghostb del">' + ic.trash + 'Borrar</button>') + '<button type="button" class="btn pri save">' + (isNew ? 'Añadir' : 'Guardar') + '</button></div>';
       var done = false;
       var sh = G.sheet(html, { cls: 'tall top pfs', onClose: function () { if (!done) { done = true; res(null); } } });
@@ -662,21 +658,54 @@
       var tokOf = {}; rivals.forEach(function (o) { tokOf[o.id] = o.token; });
       function ownerOf(t) { return rivals.find(function (o) { return tokOf[o.id] === t; }); }
       function drawToks() {
-        $$('.tkn', sh).forEach(function (x) {
-          var t = x.dataset.tk, ow = ownerOf(t);
-          x.classList.toggle('taken', !!ow);
-          x.setAttribute('aria-pressed', d.token === t);
-          x.innerHTML = G.avatar({ color: ow ? ow.color : d.color, token: t }) + (ow ? '<i class="own" style="--pc:' + ow.color + '">' + esc(ow.name.slice(0, 1).toUpperCase()) + '</i>' : '');
-        });
+        var cur = $('.tkcur', sh); if (cur) cur.innerHTML = G.avatar(d, 'big');
+        var nm = $('.tkname', sh); if (nm) nm.textContent = ((G.TOKENS[d.token] || {}).n || 'Elige la tuya') + ' · toca para cambiarla';
       }
-      $('.toks', sh).addEventListener('click', function (e) {
-        var b = e.target.closest('.tkn'); if (!b) return; SFX.pop();
-        var t = b.dataset.tk, owner = ownerOf(t);
-        if (owner) { tokOf[owner.id] = d.token; G.toast(owner.name + ' se quedará con tu ficha anterior'); }
-        d.token = t;
-        drawToks(); preview();
-      });
-      $('.cols', sh).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); d.color = b.dataset.c; $$('.cols button', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); preview(); });
+      /* pantalla grande para elegir ficha y color */
+      function picker() {
+        SFX.tap();
+        var pk = document.createElement('div');
+        pk.className = 'tkpick';
+        function body() {
+          return '<div class="tkph"><b>Elige tu ficha</b><button type="button" class="ib tkx" aria-label="Cerrar">' + ic.close + '</button></div>' +
+            '<div class="tkpv"><span class="tkbig">' + G.avatar(d, 'huge') + '</span><b>' + esc(nin.value.trim() || 'Tu ficha') + '</b><small>' + esc((G.TOKENS[d.token] || {}).n || '') + '</small></div>' +
+            '<div class="tkpb"><span class="tkpl">Ficha</span><div class="tkgrid">' + G.TOKEN_IDS.map(function (t) {
+              var ow = ownerOf(t);
+              return '<button type="button" class="tkb' + (ow ? ' taken' : '') + '" data-tk="' + t + '" aria-pressed="' + (d.token === t) + '">' + G.avatar({ color: ow ? ow.color : d.color, token: t }, 'big') + '<span>' + esc(G.TOKENS[t].n) + '</span>' + (ow ? '<i>de ' + esc(ow.name) + '</i>' : '') + '</button>';
+            }).join('') + '</div>' +
+            '<span class="tkpl">Color</span><div class="tkcols">' + G.COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--c:' + c + '" aria-pressed="' + (d.color === c) + '" aria-label="Color"></button>'; }).join('') + '</div></div>' +
+            '<div class="tkpf"><button type="button" class="btn pri wide tkok">' + ic.check + 'Listo</button></div>';
+        }
+        pk.innerHTML = body();
+        layer.appendChild(pk);
+        requestAnimationFrame(function () { pk.classList.add('in'); });
+        function refresh(bounce) {
+          $('.tkbig', pk).innerHTML = G.avatar(d, 'huge');
+          $('small', $('.tkpv', pk)).textContent = (G.TOKENS[d.token] || {}).n || '';
+          $$('.tkb', pk).forEach(function (x) {
+            var t = x.dataset.tk, ow = ownerOf(t);
+            x.setAttribute('aria-pressed', d.token === t); x.classList.toggle('taken', !!ow);
+            x.innerHTML = G.avatar({ color: ow ? ow.color : d.color, token: t }, 'big') + '<span>' + esc(G.TOKENS[t].n) + '</span>' + (ow ? '<i>de ' + esc(ow.name) + '</i>' : '');
+          });
+          $$('.tkcols button', pk).forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.c === d.color); });
+          if (bounce) $('.tkbig', pk).animate([{ transform: 'scale(.7) rotate(-10deg)' }, { transform: 'scale(1.12) rotate(4deg)', offset: .6 }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3,1.4,.5,1)' });
+        }
+        $('.tkgrid', pk).addEventListener('click', function (e) {
+          var b = e.target.closest('.tkb'); if (!b) return; SFX.pop();
+          var t = b.dataset.tk, owner = ownerOf(t);
+          if (t === d.token) return;
+          var prev = d.token;
+          if (owner) tokOf[owner.id] = prev;
+          d.token = t; refresh(true);
+          if (owner) $('small', $('.tkpv', pk)).textContent = G.TOKENS[t].n + ' · ' + owner.name + ' se queda con tu ' + ((G.TOKENS[prev] || {}).n || 'ficha anterior').toLowerCase();
+        });
+        $('.tkcols', pk).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); d.color = b.dataset.c; refresh(true); });
+        function shut() { pk.classList.remove('in'); setTimeout(function () { pk.remove(); }, 260); preview(); }
+        $('.tkok', pk).addEventListener('click', function () { SFX.tap(); shut(); });
+        $('.tkx', pk).addEventListener('click', function () { SFX.tap(); shut(); });
+      }
+      $('.tkbtn', sh).addEventListener('click', picker);
+      $('.pvw', sh).addEventListener('click', picker);
       nin.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); nin.blur(); } });
       if (isNew && !opt.noFocus) setTimeout(function () { try { nin.focus({ preventScroll: true }); } catch (e) {} }, 320);
       function close(v) { done = true; G.closeLayer(); res(v); }
