@@ -162,10 +162,12 @@
       if (e.well) { await say(e, 'pozo', 'Sigues en el pozo', G.render('{A} no sale hasta que caiga otro. Bebe {S} mientras esperas.', { A: e.p })); return nextTurn(); }
       if (e.skip > 0) { e.skip--; await say(e, 'posada', 'Pierdes el turno', G.render('{A} descansa este turno' + (e.skip ? ' (le queda otro)' : '') + '.', { A: e.p })); return nextTurn(); }
       btn.disabled = false; busy = false;
+      if (G.room) G.room.turn(e.p, 'Tirar el dado', function () { btn.click(); });
     }
     btn.addEventListener('click', async function () {
       if (busy || over || !board) return;
       busy = true; btn.disabled = true; SFX.tap();
+      if (G.room) G.room.turn(null);
       var e = cur();
       board.focus(e.id); overview = false;
       var v = await board.roll(e.id);

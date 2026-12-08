@@ -68,6 +68,7 @@
   function slotCard(slot, card) {
     G.stopTimer(); slot.innerHTML = '';
     var el = G.cardEl(card); slot.appendChild(el); G.refit(el);
+    if (G.room) G.room.card(card);
     el.animate([{ transform: 'translateY(24px) scale(.96) rotate(-1.5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.2,.9,.3,1.15)' });
     return el;
   }
@@ -142,6 +143,7 @@
       el.addEventListener('click', function () { if (!sh.ctrls.querySelector('button:disabled')) draw(); });
       el.animate([{ transform: 'rotateY(-25deg) scale(.94)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: 'cubic-bezier(.2,.9,.3,1.1)' });
       ctrls([{ cls: 'pri wide', html: G.KIC.R + 'Robar carta', go: draw }]);
+      if (G.room) G.room.turn(A, 'Robar carta', function () { if (cur === el) draw(); });
     }
     function nextTurn() {
       if (!deck.length) { setTimeout(function () { end(true); }, 650); return; }
@@ -407,7 +409,7 @@
       }
       return { t: R[0], h: G.render(t, who) };
     }
-    function turnLine() { res.innerHTML = '<div class="kwait"><span>Roba ' + G.pill(A) + '</span><small>' + deck.length + ' cartas alrededor de la copa</small></div>'; }
+    function turnLine() { res.innerHTML = '<div class="kwait"><span>Roba ' + G.pill(A) + '</span><small>' + deck.length + ' cartas alrededor de la copa</small></div>'; if (G.room) G.room.turn(A, 'Robar carta', draw); }
     function ctrls(html, go) { sh.ctrls.innerHTML = '<button type="button" class="btn pri wide">' + html + '</button>'; $('button', sh.ctrls).addEventListener('click', go); }
     var busy = false;
     function draw() {
@@ -420,6 +422,7 @@
       var R = rule(c[0], c[1]);
       res.innerHTML = '<div class="kflip"><div class="kin"><div class="kf kb">' + BACK + '</div><div class="kf kfr">' + pokerSVG(c[0], c[1]) + '</div></div></div><div class="krule"><small>' + (c[0] === 'K' ? 'Rey' : c[0] === 'Q' ? 'Reina' : c[0] === 'J' ? 'Jota' : c[0] === 'A' ? 'As' : c[0]) + ' · ' + G.pill(A) + '</small><h3>' + esc(R.t) + '</h3><p>' + R.h + '</p></div>';
       requestAnimationFrame(function () { $('.kflip', res).classList.add('on'); });
+      if (G.room) G.room.card({ theme: 'mesa', label: R.t, icon: 'KC', html: R.h, A: A });
       if (c[0] === 'K') { cupw.innerHTML = cupSVG(kings); $('.kcount b', sh.stage).textContent = kings + '/4'; cupw.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12) rotate(-4deg)' }, { transform: 'none' }], { duration: 520 }); }
       if (over) { SFX.event && SFX.event(); G.confetti(120); setTimeout(function () { busy = false; ctrls(G.ic.trophy + 'Ver premios', finish); }, 700); return; }
       setTimeout(function () { busy = false; ctrls('Siguiente turno' + G.ic.next, function () { A = turns.next(); turnLine(); ctrls(G.KIC.KC + 'Robar carta', draw); }); }, 450);
@@ -479,6 +482,14 @@
     /* 1) cada uno memoriza sus cartas, pasando el móvil */
     function memorize(i) {
       clearInterval(timer);
+      /* con sala: quien tiene el móvil conectado ve sus cartas en su móvil */
+      if (i === 0 && G.room && G.room.on()) {
+        var con = players.filter(function (p) { return G.room.connected(p.id); });
+        con.forEach(function (p) { G.room.sendTo(p.id, { t: 'card', theme: 'piramide', label: 'Tus cartas: memorízalas', icon: 'PI', html: '<span class="ghand">' + hands[p.id].map(function (c) { return '<span class="pyc up">' + spSVG(c) + '</span>'; }).join('') + '</span>', foot: 'Que no las vea nadie. Luego desaparecen.', to: p.id }); });
+        if (con.length) { setTimeout(function () { G.room.idle(); }, (mem + 3) * 1000); G.toast(con.length + (con.length === 1 ? ' jugador ve' : ' jugadores ven') + ' sus cartas en su móvil'); }
+        players.__remote = con;
+      }
+      while (i < players.length && players.__remote && players.__remote.indexOf(players[i]) >= 0) i++;
       if (i >= players.length) return board();
       var p = players[i];
       sh.stage.innerHTML = '<div class="pymem"><span class="pyst">' + (i + 1) + ' de ' + players.length + '</span>' + G.avatar(p, 'huge') + '<h2>Pasa el móvil a ' + esc(p.name) + '</h2><p>Que nadie más mire. Vas a ver tus ' + k + (k === 1 ? ' carta' : ' cartas') + ' durante ' + mem + ' segundos.</p></div>';

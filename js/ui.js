@@ -334,6 +334,7 @@
       var old = cur;
       var el = G.cardEl(card);
       card.onMarked = function () { setTimeout(function () { if (cur === el && !busy) forward(); }, 420); };
+      if (G.room && G.room.hosting()) { G.room.card(card); G.room.probable(card, el); }
       deck.appendChild(el);
       cur = el;
       refit(el);

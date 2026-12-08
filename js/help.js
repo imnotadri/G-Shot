@@ -142,6 +142,7 @@
     ['cards', 'Cartas', ['Arriba sale a quién le toca. Desliza la carta a la derecha para pasar a la siguiente y a la izquierda para volver.', 'Abajo pone lo que se bebe si no se cumple.', 'Las cartas no se repiten hasta que habéis visto el mazo, aunque cambiéis de día.']],
     ['spark', 'Estilos y ejemplos', 'styles'],
     ['trophy', 'Premios', ['El trofeo de arriba termina la partida y entrega los premios: el más valiente, quien más se ha rajado, la reina o el rey del salseo…', 'En las cartas personales puedes tocar «Hecho» o «Bebe»: así la app sabe quién cumple y quién se raja. Si no tocas nada, no pasa nada.', 'Además hay una votación rápida: decidís entre todos y tocáis la ficha. Al final se puede compartir el resumen por WhatsApp.']],
+    ['sala', 'Varios móviles', ['Se puede jugar con un solo móvil (pasándolo) o conectando varios: toca el botón de los dos móviles en el inicio y «Crear sala».', 'Los demás escanean el QR con la cámara (o abren G-SHOT, tocan ese mismo botón y meten el código) y eligen quién son.', 'Con la sala, cada uno vota desde su móvil en «Más probable» y en los premios (con o sin anonimato), ve las cartas, recibe en secreto lo que solo debe ver (la mímica, la conducta sospechosa, sus cartas de la Pirámide) y tira los dados o roba carta cuando le toca en la Oca, Dados locos, Kings Cup y Solo en caso de fiesta.', 'Hace falta internet en todos los móviles. Es gratis y no hay que registrarse.']],
     ['glass', 'Sin alcohol', ['En la ficha de cada jugador se marca si bebe alcohol.', 'A quien no bebe, las cartas le cambian los tragos por sorbos sin alcohol (salen en azul) y los chupitos por chupitos sin alcohol.']],
     ['gear', 'Ajustes', ['En cada juego, la rueda deja cambiar el estilo, quitar categorías, apagar los eventos sorpresa, cambiar los tragos (suave, normal o fuerte) y el sonido.', 'Los eventos sorpresa saltan cada pocas cartas, nunca seguidos.']],
     ['heart', '+18', ['Se desbloquea confirmando que todos sois mayores de edad.', 'La primera vez de la noche marcáis qué tenéis a mano (juguetes, hielo, nata…). Se cambia en la rueda de ajustes.', 'Lo sexual siempre es entre dos personas que se gustan. Quien tiene pareja, solo con su pareja, aunque esté en otra parte. Nada de tríos.']],
@@ -167,7 +168,7 @@
   function guideSec(secs, i) {
     var g = secs[i];
     var games = GAMES.filter(function (m) { return G.MODES[m] && (!G.MODES[m].hot || S.adult); });
-    if (g[2] === 'styles') { G.styleExamples('mezcla', function () { guideSec(secs, i); }); return; }
+    if (g[2] === 'styles') { G.styleExamples('mezcla', function () { G.guide(); }); return; }
     var body = g[2] ? '<div class="gb">' + g[2].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' :
       '<p class="shint">Toca un juego para ver sus reglas.</p><div class="chips ggames">' + games.map(function (m) { return '<button type="button" data-m="' + m + '">' + esc(G.MODES[m].title) + '</button>'; }).join('') + '</div>';
     var html = '<h2 class="stitle">' + (G.ic[g[0]] || G.ic.dice) + g[1] + '</h2>' + body + '<div class="acts"><button type="button" class="btn pri back">Volver</button></div>';

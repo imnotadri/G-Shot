@@ -28,6 +28,7 @@
       show: function (card) {
         G.stopTimer();
         if (G.night) G.night.seen(card);
+        if (G.room) G.room.card(card);
         p.innerHTML = '';
         var el = G.cardEl(card); el.classList.add('mini');
         p.appendChild(el);
@@ -293,7 +294,7 @@
     var host = $('.g3host', sh.stage), panel = resultPanel(sh.stage);
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.dice + 'Tirar los dados</button>';
     var btn = $('.go', sh.ctrls);
-    function turnLine() { $('.dturn', sh.stage).innerHTML = 'Tira ' + G.pill(A); }
+    function turnLine() { $('.dturn', sh.stage).innerHTML = 'Tira ' + G.pill(A); if (G.room) G.room.turn(A, 'Tirar los dados', function remote() { if (!tray || busy) return setTimeout(remote, 300); if (btn.dataset.state !== 'next') btn.click(); }); }
     turnLine();
     scene3D(host, function (G3D) {
       return G3D.createTray(host, { frame: freeArea(host, panel), dice: [{ color: '#ffffff', ink: '#16121b' }, { faces: GS.dadosLocos, color: '#ff2e63', ink: '#ffffff' }], onHit: function (k) { SFX.clack(k); } });

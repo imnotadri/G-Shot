@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.2.0';
+  G.VERSION = '3.3.0';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -48,7 +48,7 @@
     var list = G.act(), rec = S.players.filter(function (p) { return p.on === false; });
     G.app.innerHTML = '<div class="screen home">' +
       '<header class="hdr"><div class="brand">' + LOGO + '<div><span class="logo">G-SHOT</span><small>Juegos para la previa y lo que venga</small></div></div>' +
-      '<div class="hbtns"><button type="button" class="ib hlp" aria-label="Cómo se juega">' + G.ic.help + '</button><button type="button" class="ib sets" aria-label="Ajustes">' + G.ic.gear + '</button></div></header>' +
+      '<div class="hbtns"><button type="button" class="ib sala" aria-label="Jugar con varios móviles">' + G.ic.sala + '</button><button type="button" class="ib hlp" aria-label="Cómo se juega">' + G.ic.help + '</button><button type="button" class="ib sets" aria-label="Ajustes">' + G.ic.gear + '</button></div></header>' +
       '<section class="pl"><button type="button" class="padd" aria-label="Añadir jugador">' + G.ic.plus + '</button>' +
       (rec.length ? '<button type="button" class="prec' + (list.length ? '' : ' big') + '" aria-label="Jugadores recientes">' + G.ic.clock + (list.length ? '<i>' + rec.length + '</i>' : '<span>Recientes</span>') + '</button>' : '') +
       '<div class="pscroll">' +
@@ -58,6 +58,8 @@
       '<main class="tiles"></main></div>';
     var root = $('.home', G.app);
     $('.sets', root).addEventListener('click', function () { SFX.tap(); G.settingsSheet(); });
+    $('.sala', root).addEventListener('click', function () { G.roomSheet(); });
+    if (G.room) { G.room.badge(); G.room.idle(); }
     $('.hlp', root).addEventListener('click', function () { SFX.tap(); G.guide(); });
     G.onSettingsClosed = function () { if ($('.home', G.app)) G.home(); };
     $('.padd', root).addEventListener('click', function () {
@@ -127,10 +129,11 @@
 
   /* ───────── arranque ───────── */
   SFX.set(S.sound);
-  G.home();
+  var asGuest = G.room && G.room.fromUrl();
+  if (!asGuest) G.home();
   /* al abrir la app: la primera vez, bienvenida; luego (o si no juega nadie), ¿quién juega hoy? */
   function askWho() { if (!G.act().length && !G.sess('who')) { G.sess('who', 1); if ($('.home', G.app) && !G.layer.classList.contains('on')) G.whoPlays(function () { if ($('.home', G.app)) G.home(); }); } }
-  setTimeout(function () {
+  if (!asGuest) setTimeout(function () {
     if (!S.welcomed && $('.home', G.app) && !G.layer.classList.contains('on')) G.welcome().then(function () { setTimeout(askWho, 260); });
     else askWho();
   }, 350);

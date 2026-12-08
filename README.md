@@ -12,7 +12,9 @@ Cada juego tiene estilos, como en el G-SHOT clásico, y **se pueden marcar vario
 - **Chill:** tranqui, para empezar o con gente nueva.
 - **Fiesta:** desfase, alcohol y locuras.
 - **Salseo:** chisme, secretos y mierda, sin llegar a +18.
-- **+18** (y **XXX** en la Ruleta y la Oca): solo si está desbloqueado.
+- **+18** (y **XXX** en la Ruleta, la Oca y el G-SHOT clásico): solo si está desbloqueado. XXX nunca se activa solo: hay que marcarlo.
+
+Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada nivel para saber cuál elegir (también en la guía).
 
 ## Modos
 
@@ -27,12 +29,16 @@ Cada juego tiene estilos, como en el G-SHOT clásico, y **se pueden marcar vario
 - **Trivial:** cuatro respuestas, aciertas y repartes o fallas y bebes. Marcador de aciertos.
 - **La Bomba:** tema, mecha encendida, tic-tac que se acelera y ¡boom!
 - **Impostor:** se pasa el móvil, todos ven la palabra menos uno (o dos).
+- **Cultura chupística:** sale una categoría y, por turnos y a contrarreloj, cada uno dice algo. Quien se queda en blanco o repite, bebe.
+- **Solo en caso de fiesta:** inspirado en los juegos de cartas de la previa. Robas carta: si la cumples te la quedas, si no bebes. Acciones (retos y confesiones), excusas que te guardas para librarte una vez, duelos, cartas rojas para todos (algunas de carrera), conductas sospechosas secretas (si te pillan, la carta es para quien te pilla) y cartas en blanco. Al acabarse el mazo (40, 60 o 90 cartas) gana quien tenga más.
 
 **Mesa**
 - **La Oca (3D):** tablero de madera con cámara que se acerca a la ficha de quien tira, dado físico que rueda y rebota por el tablero. Cada jugador mueve **su ficha elegida en 3D** (corona, corazón, chupito, oca…) con su color, que salta casilla a casilla. Reglas clásicas completas (ocas, puentes, posada, dados, pozo, laberinto, cárcel, calavera, meta exacta con rebote) y casillas de reto, trago, duelo, pareja, turbo, cambio y escudo que **cambian cada ronda** según cómo va la partida.
 - **La Botella (3D):** mesa redonda con la botella de cristal girando; verdad o reto alternos, con estilos.
 - **La Ruleta:** casillas distintas en Chill, Fiesta, Salseo, +18 y XXX.
 - **Dados locos (3D):** un dado de número y otro de acción en una bandeja de verdad.
+- **Kings Cup:** las cartas rodean la copa del rey y cada número tiene su norma (cascada, tú, yo, suelo, chicos, chicas, cielo, brindis, rima, categorías, yo nunca, preguntas y rey). Quien saca el cuarto rey se bebe la copa. Sin normas que duren toda la partida.
+- **Pirámide:** con baraja española. Cada uno memoriza sus cartas, se levanta la pirámide de abajo arriba (la fila vale de 1 a 5 tragos) y se mandan tragos, con faroles: si alguien dice «¡mentira!», la app comprueba las cartas.
 - **Ruleta rusa:** una bala y seis huecos; cada disparo el riesgo sube. Castigos según el estilo.
 
 **+18**
@@ -42,6 +48,19 @@ Cada juego tiene estilos, como en el G-SHOT clásico, y **se pueden marcar vario
 
 **Eventos sorpresa:** cada 7-13 cartas (nunca dos seguidos) salta un evento a pantalla completa o una ruleta. En los modos +18 solo salen eventos +18.
 
+## Premios al terminar
+- El **trofeo** de arriba (en las cartas, Dados locos, Botella, Ruleta y los juegos nuevos) termina la partida: «La partida en números», votación rápida y entrega de premios uno a uno con redoble y confeti (el más valiente, la más rajada, la reina del salseo, el protagonista, el alma de la fiesta…) y corona para quien más premios se lleva. Se puede compartir el resumen por WhatsApp.
+- En las cartas personales hay dos botones, **Hecho** y **Bebe**: si los tocáis, la app sabe quién cumple y quién se raja (y pasa a la siguiente carta).
+- Al salir de una partida con 10 cartas o más, pregunta si queréis ver los premios.
+
+## Varios móviles (sala)
+- Botón de los dos móviles en el inicio → **Crear sala**: sale un QR y un código de 5 letras. Los demás escanean el QR (o meten el código) y eligen quién son.
+- Con sala: cada uno vota desde su móvil en «Más probable» y en los premios (anónimo o viendo quién vota a quién), ve las cartas, recibe en secreto la palabra de mímica, la conducta sospechosa o sus cartas de la Pirámide, y tira los dados o roba carta cuando le toca (Oca, Dados locos, Kings Cup, Solo en caso de fiesta).
+- Sin sala todo funciona igual con un solo móvil. La conexión es directa entre móviles (WebRTC con PeerJS y su servidor gratuito de enlace): no hay que montar nada ni registrarse, pero hace falta internet.
+
+## Sonido
+- Sin sonidos al tocar botones: solo suenan las bombas, los dados, las fichas, los disparos, las ruletas, los eventos, el confeti y los premios. Funciona aunque el móvil esté en silencio.
+
 ## Cómo se juega
 - La primera vez que se abre la app sale una **bienvenida** de cuatro pantallas.
 - El botón **?** del inicio abre la guía: jugadores, cartas, estilos, ajustes, +18, instalarla y reglas de cada juego.
@@ -49,7 +68,8 @@ Cada juego tiene estilos, como en el G-SHOT clásico, y **se pueden marcar vario
 
 ## Jugadores y cartas inteligentes
 - Al abrir la app sale **¿Quién juega hoy?**: se marcan con un toque los jugadores recientes (con su perfil guardado) o se crea uno nuevo. Al cerrar la app del todo, los jugadores salen de la partida y quedan en recientes (botón del reloj en el inicio).
-- Al darle a **+** se abre la ficha: nombre, si es chico o chica, qué le gusta, pareja, si le va que le dominen, ficha (15, sin repetir entre los que juegan) y color.
+- Al darle a **+** se abre la ficha: nombre, si es chico o chica, qué le gusta, pareja, **si bebe alcohol**, si le va que le dominen, ficha (15, sin repetir entre los que juegan) y color.
+- A quien no bebe alcohol, sus cartas le cambian los tragos por **sorbos sin alcohol** (en azul) y los chupitos por chupitos sin alcohol.
 - Las cartas se escriben solas para quien le toca: «deja que Adri te meta los dedos» o «métele los dedos a Celia» según quién sea, con las palabras en masculino o femenino.
 - Quien tiene pareja jugando, lo sexual solo con su pareja. Los demás, solo con quien se gusten mutuamente. Nada de tríos ni de cosas de grupo.
 - Con dos jugadores nunca salen cartas de grupo.
@@ -62,8 +82,8 @@ Cada juego tiene estilos, como en el G-SHOT clásico, y **se pueden marcar vario
 
 ## Archivos
 - `index.html` · `css/app.css` · `fonts/` (Unbounded y Figtree, licencia OFL) · `icons/`
-- Cartas: `js/decks-fiesta.js`, `js/decks-picante.js`, `js/decks-juegos.js`, `js/decks-eventos.js`, `js/decks-estilos.js` (cartas nuevas de chill, fiesta y salseo)
-- App: `js/core.js` (estado y motor de cartas), `js/ui.js` (pantallas), `js/modes.js` (modos de cartas y estilos), `js/games.js` (juegos de mesa), `js/oca.js` (la Oca), `js/help.js` (guía, reglas y bienvenida), `js/home.js` (inicio), `js/art.js` (ilustraciones), `js/sound.js` (sonidos)
+- Cartas: `js/decks-fiesta.js`, `js/decks-picante.js`, `js/decks-juegos.js`, `js/decks-eventos.js`, `js/decks-estilos.js` (cartas nuevas de chill, fiesta y salseo), `js/decks-nuevos.js` (Solo en caso de fiesta, Cultura chupística, Kings Cup y más cartas en pareja)
+- App: `js/core.js` (estado y motor de cartas), `js/ui.js` (pantallas), `js/modes.js` (modos de cartas y estilos), `js/games.js` (juegos de mesa), `js/oca.js` (la Oca), `js/nuevos.js` (Solo en caso de fiesta, Cultura chupística, Kings Cup y Pirámide), `js/noche.js` (estadísticas, finalizar y premios), `js/sala.js` (varios móviles), `js/vendor/` (PeerJS y generador de QR, licencia MIT), `js/help.js` (guía, reglas y bienvenida), `js/home.js` (inicio), `js/art.js` (ilustraciones), `js/sound.js` (sonidos)
 - 3D: `js/3d.js` se genera desde `src3d/` (las fichas de la Oca están en `src3d/tokens.js`) con `cd tools && npm install && npm run build` (three.js + cannon-es)
 - `sw.js` y `manifest.webmanifest`: para instalarla (cambia la versión en `sw.js` al subir cambios)
 

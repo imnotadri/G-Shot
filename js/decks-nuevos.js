@@ -163,3 +163,50 @@ GS.kings = {
   Q: ['Preguntas', '{A} le hace una pregunta a alguien, que contesta con otra pregunta a otra persona, y así. Quien responda sin pregunta o se trabe, bebe {S}.'],
   K: ['Rey', '%REY']
 };
+
+/* ───────── EN PAREJA: más morbo para que la cosa no se enfríe ───────── */
+(function () {
+  var P = GS.pareja;
+  if (!P) return;
+  P.romantico.push(
+    'Q| {A}, ¿qué es lo que más echas de menos de vuestras primeras citas?',
+    'Q| {A}, ¿qué plan con {P} te apetece y nunca le has propuesto?',
+    'R| {A}, dile a {P} tres cosas que te encantan de su cuerpo. Sin repetir.',
+    'J| Mano con mano y a un palmo: aguantaos la mirada treinta segundos sin reíros. Quien se ría, bebe {S}.',
+    'R| {A}, organiza ahora mismo vuestra próxima cita en el móvil y enséñasela a {P}.',
+    'Q| {A}, ¿cuál ha sido el mejor beso que te ha dado {P}? Descríbelo.'
+  );
+  P.picante.push(
+    'Q| {A}, ¿qué es lo que más te pone de {P} y nunca le has dicho?',
+    'Q| {A}, ¿cuál es el sitio más arriesgado donde te gustaría hacerlo con {P}?',
+    'Q| {A}, ¿qué fantasía tienes con {P} que todavía no habéis cumplido?',
+    'Q| {A}, ¿qué te gustaría que {P} te hiciera más a menudo?',
+    'Q| {A}, ¿qué ropa de {P} te vuelve loc{A:o|a}?',
+    'Q| {A}, del uno al diez, ¿cuánto te pone ahora mismo {P}? Demuéstralo.',
+    'R| {A}, susúrrale a {P} al oído lo que le vas a hacer luego. Con detalle.',
+    'R| {A}, quítale a {P} una prenda usando solo la boca.',
+    'R| {A}, bésale el cuello a {P} durante veinte segundos.',
+    'R| {A}, siéntate encima de {P} hasta la próxima carta.',
+    'R| {A}, mándale a {P} un mensaje guarro aunque estéis juntos. Que lo lea en voz alta.',
+    'R| {A}, recorre con un dedo la espalda de {P} de arriba abajo, muy despacio.',
+    'R| {A}, muérdele el labio a {P}. Suave.',
+    'J| Beso de un minuto sin usar las manos. Quien las use primero, bebe {S}.',
+    'J| Elegid entre los dos una palabra prohibida. Quien la diga esta noche, se quita una prenda.',
+    'J| Cada uno dice una cosa que le gustaría probar. Si coincidís, apuntadla para hoy.',
+    'J| Os vendáis los ojos por turnos: el otro te besa en tres sitios y tienes que adivinar dónde.',
+    'J| Masaje de dos minutos para {A}. Luego cambiáis.'
+  );
+  P.fuego.push(
+    'R| {A}, desnuda a {P} muy despacio, prenda a prenda, besando cada trozo que descubras.',
+    'R| {A}, ponte detrás de {P} y dile al oído cómo vas a empezar. Y empieza.',
+    'R| {A}, elige postura: dos minutos a tu manera y luego elige {P}.',
+    'R| {A}, usa solo la lengua durante un minuto donde {P} te diga.',
+    'R| {A}, haz que {P} pierda la concentración mientras intenta decir el abecedario.',
+    'J| Reto de aguante: quien gima primero, pierde y le toca complacer al otro.',
+    'J| Cambiad de habitación: el sitio lo elige {A}, cómo lo hacéis lo elige {P}.',
+    'J| Cinco minutos a cámara lenta: prohibido ir rápido. Quien acelere, bebe {S}.',
+    'J| Probad una postura que no hayáis hecho nunca. Si no sabéis cuál, la elige {A}.',
+    'J| Que {A} le cuente a {P} su fantasía más fuerte… y empezad a hacerla realidad.',
+    'J| Espejo: hacedlo donde os podáis ver.'
+  );
+})();

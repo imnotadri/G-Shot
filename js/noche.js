@@ -170,6 +170,7 @@
       function votes(i, list) {
         if (i >= list.length) { awards = awards.concat(voted); return reveal(0); }
         var v = list[i];
+        if (G.room && G.room.on()) return remoteVote(i, list);
         set('<small class="awk">Votación · ' + (i + 1) + ' de ' + list.length + '</small><span class="awi">' + aic(v.ic) + '</span><h2 class="awh">' + esc(v.q) + '</h2><p class="awp">Decididlo entre todos y tocad su ficha.</p>' +
           '<div class="awvote' + (players.length > 8 ? ' many' : '') + '">' + players.map(function (p) { return '<button type="button" data-id="' + p.id + '">' + G.avatar(p, 'big') + '<span>' + esc(p.name) + '</span></button>'; }).join('') + '</div>' +
           '<div class="acts"><button type="button" class="btn ghostb skip">Saltar</button></div>', 'vote');
@@ -181,6 +182,27 @@
           setTimeout(function () { votes(i + 1, list); }, 260);
         });
         $('.skip', box).addEventListener('click', function () { SFX.tap(); votes(i + 1, list); });
+      }
+      /* 2b) con sala: cada uno vota desde su móvil; este móvil también puede votar */
+      function remoteVote(i, list) {
+        var v = list[i], V = G.room.vote({ q: v.q, opts: players, hostVoter: true }), closed = false;
+        set('<small class="awk">Votación · ' + (i + 1) + ' de ' + list.length + '</small><span class="awi">' + aic(v.ic) + '</span><h2 class="awh">' + esc(v.q) + '</h2><p class="awp vcnt">Votad desde vuestros móviles</p>' +
+          '<div class="awvote' + (players.length > 8 ? ' many' : '') + '">' + players.map(function (p) { return '<button type="button" data-id="' + p.id + '">' + G.avatar(p, 'big') + '<span>' + esc(p.name) + '</span></button>'; }).join('') + '</div>' +
+          '<div class="acts"><button type="button" class="btn ghostb skip">Saltar</button><button type="button" class="btn pri cls">Cerrar votación</button></div>', 'vote');
+        function count() { var e = $('.vcnt', box); if (e) e.textContent = V.count() + ' de ' + V.voters().length + ' votos · este móvil también vota'; if (!closed && V.count() >= V.voters().length) setTimeout(done, 500); }
+        function done() {
+          if (closed) return; closed = true; V.close();
+          var t = V.tally();
+          if (t.length) {
+            var top = t.filter(function (x) { return x.n === t[0].n; }), w = top[Math.floor(Math.random() * top.length)];
+            voted.push({ id: v.id, ic: v.ic, t: v.t, who: [w.p], vote: true, line: w.n + (w.n === 1 ? ' voto' : ' votos') + (V.anon ? '' : ': ' + w.by.map(G.room.name).join(', ')) + (top.length > 1 ? ' (desempate a suertes)' : '') });
+          }
+          votes(i + 1, list);
+        }
+        V.onChange(count); count();
+        $('.awvote', box).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; V.cast('host', b.dataset.id); $$('.awvote button', box).forEach(function (x) { x.classList.toggle('on', x === b); }); });
+        $('.cls', box).addEventListener('click', done);
+        $('.skip', box).addEventListener('click', function () { closed = true; V.close(); votes(i + 1, list); });
       }
       /* 3) se desvelan uno a uno, con redoble */
       function reveal(i) {
@@ -197,6 +219,7 @@
           $('.awwho', box).innerHTML = '<div class="awwin">' + who.map(function (p) { return G.avatar(p, one ? 'huge' : 'big'); }).join('') + '</div><b class="awname">' + who.map(function (p) { return esc(p.name); }).join(' y ') + '</b><p class="awline">' + esc(a.line || '') + '</p>';
           $('.awwho', box).animate([{ transform: 'scale(.6)', opacity: 0 }, { transform: 'scale(1.06)', opacity: 1, offset: 0.7 }, { transform: 'none', opacity: 1 }], { duration: 480, easing: 'cubic-bezier(.2,.9,.3,1.25)' });
           SFX.win(); G.confetti(90);
+          if (G.room) G.room.card({ theme: 'mezcla', label: 'Premio', icon: 'P', html: esc(one ? gt(who[0], a.t) : neutral) + ': ' + who.map(function (p) { return G.pill(p); }).join(' '), foot: a.line || '' });
           $('.go', box).disabled = false;
         }, 1250);
         $('.go', box).addEventListener('click', function () { SFX.tap(); reveal(i + 1); });
