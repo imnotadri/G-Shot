@@ -4,7 +4,7 @@ import { createStage, createRig, fitDistance, tween } from './stage.js';
 import { wood, felt, badge, toTexture, canvas } from './textures.js';
 
 export function createBottle(host, opt = {}) {
-  const stage = createStage(host, { fov: 34, shadowSize: 8, fog: '#0b0a0f', fogNear: 30, fogFar: 70, envIntensity: 0.85, exposure: 1.18 });
+  const stage = createStage(host, { fov: 34, shadowSize: 8, fog: '#0b0a0f', fogNear: 30, fogFar: 70, envIntensity: 0.6, exposure: 1.05, sun: 1.5 });
   const { scene, camera } = stage;
   const rig = createRig(camera, 2.4);
   const R = 4.6;
@@ -29,14 +29,26 @@ export function createBottle(host, opt = {}) {
   const pts = [[0, -1.55], [0.42, -1.55], [0.5, -1.47], [0.52, -1.3], [0.52, 0.35], [0.5, 0.55], [0.38, 0.85], [0.22, 1.05], [0.18, 1.2], [0.18, 1.6], [0.21, 1.64], [0.21, 1.72], [0, 1.72]].map((p) => new THREE.Vector2(p[0], p[1]));
   const glass = new THREE.MeshPhysicalMaterial({ color: '#1e9a57', roughness: 0.06, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, transparent: true, opacity: 0.86, envMapIntensity: 1.5, side: THREE.DoubleSide });
   const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 48), glass);
-  const lc = canvas(1024, 352), g = lc.getContext('2d');
-  g.fillStyle = '#fbf3e4'; g.fillRect(0, 0, 1024, 352);
-  g.fillStyle = '#ff2e63'; g.fillRect(0, 18, 1024, 12); g.fillRect(0, 322, 1024, 12);
-  g.fillStyle = '#8b5cf6'; g.fillRect(0, 36, 1024, 5); g.fillRect(0, 311, 1024, 5);
-  g.font = '800 62px Unbounded, Figtree, sans-serif'; g.fillStyle = '#16121b'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  [128, 384, 640, 896].forEach((x) => { g.save(); g.translate(x, 176); g.rotate(Math.PI / 2); g.fillText('G-SHOT', 0, 0); g.restore(); });
-  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.53, 1.2, 48, 1, true), new THREE.MeshStandardMaterial({ map: toTexture(lc), roughness: 0.6 }));
-  label.position.y = -0.5;
+  // etiqueta: el texto corre a lo largo de la botella (de la base al cuello) y queda centrado arriba
+  const lc = canvas(1024, 440), g = lc.getContext('2d');
+  const ltex = toTexture(lc);
+  function drawLabel() {
+    g.fillStyle = '#fbf3e4'; g.fillRect(0, 0, 1024, 440);
+    g.fillStyle = '#ff2e63'; g.fillRect(0, 20, 1024, 14); g.fillRect(0, 406, 1024, 14);
+    g.fillStyle = '#8b5cf6'; g.fillRect(0, 44, 1024, 6); g.fillRect(0, 390, 1024, 6);
+    let size = 92;
+    g.font = '800 ' + size + 'px Unbounded, Figtree, sans-serif';
+    const w = g.measureText('G-SHOT').width;
+    if (w > 318) size = Math.floor(size * 318 / w);
+    g.font = '800 ' + size + 'px Unbounded, Figtree, sans-serif';
+    g.fillStyle = '#16121b'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    [256, 768].forEach((x) => { g.save(); g.translate(x, 220); g.rotate(-Math.PI / 2); g.fillText('G-SHOT', 0, 0); g.restore(); });
+    ltex.needsUpdate = true;
+  }
+  drawLabel();
+  if (document.fonts && document.fonts.load) document.fonts.load('800 64px Unbounded').then(() => { drawLabel(); stage.invalidate(); }).catch(() => {});
+  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.53, 0.53, 1.5, 48, 1, true), new THREE.MeshStandardMaterial({ map: ltex, roughness: 0.6 }));
+  label.position.y = -0.48;
   const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.2, 32), new THREE.MeshStandardMaterial({ color: '#f2c14e', metalness: 0.85, roughness: 0.28 }));
   cap.position.y = 1.66;
   const inner = new THREE.Group(); inner.add(body, label, cap);
@@ -44,7 +56,7 @@ export function createBottle(host, opt = {}) {
   inner.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
   const bottle = new THREE.Group(); bottle.add(inner); bottle.position.y = 0.7; bottle.scale.setScalar(1.32); scene.add(bottle);
   // foco cálido sobre la mesa
-  const spot = new THREE.SpotLight(0xfff1dc, 420, 0, Math.PI / 5, 0.6, 1);
+  const spot = new THREE.SpotLight(0xfff1dc, 42, 0, Math.PI / 5.2, 0.75, 1);
   spot.position.set(0, 14, 2); spot.target.position.set(0, 0, 0); spot.castShadow = true;
   spot.shadow.mapSize.set(1024, 1024); spot.shadow.bias = -0.0004;
   scene.add(spot, spot.target);

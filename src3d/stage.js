@@ -25,7 +25,7 @@ export function createStage(host, opt = {}) {
 
   const camera = new THREE.PerspectiveCamera(opt.fov || 38, 1, 0.1, 300);
   scene.add(new THREE.HemisphereLight(0xfff6ee, 0x2b1d14, 0.55));
-  const sun = new THREE.DirectionalLight(0xfff0dd, 2.3);
+  const sun = new THREE.DirectionalLight(0xfff0dd, opt.sun == null ? 2.3 : opt.sun);
   sun.position.set(6, 14, 8);
   sun.castShadow = true;
   const sm = dpr > 1.5 ? 2048 : 1024;
