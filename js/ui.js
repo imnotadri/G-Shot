@@ -287,7 +287,7 @@
     app.innerHTML = '<div class="screen game t-' + o.theme + '">' +
       '<header class="top"><button type="button" class="ib back" aria-label="Volver">' + ic.back + '</button>' +
       '<div class="ttl"><b>' + esc(o.title) + '</b><small>' + (o.sub || '') + '</small></div>' +
-      (o.finish ? '<button type="button" class="ib fin" aria-label="Finalizar y ver premios">' + ic.trophy + '</button>' : '') +
+      (o.finish ? '<button type="button" class="fin" aria-label="Finalizar partida y ver premios">' + ic.trophy + '<span>Finalizar</span></button>' : '') +
       (o.players === false ? '' : '<button type="button" class="ib ppl" aria-label="Jugadores">' + ic.users + '</button>') +
       (o.gear === false ? '' : '<button type="button" class="ib gear" aria-label="Ajustes del juego">' + ic.gear + '</button>') + '</header>' +
       '<main class="stage"></main><footer class="ctrls"></footer></div>';
@@ -565,8 +565,10 @@
         (list.length ? '<p class="shint">Toca a los que estáis hoy. Entran con su perfil guardado.</p><div class="whogrid' + (list.length > 9 ? ' many' : '') + '">' + list.map(function (p) {
           return '<button type="button" class="who" data-id="' + p.id + '" aria-pressed="' + !!sel[p.id] + '">' + G.avatar(p, 'big') + '<b>' + esc(p.name) + '</b><i class="ck">' + ic.check + '</i></button>';
         }).join('') + '</div>' : '<p class="shint">Todavía no hay nadie guardado. Crea a cada jugador con su nombre, si es chico o chica, qué le gusta y su ficha.</p>') +
-        '<div class="acts"><button type="button" class="btn ghostb add">' + ic.plus + 'Nuevo</button><button type="button" class="btn pri go"' + (n ? '' : ' disabled') + '>' + (n ? 'Jugar ' + n : 'Elige jugadores') + '</button></div>';
+        '<div class="acts"><button type="button" class="btn ghostb add">' + ic.plus + 'Nuevo</button><button type="button" class="btn pri go"' + (n ? '' : ' disabled') + '>' + (n ? 'Jugar ' + n : 'Elige jugadores') + '</button></div>' +
+        '<button type="button" class="linkb jroom">' + (G.ic.sala || '') + '¿Os unís desde otro móvil? Entrar con código</button>';
       var sh = G.sheet(html, { cls: 'tall whos', onClose: function () { finish(); } });
+      $('.jroom', sh).addEventListener('click', function () { G.closeLayer(); setTimeout(function () { G.roomJoinAsk ? G.roomJoinAsk() : G.roomSheet(); }, 250); });
       var go = $('.go', sh);
       if ($('.whogrid', sh)) $('.whogrid', sh).addEventListener('click', function (e) {
         var b = e.target.closest('.who'); if (!b) return;

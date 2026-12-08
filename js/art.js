@@ -223,6 +223,14 @@
       pos.forEach(function (p, i) { cards += '<g transform="translate(' + (p[0] - 12) + ' ' + p[1] + ')"><rect width="24" height="34" rx="4" fill="' + (i === 5 ? '#fffaf0' : '#1d4e89') + '" stroke="#fff" stroke-width="2"/>' + (i === 5 ? '<circle cx="12" cy="17" r="7" fill="' + cols[i] + '"/>' : '<path d="M12 8l6 9-6 9-6-9Z" fill="none" stroke="#f4b400" stroke-width="1.6"/>') + '</g>'; });
       return wrap('', shadow(60, 112, 44, 6) + cards);
     },
+    conoces: function () {
+      return wrap(lg('h1', 0, 20, 0, 100, [[0, '#ff6b9a'], [1, '#c2185b']]) + lg('h2', 0, 20, 0, 100, [[0, '#c084fc'], [1, '#7e22ce']]),
+        shadow(60, 108, 42, 6) +
+        '<path d="M44 94S12 74 12 50a17 17 0 0 1 32-8 17 17 0 0 1 32 8c0 24-32 44-32 44Z" fill="url(#h2)" transform="rotate(-12 44 60)"/>' +
+        '<path d="M76 98S44 78 44 54a17 17 0 0 1 32-8 17 17 0 0 1 32 8c0 24-32 44-32 44Z" fill="url(#h1)" transform="rotate(10 76 64)"/>' +
+        '<path d="M58 46a10 10 0 0 1 9-6" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6" fill="none" transform="rotate(10 76 64)"/>' +
+        '<circle cx="78" cy="30" r="15" fill="#fff"/><text x="78" y="37" text-anchor="middle" font-size="21" font-weight="900" fill="#c2185b" font-family="Arial, sans-serif">?</text>');
+    },
     dadopicante: function () {
       return wrap('', shadow(60, 106, 40, 6) + cube(60, 24, 32, ['#ff8fb1', '#ec4899', '#9d174d', '#ffffff'], [1, 3, 2], true) +
         '<path d="M98 16l2.4 6 6 2.4-6 2.4L98 33l-2.4-6-6-2.4 6-2.4z" fill="#ffd1e0"/><path d="M20 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".8"/>');

@@ -26,7 +26,7 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 - **Más probable:** a la de tres, todos señalan.
 - **Salseo:** preguntas que lían, con todos los estilos.
 - **¿Qué prefieres?:** votáis a la vez y bebe la minoría (con dos, si no coincidís).
-- **Trivial:** cuatro respuestas, aciertas y repartes o fallas y bebes. Marcador de aciertos.
+- **Trivial:** tablero redondo con seis radios y seis temas (Geografía, Historia, Ciencia, Deportes, Cine y series, Música). Tiras el dado, eliges casilla, contestas; en las casillas grandes ganas quesitos y con los necesarios (3, 4 o 6) vas al centro a por la pregunta final. Si aciertas sigues; si fallas, bebes.
 - **La Bomba:** tema, mecha encendida, tic-tac que se acelera y ¡boom!
 - **Impostor:** se pasa el móvil, todos ven la palabra menos uno (o dos).
 - **Cultura chupística:** sale una categoría y, por turnos y a contrarreloj, cada uno dice algo. Quien se queda en blanco o repite, bebe.
@@ -39,7 +39,7 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 - **Dados locos (3D):** un dado de número y otro de acción en una bandeja de verdad.
 - **Kings Cup:** las cartas rodean la copa del rey y cada número tiene su norma (cascada, tú, yo, suelo, chicos, chicas, cielo, brindis, rima, categorías, yo nunca, preguntas y rey). Quien saca el cuarto rey se bebe la copa. Sin normas que duren toda la partida.
 - **Pirámide:** con baraja española. Cada uno memoriza sus cartas, se levanta la pirámide de abajo arriba (la fila vale de 1 a 5 tragos) y se mandan tragos, con faroles: si alguien dice «¡mentira!», la app comprueba las cartas.
-- **Ruleta rusa:** una bala y seis huecos; cada disparo el riesgo sube. Castigos según el estilo.
+- **Ruleta rusa:** una bala y seis huecos; cada disparo el riesgo sube. A quien le toca… ¡pimba!, a beber.
 
 **+18**
 - **En pareja:** para los dos solos; romántico, picante, fuego o subiendo poco a poco.
@@ -48,13 +48,16 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 
 **Eventos sorpresa:** cada 7-13 cartas (nunca dos seguidos) salta un evento a pantalla completa o una ruleta. En los modos +18 solo salen eventos +18.
 
+## En pareja: ¿Cuánto me conoces?
+- Uno contesta en secreto sobre sí mismo y el otro adivina. Preguntas románticas, picantes o de todo. Si aciertas, premio; si fallas, bebes o te quitas una prenda.
+
 ## Premios al terminar
-- El **trofeo** de arriba (en las cartas, Dados locos, Botella, Ruleta y los juegos nuevos) termina la partida: «La partida en números», votación rápida y entrega de premios uno a uno con redoble y confeti (el más valiente, la más rajada, la reina del salseo, el protagonista, el alma de la fiesta…) y corona para quien más premios se lleva. Se puede compartir el resumen por WhatsApp.
+- El botón **Finalizar** de arriba (en las cartas, Dados locos, Botella, Ruleta y los juegos nuevos) termina la partida: «La partida en números», votación rápida y entrega de premios uno a uno con redoble y confeti (el más valiente, la más rajada, la reina del salseo, el protagonista, el alma de la fiesta…) y corona para quien más premios se lleva. Se puede compartir el resumen por WhatsApp.
 - En las cartas personales hay dos botones, **Hecho** y **Bebe**: si los tocáis, la app sabe quién cumple y quién se raja (y pasa a la siguiente carta).
 - Al salir de una partida con 10 cartas o más, pregunta si queréis ver los premios.
 
 ## Varios móviles (sala)
-- Botón de los dos móviles en el inicio → **Crear sala**: sale un QR y un código de 5 letras. Los demás escanean el QR (o meten el código) y eligen quién son.
+- Botón de los dos móviles en el inicio → **Crear sala**: sale un QR y un código de 5 letras. Los demás escanean el QR o, sin QR, abren G-SHOT, tocan el mismo botón → **Unirme a una sala** y escriben el código (también sale en «¿Quién juega hoy?»). Luego cada uno elige quién es.
 - Con sala: cada uno vota desde su móvil en «Más probable» y en los premios (anónimo o viendo quién vota a quién), ve las cartas, recibe en secreto la palabra de mímica, la conducta sospechosa o sus cartas de la Pirámide, y tira los dados o roba carta cuando le toca (Oca, Dados locos, Kings Cup, Solo en caso de fiesta).
 - Sin sala todo funciona igual con un solo móvil. La conexión es directa entre móviles (WebRTC con PeerJS y su servidor gratuito de enlace): no hay que montar nada ni registrarse, pero hace falta internet.
 

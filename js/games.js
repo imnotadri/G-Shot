@@ -354,9 +354,8 @@
       '<path d="M-14 -112 L14 -112 L0 -92 Z" fill="#ff2e63"/></svg>';
   }
   RUN.rusa = async function () {
-    if (!(await G.ensureStyle('rusa'))) return;
     var ctx = G.ctxFor('rusa', { theme: 'rusa', count: 0 }), turns = G.Turns(ctx.players), A = turns.next();
-    var sh = G.shell({ mode: 'rusa', title: 'Ruleta rusa', sub: G.subOf('rusa', 'una bala, seis huecos'), theme: 'rusa', onGear: function () { G.modeSettings('rusa', function () { sh.sub(G.subOf('rusa', 'una bala, seis huecos')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
+    var sh = G.shell({ mode: 'rusa', finish: true, title: 'Ruleta rusa', sub: G.subOf('rusa', 'una bala, seis huecos'), theme: 'rusa', onGear: function () { G.modeSettings('rusa', function () { sh.sub(G.subOf('rusa', 'una bala, seis huecos')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
     sh.stage.innerHTML = '<div class="rusaw"><div class="rturn"></div><div class="odds"></div><div class="cylw">' + cylinderSVG() + '</div></div>';
     var panel = resultPanel(sh.stage);
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go"></button>';
@@ -390,9 +389,9 @@
           sh.root.classList.add('shake'); setTimeout(function () { sh.root.classList.remove('shake'); }, 600);
           var top = (((-rot / 60) % 6) + 6) % 6;
           $$('.bul', cyl)[Math.round(top) % 6].setAttribute('opacity', 1);
-          var set = pick(G.stylesOf('rusa')), list = (GS.rusa[set === 'x18' ? 'picante' : set] || GS.rusa.fiesta).map(function (r) { return G.parse(r); });
-          var ok = shuffle(list).find(function (it) { return G.okFor(it, A, ctx); }) || G.parse('{A}, bebe {S2}.');
-          var f = G.fill(ok, A, ctx) || G.fill(G.parse('{A}, bebe {S2}.'), A, ctx);
+          var line = pick(['¡Pimba! {A}, bebe {S2}.', '¡Bang! Le ha tocado a {A}: {S2} y sin rechistar.', '¡Pum! {A}, chupito… o {S2}, tú eliges.', '¡Pimba! {A} bebe {S2}. Y quien se ría, {S}.', '¡Bang! {A}, al centro, para dentro: {S2}.']);
+          var f = { html: G.render(line, { A: A }), timer: 0 };
+          if (G.night) G.night.drink(A, G.sipsN(true));
           panel.show(textCard(f.html, { label: '¡BANG!', icon: 'K', theme: 'rusa', timer: f.timer }));
           turnEl.innerHTML = '¡Le tocó a ' + G.pill(A) + '!';
           odds.textContent = 'Recarga para la siguiente ronda';

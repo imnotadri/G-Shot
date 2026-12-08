@@ -210,3 +210,114 @@ GS.kings = {
     'J| Espejo: hacedlo donde os podáis ver.'
   );
 })();
+
+/* ───────── TRIVIAL: más preguntas para el tablero ───────── */
+(function () {
+  var T = GS.trivial; if (!T) return;
+  var seen = {};
+  function norm(q) { return q.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f¿?¡!«»“”"’',.]/g, '').replace(/\s+/g, ' ').trim(); }
+  Object.keys(T).forEach(function (k) { T[k].forEach(function (q) { seen[norm(q[0])] = 1; }); });
+  function add(k, list) { T[k] = (T[k] || []).concat(list.filter(function (q) { var n = norm(q[0]); if (seen[n]) return false; seen[n] = 1; return true; })); }
+  add('Geografía', [
+    ['¿Cuál es el país más grande del mundo?', 'Rusia', 'Canadá', 'China', 'Estados Unidos'],
+    ['¿Qué océano baña la costa de Portugal?', 'Atlántico', 'Índico', 'Pacífico', 'Ártico'],
+    ['¿Cuál es la capital de Canadá?', 'Ottawa', 'Toronto', 'Montreal', 'Vancouver'],
+    ['¿En qué continente está Egipto?', 'África', 'Asia', 'Europa', 'Oceanía'],
+    ['¿Cuál es la montaña más alta de España?', 'El Teide', 'El Mulhacén', 'El Aneto', 'El Veleta'],
+    ['¿Qué río pasa por Sevilla?', 'Guadalquivir', 'Guadiana', 'Tajo', 'Segura'],
+    ['¿Cuál es la capital de Noruega?', 'Oslo', 'Estocolmo', 'Copenhague', 'Helsinki'],
+    ['¿Qué país tiene forma de bota?', 'Italia', 'Grecia', 'Portugal', 'Croacia'],
+    ['¿Cuál es el desierto cálido más grande del mundo?', 'Sáhara', 'Gobi', 'Atacama', 'Kalahari'],
+    ['¿Cuántas comunidades autónomas tiene España?', '17', '15', '19', '16'],
+    ['¿Cuál es la capital de Marruecos?', 'Rabat', 'Casablanca', 'Marrakech', 'Fez'],
+    ['¿Cuál es la isla más grande de las Baleares?', 'Mallorca', 'Menorca', 'Ibiza', 'Formentera'],
+    ['¿En qué país está Oporto?', 'Portugal', 'España', 'Brasil', 'Italia'],
+    ['¿Cuál es el lago más grande de África?', 'Victoria', 'Tanganica', 'Chad', 'Malaui'],
+    ['¿Qué país de Sudamérica tiene más habitantes?', 'Brasil', 'Argentina', 'Colombia', 'Perú']
+  ]);
+  add('Historia', [
+    ['¿En qué año llegó Colón a América?', '1492', '1488', '1500', '1512'],
+    ['¿Quién fue el primer presidente de Estados Unidos?', 'George Washington', 'Abraham Lincoln', 'Thomas Jefferson', 'John Adams'],
+    ['¿En qué año cayó el Muro de Berlín?', '1989', '1991', '1985', '1979'],
+    ['¿Qué civilización construyó Machu Picchu?', 'La inca', 'La azteca', 'La maya', 'La olmeca'],
+    ['¿En qué año se aprobó la Constitución española actual?', '1978', '1975', '1982', '1977'],
+    ['¿Quién pintó el Guernica?', 'Picasso', 'Dalí', 'Miró', 'Velázquez'],
+    ['¿Qué emperador fue derrotado en Waterloo?', 'Napoleón Bonaparte', 'Luis XIV', 'Carlomagno', 'Napoleón III'],
+    ['¿En qué año empezó la Segunda Guerra Mundial?', '1939', '1914', '1941', '1936'],
+    ['¿Qué reina apoyó el viaje de Colón?', 'Isabel la Católica', 'Juana la Loca', 'Isabel II', 'María Tudor'],
+    ['¿Quién fue el primer hombre en pisar la Luna?', 'Neil Armstrong', 'Buzz Aldrin', 'Yuri Gagarin', 'Michael Collins'],
+    ['¿En qué año llegó el ser humano a la Luna?', '1969', '1965', '1972', '1961'],
+    ['¿Quién construyó el acueducto de Segovia?', 'Los romanos', 'Los árabes', 'Los visigodos', 'Los íberos'],
+    ['¿En qué año fueron los Juegos Olímpicos de Barcelona?', '1992', '1988', '1996', '1982'],
+    ['¿Quién fue la última reina del Egipto de los faraones?', 'Cleopatra', 'Nefertiti', 'Hatshepsut', 'Isis'],
+    ['¿En qué año terminó la Guerra Civil española?', '1939', '1936', '1945', '1940']
+  ]);
+  add('Ciencia', [
+    ['¿Cuál es el símbolo químico del oro?', 'Au', 'Ag', 'Or', 'Go'],
+    ['¿Cuántos huesos tiene un adulto?', '206', '180', '250', '312'],
+    ['¿Cuál es el planeta más grande del sistema solar?', 'Júpiter', 'Saturno', 'Neptuno', 'La Tierra'],
+    ['¿A qué temperatura hierve el agua al nivel del mar?', '100 °C', '90 °C', '120 °C', '80 °C'],
+    ['¿Cuál es el órgano más grande del cuerpo humano?', 'La piel', 'El hígado', 'Los pulmones', 'El intestino'],
+    ['¿Quién formuló la teoría de la relatividad?', 'Einstein', 'Newton', 'Galileo', 'Tesla'],
+    ['¿Cuántos corazones tiene un pulpo?', 'Tres', 'Uno', 'Dos', 'Ocho'],
+    ['¿Qué planeta es conocido como el planeta rojo?', 'Marte', 'Venus', 'Mercurio', 'Júpiter'],
+    ['¿Cuál es la fórmula del agua?', 'H₂O', 'CO₂', 'O₂', 'H₂O₂'],
+    ['¿Qué tipo de animal es la ballena?', 'Mamífero', 'Pez', 'Reptil', 'Anfibio'],
+    ['¿Cuánto tarda la luz del Sol en llegar a la Tierra?', 'Unos 8 minutos', 'Unos 8 segundos', 'Una hora', 'Un día'],
+    ['¿Qué vitamina fabrica la piel con la luz del sol?', 'Vitamina D', 'Vitamina C', 'Vitamina A', 'Vitamina B12'],
+    ['¿Dónde está el ADN dentro de la célula?', 'En el núcleo', 'En la membrana', 'En la pared celular', 'En el agua'],
+    ['¿Qué metal es líquido a temperatura ambiente?', 'Mercurio', 'Plomo', 'Estaño', 'Aluminio'],
+    ['¿Qué gas absorben las plantas para hacer la fotosíntesis?', 'Dióxido de carbono', 'Oxígeno', 'Nitrógeno', 'Helio']
+  ]);
+  add('Deportes', [
+    ['¿Cuántos jugadores de un equipo de fútbol hay en el campo?', '11', '10', '9', '12'],
+    ['¿En qué deporte destaca Rafa Nadal?', 'Tenis', 'Pádel', 'Golf', 'Bádminton'],
+    ['¿Cada cuántos años hay un Mundial de fútbol?', '4', '2', '3', '5'],
+    ['¿En qué año ganó España su primer Mundial de fútbol masculino?', '2010', '2008', '2014', '2006'],
+    ['¿Cuántos puntos vale un triple en baloncesto?', '3', '2', '4', '1'],
+    ['¿Cuántos aros tiene el símbolo olímpico?', '5', '4', '6', '7'],
+    ['¿Qué piloto español fue dos veces campeón del mundo de Fórmula 1?', 'Fernando Alonso', 'Carlos Sainz', 'Pedro de la Rosa', 'Marc Gené'],
+    ['¿Cuánto mide un maratón?', '42,195 km', '40 km', '21,097 km', '45 km'],
+    ['¿En qué deporte se habla del «green»?', 'Golf', 'Tenis', 'Críquet', 'Polo'],
+    ['¿Qué selección ha ganado más Mundiales de fútbol?', 'Brasil', 'Alemania', 'Italia', 'Argentina'],
+    ['¿En qué deporte compite Carolina Marín?', 'Bádminton', 'Tenis', 'Squash', 'Pádel'],
+    ['¿Cuántos jugadores de cada equipo hay en una pista de baloncesto?', '5', '6', '7', '4'],
+    ['¿Cómo se llama el estadio del Real Madrid?', 'Santiago Bernabéu', 'Mestalla', 'Camp Nou', 'La Cartuja'],
+    ['¿Dónde se celebraron los Juegos Olímpicos de 2024?', 'París', 'Tokio', 'Los Ángeles', 'Londres'],
+    ['¿En qué deporte se hace un «home run»?', 'Béisbol', 'Rugby', 'Críquet', 'Hockey']
+  ]);
+  add('Cine y series', [
+    ['¿Qué serie española va de un atraco a la Fábrica de Moneda y Timbre?', 'La casa de papel', 'Élite', 'Vis a vis', 'El Ministerio del Tiempo'],
+    ['¿Quién dirigió Titanic (1997)?', 'James Cameron', 'Steven Spielberg', 'Ridley Scott', 'Christopher Nolan'],
+    ['¿En qué ciudad viven los protagonistas de Friends?', 'Nueva York', 'Los Ángeles', 'Chicago', 'Boston'],
+    ['¿Quién dirigió Todo sobre mi madre?', 'Pedro Almodóvar', 'Alejandro Amenábar', 'J. A. Bayona', 'Fernando Trueba'],
+    ['¿Qué actor interpreta a Jack Sparrow?', 'Johnny Depp', 'Orlando Bloom', 'Brad Pitt', 'Leonardo DiCaprio'],
+    ['¿En qué serie salen Walter White y Jesse Pinkman?', 'Breaking Bad', 'Better Call Saul', 'Ozark', 'Narcos'],
+    ['¿Cuántas películas tiene la trilogía original de El Señor de los Anillos?', '3', '2', '4', '6'],
+    ['¿De qué país es la serie El juego del calamar?', 'Corea del Sur', 'Japón', 'China', 'Tailandia'],
+    ['¿Qué película surcoreana ganó el Óscar a mejor película en 2020?', 'Parásitos', 'Oldboy', 'Minari', 'Burning'],
+    ['¿Qué actriz española ganó un Óscar por Vicky Cristina Barcelona?', 'Penélope Cruz', 'Elsa Pataky', 'Paz Vega', 'Maribel Verdú'],
+    ['¿Cómo se llama el bar de Los Simpson?', 'El bar de Moe', 'Paddy’s', 'Cheers', 'MacLaren’s'],
+    ['¿Qué serie española transcurre en el colegio Las Encinas?', 'Élite', 'Física o Química', 'Merlí', 'Los Serrano'],
+    ['¿En qué película un pez payaso busca a su hijo?', 'Buscando a Nemo', 'Bichos', 'Monstruos S. A.', 'Ratatouille'],
+    ['¿Quién dirigió Los otros (2001)?', 'Alejandro Amenábar', 'Pedro Almodóvar', 'Álex de la Iglesia', 'Isabel Coixet'],
+    ['¿Qué saga tiene como protagonista a Luke Skywalker?', 'Star Wars', 'Star Trek', 'Dune', 'Matrix']
+  ]);
+  add('Música', [
+    ['¿De qué país es el grupo ABBA?', 'Suecia', 'Noruega', 'Dinamarca', 'Finlandia'],
+    ['¿Cuántas cuerdas tiene una guitarra española?', '6', '4', '5', '7'],
+    ['¿Qué cantante sacó el disco Motomami?', 'Rosalía', 'Aitana', 'Bad Gyal', 'Lola Índigo'],
+    ['¿De qué ciudad eran los Beatles?', 'Liverpool', 'Londres', 'Mánchester', 'Birmingham'],
+    ['¿Qué compositor siguió componiendo tras quedarse sordo?', 'Beethoven', 'Mozart', 'Bach', 'Chopin'],
+    ['¿Qué artista puertorriqueño es conocido como el Conejo Malo?', 'Bad Bunny', 'Daddy Yankee', 'Ozuna', 'Rauw Alejandro'],
+    ['¿Cuántas teclas tiene un piano estándar?', '88', '76', '92', '64'],
+    ['¿Quién representó a España en Eurovisión 2022?', 'Chanel', 'Blanca Paloma', 'Rosa', 'Edurne'],
+    ['¿A quién llaman el Rey del Pop?', 'Michael Jackson', 'Elvis Presley', 'Prince', 'Freddie Mercury'],
+    ['¿Qué grupo grabó Bohemian Rhapsody?', 'Queen', 'The Rolling Stones', 'Pink Floyd', 'Led Zeppelin'],
+    ['¿Qué instrumento tocaba Paco de Lucía?', 'La guitarra', 'El piano', 'El cajón', 'El violín'],
+    ['¿De qué país es Shakira?', 'Colombia', 'México', 'Venezuela', 'Argentina'],
+    ['¿Qué festival se celebra cada verano en Benicàssim?', 'FIB', 'Primavera Sound', 'Mad Cool', 'Sónar'],
+    ['¿Qué arte andaluz es Patrimonio Inmaterial de la Humanidad?', 'El flamenco', 'La jota', 'El fado', 'El pasodoble'],
+    ['¿Qué cantante británica grabó Rolling in the Deep?', 'Adele', 'Amy Winehouse', 'Dua Lipa', 'Rita Ora']
+  ]);
+})();

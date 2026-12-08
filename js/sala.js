@@ -166,6 +166,7 @@
       G.closeLayer(); join(c);
     });
   }
+  G.roomJoinAsk = joinAsk;
   G.roomSheet = function () { sheetEl = G.sheet(sheetHTML(), { cls: 'tall salas', onClose: function () { sheetEl = null; } }); bindSheet(sheetEl); };
   function updateBadge() {
     var b = document.querySelector('.home .ib.sala'); if (!b) return;

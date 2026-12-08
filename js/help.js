@@ -41,9 +41,9 @@
       tips: []
     },
     trivial: {
-      p: 'Preguntas de cultura general con cuatro respuestas.',
-      steps: ['Responde quien sale arriba tocando la opción.', 'Si aciertas, repartes tragos; si fallas, bebes.', 'Arriba se ve quién va ganando.'],
-      tips: ['En ajustes puedes quitar temas que no os gusten.']
+      p: 'Tablero redondo con seis radios y seis temas. Consigue quesitos y acierta la pregunta final en el centro.',
+      steps: ['Todos empezáis en el centro. Tira el dado y toca una de las casillas que brillan.', 'Te toca una pregunta del color de la casilla. Si aciertas, sigues tirando; si fallas, bebes y pasa el turno.', 'En las casillas grandes del borde está el quesito de ese tema: acierta y te lo llevas (y repartes tragos).', 'Las casillas con un dado son para tirar otra vez.', 'Con los quesitos necesarios, ve al centro: si aciertas la pregunta final, ganas.'],
+      tips: ['En la rueda eliges cuántos quesitos hacen falta (3, 4 o 6): con menos, partida más corta.']
     },
     bomba: {
       p: 'Una bomba con la mecha encendida y un tema.',
@@ -77,9 +77,9 @@
       tips: []
     },
     rusa: {
-      p: 'Una bala y seis huecos. Cada disparo, más riesgo.',
-      steps: ['Toca «Cargar y girar».', 'Por turnos, cada uno aprieta el gatillo.', 'A quien le toque la bala, castigo. Después se recarga.'],
-      tips: ['Los castigos salen de los estilos que marques.']
+      p: 'Una bala y seis huecos. Cada disparo, más riesgo. A quien le toque… ¡pimba!',
+      steps: ['Toca «Cargar y girar».', 'Por turnos, cada uno aprieta el gatillo.', 'A quien le toque la bala, bebe. Después se recarga y sigue la ronda.'],
+      tips: ['Cuanto más avanza la ronda, más probable es que toque.']
     },
     pareja: {
       p: 'Para dos: vuestra pareja o dos personas que se gustan.',
@@ -110,6 +110,11 @@
     p: 'La copa del rey: las cartas rodean la copa y cada número tiene su norma. Quien saque el cuarto rey se bebe la copa.',
     steps: ['As: cascada, todos bebéis en cadena.', '2: tú (eliges quién bebe). 3: yo (bebes). 4: suelo. 5: chicos. 6: chicas. 7: cielo.', '8: brindis con quien elijas. 9: rimas. 10: categorías.', 'J: yo nunca. Q: preguntas (contesta con otra pregunta). K: echa un chorrito en la copa del rey.'],
     tips: ['Las normas se cumplen en el momento: nada de normas que duran toda la partida.', 'Si quien saca el cuarto rey no bebe alcohol, elige quién se bebe la copa.']
+  };
+  HELP.conoces = {
+    p: 'Para parejas: uno contesta en secreto sobre sí mismo y el otro tiene que adivinar qué ha contestado. Se pasa el móvil y se van turnando.',
+    steps: ['Pasa el móvil a quien contesta: elige su respuesta sin que el otro mire.', 'Pasa el móvil a quien adivina: elige lo que cree que ha contestado.', 'Si acierta, se lleva el punto y un premio (beso o lo que toque). Si falla, bebe… o en las picantes, se quita una prenda.', 'Al final, Finalizar dice quién conoce más al otro.'],
+    tips: ['En la rueda eliges preguntas románticas, picantes o de todo.']
   };
   HELP.piramide = {
     p: 'Con baraja española. Cada uno memoriza sus cartas y luego se levanta la pirámide: cuando sale un número que tienes (o eso dices), mandas tragos.',
@@ -149,7 +154,7 @@
     ['home', 'Instalarla', ['En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». Funciona sin conexión.', 'Suena aunque el móvil esté en silencio y la pantalla no se apaga mientras jugáis.']],
     ['info', 'Con cabeza', ['Nadie está obligado a nada: todo se puede pasar bebiendo… o con agua.', 'Bebed agua entre ronda y ronda y que nadie conduzca después.']]
   ];
-  var GAMES = ['mezcla', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante'];
+  var GAMES = ['mezcla', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces'];
   G.guide = function () {
     var secs = GUIDE.concat([['play', 'Reglas de cada juego', null]]);
     var html = '<h2 class="stitle">' + G.ic.help + 'Cómo se juega</h2>' +
@@ -191,18 +196,26 @@
   G.styleExamples = function (mode, back) {
     var M = G.MODES[mode] || G.MODES.mezcla, ST = G.STYLES;
     var list = (M.styles || ['chill', 'fiesta', 'salseo', 'x18']).filter(function (k) { return !G.isHotStyle(k) || S.adult; });
-    var ps = G.act(), A = ps[0] || { id: 'ej', name: 'Ana', g: 'm', color: '#ff2e63', likes: 'h' };
+    /* nombres inventados: en los ejemplos nunca salen los vuestros */
+    var FAKE = [
+      { id: 'ej1', name: 'Nora', g: 'm', likes: 'h', color: '#ff2e63', token: 'corazon', on: true },
+      { id: 'ej2', name: 'Hugo', g: 'h', likes: 'm', color: '#3d7bff', token: 'rayo', on: true },
+      { id: 'ej3', name: 'Vega', g: 'm', likes: 'h', color: '#22c55e', token: 'estrella', on: true },
+      { id: 'ej4', name: 'Teo', g: 'h', likes: 'm', color: '#ff8a00', token: 'corona', on: true }
+    ];
+    var nEx = Math.floor(Math.random() * 4);
     function ex(st, k) {
+      var A = FAKE[nEx++ % 4];
       try {
-        var ctx = G.ctxFor('verdad', { theme: 'verdad', count: 0, styles: [st], ramp: false, preview: true });
+        var ctx = G.ctxFor('verdad', { theme: 'verdad', count: 0, styles: [st], ramp: false, preview: true, players: FAKE });
         var c = G.vrCard(k, A, ctx);
         return c && c.html ? c.html : '';
       } catch (e) { return ''; }
     }
-    var html = '<h2 class="stitle">' + G.ic.spark + 'Estilos: cuál elegir</h2><p class="shint">Puedes marcar varios (por ejemplo, solo Chill y Salseo). Con «Ir subiendo» empieza suave y se va calentando.</p><div class="stex">' +
+    var html = '<h2 class="stitle">' + G.ic.spark + 'Estilos: cuál elegir</h2><p class="shint">Puedes marcar varios (por ejemplo, solo Chill y Salseo). Con «Ir subiendo» empieza suave y se va calentando. Los nombres de los ejemplos son inventados.</p><div class="stex">' +
       list.map(function (k) {
         var a = ex(k, 'v'), b = ex(k, 'r');
-        return '<div class="stx s-' + k + '"><div class="stxh">' + G.styleIcon(k) + '<b>' + esc(ST[k].n) + '</b></div><p>' + esc(LVTXT[k] || ST[k].d) + '</p>' + (a ? '<q>' + a + '</q>' : '') + (b ? '<q>' + b + '</q>' : '') + '</div>';
+        return '<div class="stx s-' + k + '" style="--d:' + list.indexOf(k) * 70 + 'ms"><div class="stxh">' + G.styleIcon(k) + '<b>' + esc(ST[k].n) + '</b></div><p>' + esc(LVTXT[k] || ST[k].d) + '</p>' + (a ? '<q>' + a + '</q>' : '') + (b ? '<q>' + b + '</q>' : '') + '</div>';
       }).join('') + (S.adult ? '' : '<p class="hltip">' + G.ic.info + '<span>Los estilos +18 y XXX aparecen cuando confirmáis que sois mayores de edad.</span></p>') + '</div>' +
       '<div class="acts"><button type="button" class="btn pri back">' + (back ? 'Volver' : 'Entendido') + '</button></div>';
     var sh = G.sheet(html, { cls: 'tall guide' });
