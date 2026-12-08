@@ -188,6 +188,41 @@
         '<path d="M38 78c8 12 36 12 44 0-6 4-14 6-22 6s-16-2-22-6Z" fill="#2a0a0a"/><path d="M46 81l3 5 3-4M68 82l3 4 3-5" fill="#fff"/>' +
         '<path d="M100 88c6 0 10 4 10 8 0 5-4 8-8 8" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M100 104l6-3-1 6z" fill="#dc2626"/>');
     },
+    encaso: function () {
+      return wrap(lg('r', 0, 12, 0, 108, [[0, '#ff5a5f'], [1, '#a50f25']]) + lg('g', 30, 28, 92, 92, [[0, '#ffffff', .6], [.45, '#ffffff', .06], [1, '#ffffff', .22]]) + lg('k', 0, 0, 0, 1, [[0, '#ffe08a'], [1, '#f59e0b']]),
+        shadow(60, 108, 40, 6) +
+        '<rect x="20" y="12" width="80" height="92" rx="13" fill="url(#r)"/><rect x="20" y="12" width="80" height="10" rx="5" fill="#fff" opacity=".18"/>' +
+        '<rect x="30" y="28" width="60" height="66" rx="7" fill="#2a0710"/>' +
+        '<g transform="rotate(-12 50 62)"><rect x="38" y="42" width="24" height="34" rx="4" fill="url(#k)"/><path d="M50 52l5 7-5 7-5-7Z" fill="#a50f25"/></g>' +
+        '<g transform="rotate(10 68 62)"><rect x="56" y="44" width="24" height="34" rx="4" fill="#fff"/><path d="M68 54c-3-4-8-1-6 3l6 6 6-6c2-4-3-7-6-3Z" fill="#ff2e63"/></g>' +
+        '<rect x="30" y="28" width="60" height="66" rx="7" fill="url(#g)"/>' +
+        '<path d="M61 60l11-12M61 60l-14 7M61 60l4 15M61 60l-6-14" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>' +
+        '<rect x="38" y="15" width="44" height="7" rx="3.5" fill="#fff" opacity=".92"/>' +
+        '<g transform="rotate(32 98 84)"><rect x="95" y="70" width="6" height="34" rx="3" fill="#8b5a2b"/><rect x="87" y="63" width="22" height="11" rx="3" fill="#d9dde6"/><rect x="87" y="63" width="22" height="4" rx="2" fill="#fff" opacity=".6"/></g>');
+    },
+    cultura: function () {
+      return wrap(lg('p', 0, 30, 0, 100, [[0, '#60a5fa'], [1, '#1d4ed8']]) + lg('q', 0, 30, 0, 100, [[0, '#a78bfa'], [1, '#6d28d9']]) + lg('s', 0, 52, 0, 104, [[0, '#ffffff', .9], [1, '#dbeafe', .7]]),
+        shadow(60, 108, 44, 6) +
+        '<path d="M10 38c16-7 34-7 50 3v58c-16-10-34-10-50-3Z" fill="url(#p)"/><path d="M110 38c-16-7-34-7-50 3v58c16-10 34-10 50-3Z" fill="url(#q)"/>' +
+        '<path d="M16 42c13-5 27-5 40 2v50c-13-7-27-7-40-2Z" fill="#fff" opacity=".9"/><path d="M104 42c-13-5-27-5-40 2v50c13-7 27-7 40-2Z" fill="#fff" opacity=".9"/>' +
+        '<path d="M22 52c9-3 18-3 27 1M22 61c9-3 18-3 27 1M71 53c9-4 18-4 27-1M71 62c9-4 18-4 27-1" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M46 58h28l-4.5 42h-19Z" fill="url(#s)" stroke="#fff" stroke-width="2"/><path d="M48.4 74h23.2l-2.6 24H51Z" fill="#ffb703"/><path d="M51 62v30" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>' +
+        '<circle cx="60" cy="22" r="13" fill="#ffc93c"/><text x="60" y="29" text-anchor="middle" font-size="20" font-weight="900" fill="#7c2d12" font-family="Arial, sans-serif">?</text>');
+    },
+    kingscup: function () {
+      return wrap(lg('g', 30, 40, 90, 100, [[0, '#fff3b0'], [.5, '#ffc93c'], [1, '#c98a10']]),
+        shadow(60, 110, 44, 6) +
+        '<g transform="rotate(-26 60 96)"><rect x="18" y="50" width="26" height="38" rx="4" fill="#fff" stroke="#e6e0d4"/><path d="M31 63l5 6-5 6-5-6Z" fill="#e11d48"/></g>' +
+        '<g transform="rotate(26 60 96)"><rect x="76" y="50" width="26" height="38" rx="4" fill="#fff" stroke="#e6e0d4"/><path d="M89 62c-3 4-7 6-7 9a3 3 0 0 0 6 1l-1 4h4l-1-4a3 3 0 0 0 6-1c0-3-4-5-7-9Z" fill="#16121b"/></g>' +
+        '<path d="M36 50h48l-6 40c-1 5-4 8-9 8H51c-5 0-8-3-9-8Z" fill="url(#g)"/><path d="M40 56h40l-1.5 10H41.5Z" fill="#ff8a00" opacity=".85"/>' +
+        '<path d="M52 98h16l3 9H49Z" fill="url(#g)"/><path d="M44 58v26" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".7"/>' +
+        '<path d="M38 42h44l3-20-12 8-13-15-13 15-12-8Z" fill="url(#g)" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="28" r="3.6" fill="#ff2e63"/>');
+    },
+    piramide: function () {
+      var cards = '', pos = [[34, 72], [60, 72], [86, 72], [47, 44], [73, 44], [60, 16]], cols = ['#f4b400', '#e63946', '#3d7bff', '#4caf50', '#f4b400', '#e63946'];
+      pos.forEach(function (p, i) { cards += '<g transform="translate(' + (p[0] - 12) + ' ' + p[1] + ')"><rect width="24" height="34" rx="4" fill="' + (i === 5 ? '#fffaf0' : '#1d4e89') + '" stroke="#fff" stroke-width="2"/>' + (i === 5 ? '<circle cx="12" cy="17" r="7" fill="' + cols[i] + '"/>' : '<path d="M12 8l6 9-6 9-6-9Z" fill="none" stroke="#f4b400" stroke-width="1.6"/>') + '</g>'; });
+      return wrap('', shadow(60, 112, 44, 6) + cards);
+    },
     dadopicante: function () {
       return wrap('', shadow(60, 106, 40, 6) + cube(60, 24, 32, ['#ff8fb1', '#ec4899', '#9d174d', '#ffffff'], [1, 3, 2], true) +
         '<path d="M98 16l2.4 6 6 2.4-6 2.4L98 33l-2.4-6-6-2.4 6-2.4z" fill="#ffd1e0"/><path d="M20 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".8"/>');

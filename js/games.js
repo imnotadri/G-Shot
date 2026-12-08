@@ -27,6 +27,7 @@
     return {
       show: function (card) {
         G.stopTimer();
+        if (G.night) G.night.seen(card);
         p.innerHTML = '';
         var el = G.cardEl(card); el.classList.add('mini');
         p.appendChild(el);
@@ -182,7 +183,7 @@
   RUN.botella = async function () {
     if (!(await G.ensureStyle('botella'))) return;
     var scene = null, list = G.act(), ctx = G.ctxFor('botella', { theme: 'mesa', count: 0, styles: G.stylesOf('botella'), ramp: G.rampOf('botella') }), spinning = false;
-    var sh = G.shell({ mode: 'botella', title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { ctx.styles = G.stylesOf('botella'); ctx.ramp = G.rampOf('botella'); sh.sub(subLine()); }); }, onPlayers: rebuild });
+    var sh = G.shell({ mode: 'botella', finish: true, title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { ctx.styles = G.stylesOf('botella'); ctx.ramp = G.rampOf('botella'); sh.sub(subLine()); }); }, onPlayers: rebuild });
     function subLine() { return G.subOf('botella', 'verdad o reto, alternando'); }
     sh.stage.innerHTML = '<div class="g3host"></div>';
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.refresh + 'Girar la botella</button>';
@@ -207,9 +208,14 @@
     });
     function showVR(A) {
       ctx.count++;
-      var sheet = G.sheet('<div class="cardslot"></div><div class="acts"><button type="button" class="btn pri ok">Hecho</button></div>', { cls: 'cards' });
+      var sheet = G.sheet('<div class="cardslot"></div><div class="acts"><button type="button" class="btn pri ok">Seguir</button></div>', { cls: 'cards' });
       var slot = $('.cardslot', sheet);
-      function put(card) { slot.innerHTML = ''; var el = G.cardEl(card); slot.appendChild(el); G.refit(el); }
+      function put(card) {
+        slot.innerHTML = '';
+        if (G.night) G.night.seen(card);
+        card.onMarked = function () { setTimeout(function () { if (sheet.isConnected) { G.stopTimer(); G.closeLayer(); } }, 450); };
+        var el = G.cardEl(card); slot.appendChild(el); G.refit(el);
+      }
       put(G.vrChoice(A, ctx, null, function (card) { SFX.flip(); put(card); }));
       $('.ok', sheet).addEventListener('click', function () { SFX.tap(); G.stopTimer(); G.closeLayer(); });
     }
@@ -251,7 +257,7 @@
   RUN.ruleta = async function () {
     if (!(await G.ensureStyle('ruleta'))) return;
     var ctx = G.ctxFor('ruleta', { theme: 'mesa', count: 0 }), turns = G.Turns(ctx.players), A = turns.next();
-    var sh = G.shell({ mode: 'ruleta', title: 'La Ruleta', sub: '', theme: 'mesa', onGear: function () { G.modeSettings('ruleta', redraw); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); redraw(); } });
+    var sh = G.shell({ mode: 'ruleta', finish: true, title: 'La Ruleta', sub: '', theme: 'mesa', onGear: function () { G.modeSettings('ruleta', redraw); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); redraw(); } });
     var segs, busy = false, panel;
     function redraw() {
       ctx.styles = G.stylesOf('ruleta');
@@ -272,7 +278,7 @@
       var st = segs[k].st;
       var out = G.resolveSeg(segs[k].text, A, Object.assign({}, ctx, { style: G.isHotStyle(st) ? null : st }));
       SFX.chime();
-      panel.show(textCard(out.html, { label: segs[k].label, icon: 'W', timer: out.timer, theme: st === 'xxx' ? 'xxx' : st === 'x18' ? 'guarreo' : st === 'salseo' ? 'salseo' : 'mesa' }));
+      panel.show(textCard(out.html, { A: A, st: st, label: segs[k].label, icon: 'W', timer: out.timer, theme: st === 'xxx' ? 'xxx' : st === 'x18' ? 'guarreo' : st === 'salseo' ? 'salseo' : 'mesa' }));
       busy = false; btn.disabled = false; btn.textContent = 'Siguiente'; btn.dataset.state = 'next';
     });
     redraw();
@@ -282,7 +288,7 @@
   RUN.dados = async function () {
     if (!(await G.ensureStyle('dados'))) return;
     var ctx = G.ctxFor('dados', { theme: 'mesa', count: 0, styles: G.stylesOf('dados'), ramp: G.rampOf('dados') }), turns = G.Turns(ctx.players), A = turns.next(), tray = null, busy = false;
-    var sh = G.shell({ mode: 'dados', title: 'Dados locos', sub: G.subOf('dados', 'tira y que decida el dado'), theme: 'mesa', onGear: function () { G.modeSettings('dados', function () { ctx.styles = G.stylesOf('dados'); ctx.ramp = G.rampOf('dados'); sh.sub(G.subOf('dados', 'tira y que decida el dado')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
+    var sh = G.shell({ mode: 'dados', finish: true, title: 'Dados locos', sub: G.subOf('dados', 'tira y que decida el dado'), theme: 'mesa', onGear: function () { G.modeSettings('dados', function () { ctx.styles = G.stylesOf('dados'); ctx.ramp = G.rampOf('dados'); sh.sub(G.subOf('dados', 'tira y que decida el dado')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
     sh.stage.innerHTML = '<div class="g3host"></div><div class="dturn"></div>';
     var host = $('.g3host', sh.stage), panel = resultPanel(sh.stage);
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.dice + 'Tirar los dados</button>';
@@ -302,8 +308,8 @@
       var tt = t === 1 ? '1 trago' : t + ' tragos';
       var out;
       var two = ctx.players.length === 2;
-      var rs = function (tpl) { return G.render(tpl, { A: A }).replace('%T', '<b class="sp">' + tt + '</b>'); };
-      if (act === 'Bebe') out = textCard(rs('{A}, bebe %T.'), { label: 'Bebe ' + t, icon: 'B' });
+      var rs = function (tpl, mine) { return G.render(tpl, { A: A }).replace('%T', mine && A.noAlc ? '<b class="sp na">' + (t === 1 ? '1 sorbo sin alcohol' : t + ' sorbos sin alcohol') + '</b>' : '<b class="sp">' + tt + '</b>'); };
+      if (act === 'Bebe') { out = textCard(rs('{A}, bebe %T.', true), { label: 'Bebe ' + t, icon: 'B', A: A }); if (G.night) G.night.drink(A, t); }
       else if (act === 'Reparte') out = textCard(rs('{A}, reparte %T como quieras.'), { label: 'Reparte ' + t, icon: 'B' });
       else if (act === 'Todos') out = textCard(rs((two ? 'Los dos bebéis' : 'Todos bebéis') + ' %T. ¡Salud!'), { label: 'Todos', icon: 'T' });
       else if (act === 'Salvado') out = textCard(rs('{A}, te libras. Elige quién bebe %T por ti.'), { label: 'Salvado', icon: 'E' });

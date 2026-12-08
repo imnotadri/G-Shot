@@ -68,7 +68,7 @@
     if (['suave', 'normal', 'fuerte'].indexOf(s.drink) < 0) s.drink = 'normal';
     if (['fiesta', 'mesa', 'hot'].indexOf(s.tab) < 0) s.tab = 'fiesta';
     s.players = (s.players || []).filter(function (p) { return p && p.name; }).slice(0, MAXSAVED).map(function (p) {
-      return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, on: p.on !== false, seen: +p.seen || 0 };
+      return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, noAlc: !!p.noAlc, on: p.on !== false, seen: +p.seen || 0 };
     });
     if (!Array.isArray(s.toys)) s.toys = [];
     /* sesión nueva (la app se ha cerrado del todo): nadie juega todavía y los objetos se vuelven a elegir */
@@ -143,6 +143,9 @@
   function sipsTxt(two) { var n = sipsN(two); return n === 1 ? '1 trago' : n + ' tragos'; }
   G.sipsN = sipsN; G.sipsTxt = sipsTxt;
   G.sips = function (two) { return '<b class="sp">' + sipsTxt(two) + '</b>'; };
+  /* quien no bebe alcohol: sus tragos son sorbos sin alcohol */
+  function sorbosTxt(two) { var n = sipsN(two); return n === 1 ? '1 sorbo sin alcohol' : n + ' sorbos sin alcohol'; }
+  G.sorbosTxt = sorbosTxt;
 
   /* ───────── cartas: lectura de marcas ───────── */
   var TOK = /^(Q\||J\||D\||T\||M\||H\||B\||R\||@[sd]|%[AB][hmx]|#[a-z]+|#\d|\+[a-z]+|\^\d|~[sp]|![cfs]{1,3})\s+/;
@@ -231,9 +234,39 @@
   }
   G.timerOf = timerOf;
 
+  /* quien no bebe alcohol: cuando la carta le manda beber a él o a ella, sus tragos pasan a sorbos sin alcohol */
+  var NOT_ME = /(?:^|[^a-záéíóúñ])(?:quien|quién|quienes|el que|la que|los que|las que|primer[oa]|últim[oa]|otr[oa]|cada un[oa]|tod[oa]s|nadie|resto|perdedor[a]?|ganador[a]?|minoría|mayoría)(?![a-záéíóúñ])/i;
+  function noAlcohol(out, who, it) {
+    var na = function (k) { return '<b class="sp na">' + sorbosTxt(k === 'S2') + '</b>'; };
+    /* 1) con sujeto: «{B} bebe {S}», «{A}, bebe {S}», «{P} se bebe {S}» */
+    out = out.replace(/\{([ABCP])\}(,?\s+(?:se\s+)?(?:bebe|bebes|bébete)\s+)\{(S2?)\}/g, function (m, k, mid, s) {
+      return who[k] && who[k].noAlc ? '{' + k + '}' + mid + na(s) : m;
+    });
+    var A = who.A;
+    if (!A || !A.noAlc || (it && (it.type === 'T' || it.type === 'D' || it.type === 'Y' || it.type === 'P' || it.type === 'W'))) return out;
+    /* 2) a quien tiene la carta: «bebes {S}», «… o bebe {S}», «¿No lo haces? Bebe {S2}» */
+    out = out.replace(/([Bb]ebes|[Bb]ébete|[Bb]ebe)(\s+)\{(S2?)\}/g, function (m, v, sp, s, off, str) {
+      var before = str.slice(0, off), seg = before.split(/[.!?:;]/).pop();
+      if (/\}\s*,?\s*(?:se\s+)?$/.test(before)) return m;
+      if (/^[Bb]ebes$|^[Bb]ébete$/.test(v)) return v + sp + na(s);
+      var tail = seg.replace(/\s+$/, '');
+      if (/(?:^|\s)(?:o|u|y)$/.test(tail) || tail === '' || /,$/.test(tail)) {
+        if (NOT_ME.test(seg) || (/,$/.test(tail) && /\{[BCP]\}/.test(seg))) return m;
+        return v + sp + na(s);
+      }
+      return m;
+    });
+    /* 2b) «chupito o {S2}», «Si no hay, {S2}»: la alternativa también es suya */
+    out = out.replace(/((?:\b[Oo]|\(o|\bhay,)\s+)\{(S2?)\}/g, function (m, pre, s) { return pre + na(s); });
+    /* 3) «… o chupito», «{A}, chupito», «Si te niegas, chupito»: chupito sin alcohol */
+    return out.replace(/((?:\b[OoYy]|[,.;:!?])\s+(?:te toca\s+)?)(chupito)(?![a-záéíóúñ])/g, '$1$2 sin alcohol');
+  }
+  G.noAlcohol = noAlcohol;
+
   /* rellena la carta con nombres, concordancias y tragos */
-  function render(text, who) {
+  function render(text, who, it) {
     var out = esc(text);
+    if (who) out = noAlcohol(out, who, it);
     out = out.replace(/\{(A|B|C|P):([^}]*)\}/g, function (_, k, o) { return gform(who[k], o); });
     out = out.replace(/\{(A|B|C|P)\}([,.;:!?…»)]*)/g, function (_, k, punct) {
       var p = who[k];
@@ -259,7 +292,7 @@
       if (it.needB) { who.B = choose(others, A, ctx, 'B'); if (!who.B) return null; }
       if (it.needC) { who.C = choose(others.filter(function (p) { return p !== who.B; }), A, ctx, 'C'); if (!who.C) return null; }
     }
-    return { it: it, who: who, A: A, P: who.P || null, html: render(it.text, who), text: plain(it.text, who), timer: timerOf(it.text) };
+    return { it: it, who: who, A: A, P: who.P || null, html: render(it.text, who, it), text: plain(it.text, who), timer: timerOf(it.text) };
   }
   G.fill = fill;
 

@@ -156,7 +156,23 @@
     alarm: function () { if (!ready()) return; for (var i = 0; i < 4; i++) { tone({ f: 1320, d: 0.08, v: 0.2, type: 'square', lp: 5000, at: i * 0.16 }); tone({ f: 990, d: 0.07, v: 0.15, type: 'square', lp: 5000, at: i * 0.16 + 0.08 }); } },
     heart: function () { if (!ready()) return; tone({ f: 70, to: 50, d: 0.12, v: 0.4, type: 'sine' }); tone({ f: 70, to: 48, d: 0.14, v: 0.3, type: 'sine', at: 0.18 }); },
     kiss: function () { if (!ready()) return; noise({ ft: 'bandpass', f: 1800, to: 900, q: 4, d: 0.06, v: 0.25 }); tone({ f: 900, to: 1500, d: 0.06, v: 0.08, type: 'sine', at: 0.01 }); },
+    /* redoble antes de desvelar un premio, con platillo al final */
+    drum: function (dur) {
+      if (!ready()) return;
+      var d = dur || 1.1, t = 0;
+      while (t < d) {
+        noise({ ft: 'bandpass', f: 1700 + Math.random() * 500, q: 1.1, d: 0.05, v: 0.05 + (t / d) * 0.17, at: t });
+        tone({ f: 190, to: 120, d: 0.04, v: 0.03 + (t / d) * 0.07, type: 'triangle', at: t });
+        t += 0.044;
+      }
+      noise({ ft: 'highpass', f: 5200, d: 1, v: 0.2, at: d + 0.08 });
+      tone({ f: 120, to: 55, d: 0.35, v: 0.4, type: 'sine', at: d + 0.08 });
+    },
+    /* carta que se gana y vuela al montón */
+    coin: function () { if (!ready()) return; tone({ f: 988, d: 0.08, v: 0.16, type: 'square', lp: 5000 }); tone({ f: 1319, d: 0.28, v: 0.16, type: 'square', lp: 5000, at: 0.08 }); },
     buzz: function () {}
   };
+  /* sin «clics» al tocar botones: solo suenan bombas, dados, fichas, disparos, ruletas, eventos, confeti y premios */
+  ['tap', 'pop', 'swipe', 'flip', 'good', 'bad', 'chime', 'coin', 'whoosh', 'kiss', 'heart'].forEach(function (k) { if (SFX[k]) SFX[k] = function () {}; });
   window.SFX = SFX;
 })();

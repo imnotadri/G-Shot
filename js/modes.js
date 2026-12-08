@@ -151,7 +151,7 @@
     if (!ctx.styles || !ctx.styles.length) return fn(null, false);
     var first = pickSt(ctx), order = [first].concat(shuffle(ctx.styles.filter(function (k) { return k !== first; })));
     for (var pass = 0; pass < 2; pass++) {
-      for (var i = 0; i < order.length; i++) { var c = fn(order[i], pass === 0); if (c) { ctx.lastStyle = order[i]; return c; } }
+      for (var i = 0; i < order.length; i++) { var c = fn(order[i], pass === 0); if (c) { ctx.lastStyle = order[i]; if (!c.st) c.st = order[i]; return c; } }
     }
     return null;
   }
@@ -198,6 +198,7 @@
         var done = false;
         var html = '<h2 class="stitle">' + G.ic.spark + '¿Qué estilo?</h2><p class="shint">' + esc(M.title) + ' · marca uno o varios. Se cambia cuando quieras en la rueda de ajustes.</p>' +
           '<div class="stygrid multi">' + styleBtns(M.styles, sel) + '</div>' +
+          '<button type="button" class="linkb exs">' + G.ic.eye + 'Ver ejemplos de cada estilo</button>' +
           '<label class="frow tog rampr"' + (sel.length > 1 ? '' : ' hidden') + '><span class="fl">Ir subiendo<small>Empieza por lo más suave y va metiendo lo demás</small></span>' + G.swHTML('ramp', ramp) + '</label>' +
           '<div class="acts"><button type="button" class="btn ghostb help">' + G.ic.help + 'Cómo se juega</button><button type="button" class="btn pri go">Empezar</button></div>';
         var sh = G.sheet(html, { cls: 'tall stys', onClose: function () { if (!done) { done = true; res(null); } } });
@@ -205,6 +206,7 @@
         G.bindStyles($('.stygrid', sh), sel, function (x, fromGate) { if (fromGate) { done = true; open(); return; } rr.hidden = sel.length < 2; }, function () { done = true; open(); });
         $('.ramp', sh).addEventListener('change', function (e) { ramp = e.target.checked; SFX.tap(); });
         $('.help', sh).addEventListener('click', function () { SFX.tap(); done = true; G.helpSheet(mode).then(open); });
+        $('.exs', sh).addEventListener('click', function () { done = true; G.styleExamples(mode, open); });
         $('.go', sh).addEventListener('click', function () {
           done = true; SFX.pop();
           cfg.styles = sortSt(sel); cfg.ramp = ramp; delete cfg.style; G.sess('st.' + mode, 1); G.save();
@@ -241,14 +243,14 @@
 
   /* ───────── convertir una carta en lo que se pinta ───────── */
   var THEME_OF = { verdades: 'verdad', verdades18: 'verdad', retos: 'reto', retos18: 'reto' };
-  function footFor(it, mode, n) {
-    var t = it.type;
+  function footFor(it, mode, n, A) {
+    var t = it.type, who = A ? { A: A } : {};
     if (t === 'Y') return G.render('Quien lo haya hecho, bebe {S}.', {});
     if (t === 'P') return G.render('A la de tres, todos señaláis. El más señalado bebe {S}.', {});
     if (t === 'W') return n <= 2 ? G.render('Elegid a la vez. Si no coincidís, bebéis los dos {S}.', {}) : G.render('Votad a la vez a la de tres. La minoría bebe {S}.', {});
     if (t === 'X' || t === 'T' || t === 'D' || t === 'B' || t === 'M' || t === 'H') return '';
-    if (t === 'Q' || t === 'S') return G.render('¿No contestas? Bebe {S2}.', {});
-    return G.render('¿No lo haces? Bebe {S2}.', {});
+    if (t === 'Q' || t === 'S') return G.render('¿No contestas? Bebe {S2}.', who);
+    return G.render('¿No lo haces? Bebe {S2}.', who);
   }
   var LABELS = { Y: 'Yo nunca', P: 'Más probable', S: 'Salseo', W: '¿Qué prefieres?' };
   function toCard(it, A, ctx, meta) {
@@ -258,7 +260,11 @@
     var theme = meta.theme || ctx.theme || ctx.mode;
     var c = { it: it, A: A, P: f.P, html: f.html, text: f.text, timer: f.timer, theme: theme, kind: it.kind || 'text', icon: it.type, src: meta.src || '' };
     c.label = meta.label || LABELS[it.type] || G.LABEL[it.type] || 'Reto';
-    c.foot = meta.foot != null ? meta.foot : footFor(it, ctx.mode, ctx.players.length);
+    c.foot = meta.foot != null ? meta.foot : footFor(it, ctx.mode, ctx.players.length, A);
+    c.who = f.who;
+    /* cartas personales (retos, preguntas…): se puede marcar «Hecho» o «Bebe» para los premios */
+    if (meta.foot == null && 'YPWXTDBMH'.indexOf(it.type) < 0 && !it.kind) c.track = true;
+    if (meta.st) c.st = meta.st;
     if (it.type === 'Y' || it.type === 'P' || it.type === 'W') c.reader = A;
     if (it.kind === 'mimic') { c.word = it.word; c.timer = 60; }
     if (it.kind === 'prefer') { c.a = it.a; c.b = it.b; }
@@ -363,6 +369,8 @@
     if (M.styles) html += '<div class="fsec"><span class="fl">Estilo<small>Marca uno o varios</small></span><div class="stygrid inl">' + styleBtns(M.styles, ssel) + '</div></div>' +
       '<label class="frow tog rampr"' + (ssel.length > 1 ? '' : ' hidden') + '><span class="fl">Ir subiendo<small>Empieza por lo más suave y va metiendo lo demás</small></span>' + G.swHTML('ramp', rampOf(mode)) + '</label>';
     if (M.levels) html += '<div class="frow"><span class="fl">Nivel</span>' + G.segHTML('level', M.levels, level(mode)) + '</div>';
+    /* opciones propias del juego (tamaño del mazo, segundos por turno…) */
+    (M.opts || []).forEach(function (o) { html += '<div class="frow"><span class="fl">' + esc(o.l) + (o.s ? '<small>' + esc(o.s) + '</small>' : '') + '</span>' + G.segHTML('o_' + o.k, o.v, String(cfg[o.k] != null ? cfg[o.k] : o.d)) + '</div>'; });
     if (M.events !== false) html += '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Cada pocas cartas, nunca seguidos</small></span>' + G.swHTML('evs', cfg.events !== false && S.events !== false) + '</label>';
     html += '<div class="frow"><span class="fl">Tragos</span>' + G.segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>';
     html += '<label class="frow tog"><span class="fl">Sonido</span>' + G.swHTML('snd', S.sound) + '</label>';
@@ -405,6 +413,10 @@
       if (/picante|xxx|bestia|guarreo/.test(b.dataset.v) && !S.adult) { var ok = await G.adultGate(); if (ok) { cfg.level = b.dataset.v; G.save(); } G.modeSettings(mode, onChange, ok); return; }
       SFX.tap(); cfg.level = b.dataset.v; changed = true; G.save();
       $$('button', lv).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
+    });
+    (M.opts || []).forEach(function (o) {
+      var sgo = $('.seg[data-f="o_' + o.k + '"]', sh);
+      if (sgo) sgo.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); cfg[o.k] = b.dataset.v; changed = true; G.save(); $$('button', sgo).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
     });
     var dr = $('.seg[data-f="drink"]', sh);
     dr.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); S.drink = b.dataset.v; changed = true; G.save(); $$('button', dr).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
@@ -731,7 +743,7 @@
       return pool[pool.length - 1];
     }
     function subCard(m, st, A, strict) {
-      var meta = { theme: m.theme, src: STYLES[st].n };
+      var meta = { theme: m.theme, src: STYLES[st].n, st: st };
       if (m.label) meta.label = m.label;
       if (m.verdad) meta.verdad = true;
       if (st === 'x18') {

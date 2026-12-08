@@ -96,6 +96,26 @@
       tips: []
     }
   };
+  HELP.encaso = {
+    p: 'Inspirado en los juegos de cartas de la previa: robas una carta, la cumples y te la quedas. Si no, bebes y se descarta. Cuando se acaba el mazo, gana quien tenga más cartas.',
+    steps: ['Acción: retos y confesiones. ¿Cumplida? Te la quedas. ¿No? Bebes.', 'Excusa: te la guardas (cuenta como carta). Úsala cuando quieras para librarte de una carta sin beber; se gasta.', 'Duelo: tú contra otra persona; quien gane se la queda y quien pierda bebe.', 'Roja: para todos a la vez. Si es de carrera, el primero se la queda.', 'Conducta sospechosa: la lees en secreto y la haces hasta tu próximo turno. Si alguien te pilla, bebes y la carta es para quien te pilló. Si no, es tuya.', 'En blanco: el grupo se inventa el reto.'],
+    tips: ['En la rueda eliges cuántas cartas tiene el mazo (40, 60 o 90).', 'Arriba ves cuántas cartas lleva cada uno y cuántas excusas guarda.']
+  };
+  HELP.cultura = {
+    p: '«¡Cultura chupística! Nombres de…» Sale una categoría y, por turnos, cada uno dice algo que encaje. Sin repetir y antes de que se acabe el tiempo.',
+    steps: ['Toca Empezar: arranca el tiempo de quien empieza.', 'Cuando diga algo válido, toca «¡Dicho!» y pasa el turno al siguiente.', 'Si se le acaba el tiempo, se queda en blanco o repite, bebe.', 'Quien pierde empieza la siguiente categoría.'],
+    tips: ['En la rueda cambias los segundos por turno (de 4 a 10).']
+  };
+  HELP.kingscup = {
+    p: 'La copa del rey: las cartas rodean la copa y cada número tiene su norma. Quien saque el cuarto rey se bebe la copa.',
+    steps: ['As: cascada, todos bebéis en cadena.', '2: tú (eliges quién bebe). 3: yo (bebes). 4: suelo. 5: chicos. 6: chicas. 7: cielo.', '8: brindis con quien elijas. 9: rimas. 10: categorías.', 'J: yo nunca. Q: preguntas (contesta con otra pregunta). K: echa un chorrito en la copa del rey.'],
+    tips: ['Las normas se cumplen en el momento: nada de normas que duran toda la partida.', 'Si quien saca el cuarto rey no bebe alcohol, elige quién se bebe la copa.']
+  };
+  HELP.piramide = {
+    p: 'Con baraja española. Cada uno memoriza sus cartas y luego se levanta la pirámide: cuando sale un número que tienes (o eso dices), mandas tragos.',
+    steps: ['Pasad el móvil: cada uno ve sus cartas unos segundos y se las aprende.', 'Se levantan las cartas de abajo arriba. La fila 1 vale 1 trago, la fila 5 vale 5.', 'Si sale un número que tienes, toca «Mandar tragos» y elige a quién. Puedes ir de farol.', 'Si te dicen «¡mentira!», la app mira tus cartas: si la tenías, bebe el doble quien dudó; si no, bebes tú el doble.', 'Al final, cada uno dice sus cartas de memoria: por cada fallo, bebe.'],
+    tips: ['Con muchos jugadores se reparten menos cartas para que haya pirámide para todos.']
+  };
   var HOT_STEPS = ['Las cartas son para quien sale arriba y con quien le toca según los perfiles.', 'Lo sexual siempre es entre dos: quien tiene pareja, solo con su pareja. Nada de tríos.', 'Solo salen cartas con lo que hayáis marcado que tenéis a mano.', 'Todo se puede pasar bebiendo.'];
   G.HELP = HELP;
 
@@ -120,13 +140,15 @@
   var GUIDE = [
     ['users', 'Jugadores', ['Al abrir la app eliges quién juega hoy: los recientes se marcan con un toque y entran con su perfil guardado.', 'Con «+» creas a alguien nuevo: nombre, si es chico o chica, qué le gusta, su pareja si juega, si le va que le dominen, su ficha y su color.', 'Al cerrar la app del todo, los jugadores salen de la partida y quedan en recientes (el botón del reloj).']],
     ['cards', 'Cartas', ['Arriba sale a quién le toca. Desliza la carta a la derecha para pasar a la siguiente y a la izquierda para volver.', 'Abajo pone lo que se bebe si no se cumple.', 'Las cartas no se repiten hasta que habéis visto el mazo, aunque cambiéis de día.']],
-    ['spark', 'Estilos', ['Chill: tranqui, para empezar. Fiesta: desfase y alcohol. Salseo: chisme, secretos y mierda. +18: picante de verdad (y XXX en la Ruleta y la Oca).', 'Puedes marcar uno o varios. Con varios e «Ir subiendo», empieza por lo más suave.', 'Se eligen la primera vez que entras a cada juego en la noche y se cambian en la rueda de ajustes.']],
+    ['spark', 'Estilos y ejemplos', 'styles'],
+    ['trophy', 'Premios', ['El trofeo de arriba termina la partida y entrega los premios: el más valiente, quien más se ha rajado, la reina o el rey del salseo…', 'En las cartas personales puedes tocar «Hecho» o «Bebe»: así la app sabe quién cumple y quién se raja. Si no tocas nada, no pasa nada.', 'Además hay una votación rápida: decidís entre todos y tocáis la ficha. Al final se puede compartir el resumen por WhatsApp.']],
+    ['glass', 'Sin alcohol', ['En la ficha de cada jugador se marca si bebe alcohol.', 'A quien no bebe, las cartas le cambian los tragos por sorbos sin alcohol (salen en azul) y los chupitos por chupitos sin alcohol.']],
     ['gear', 'Ajustes', ['En cada juego, la rueda deja cambiar el estilo, quitar categorías, apagar los eventos sorpresa, cambiar los tragos (suave, normal o fuerte) y el sonido.', 'Los eventos sorpresa saltan cada pocas cartas, nunca seguidos.']],
     ['heart', '+18', ['Se desbloquea confirmando que todos sois mayores de edad.', 'La primera vez de la noche marcáis qué tenéis a mano (juguetes, hielo, nata…). Se cambia en la rueda de ajustes.', 'Lo sexual siempre es entre dos personas que se gustan. Quien tiene pareja, solo con su pareja, aunque esté en otra parte. Nada de tríos.']],
     ['home', 'Instalarla', ['En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». Funciona sin conexión.', 'Suena aunque el móvil esté en silencio y la pantalla no se apaga mientras jugáis.']],
     ['info', 'Con cabeza', ['Nadie está obligado a nada: todo se puede pasar bebiendo… o con agua.', 'Bebed agua entre ronda y ronda y que nadie conduzca después.']]
   ];
-  var GAMES = ['mezcla', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante'];
+  var GAMES = ['mezcla', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante'];
   G.guide = function () {
     var secs = GUIDE.concat([['play', 'Reglas de cada juego', null]]);
     var html = '<h2 class="stitle">' + G.ic.help + 'Cómo se juega</h2>' +
@@ -145,6 +167,7 @@
   function guideSec(secs, i) {
     var g = secs[i];
     var games = GAMES.filter(function (m) { return G.MODES[m] && (!G.MODES[m].hot || S.adult); });
+    if (g[2] === 'styles') { G.styleExamples('mezcla', function () { guideSec(secs, i); }); return; }
     var body = g[2] ? '<div class="gb">' + g[2].map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') + '</div>' :
       '<p class="shint">Toca un juego para ver sus reglas.</p><div class="chips ggames">' + games.map(function (m) { return '<button type="button" data-m="' + m + '">' + esc(G.MODES[m].title) + '</button>'; }).join('') + '</div>';
     var html = '<h2 class="stitle">' + (G.ic[g[0]] || G.ic.dice) + g[1] + '</h2>' + body + '<div class="acts"><button type="button" class="btn pri back">Volver</button></div>';
@@ -155,6 +178,35 @@
     });
     $('.back', sh).addEventListener('click', function () { SFX.tap(); G.guide(); });
   }
+
+  /* estilos explicados con cartas de verdad de cada uno */
+  var LVTXT = {
+    chill: 'Para empezar o con gente que no conocéis tanto. Preguntas y retos tranquilos.',
+    fiesta: 'Previa con ganas: más tragos, retos con movimiento y algo de desfase.',
+    salseo: 'Chisme, secretos, exes y confesiones. Sin ser +18, pero con mucha chicha.',
+    x18: 'Picante de verdad: ligues, sexo y contacto. Solo si todos sois +18 y os apetece.',
+    xxx: 'Lo más fuerte. Nunca se activa solo: solo si lo marcas tú.'
+  };
+  G.styleExamples = function (mode, back) {
+    var M = G.MODES[mode] || G.MODES.mezcla, ST = G.STYLES;
+    var list = (M.styles || ['chill', 'fiesta', 'salseo', 'x18']).filter(function (k) { return !G.isHotStyle(k) || S.adult; });
+    var ps = G.act(), A = ps[0] || { id: 'ej', name: 'Ana', g: 'm', color: '#ff2e63', likes: 'h' };
+    function ex(st, k) {
+      try {
+        var ctx = G.ctxFor('verdad', { theme: 'verdad', count: 0, styles: [st], ramp: false, preview: true });
+        var c = G.vrCard(k, A, ctx);
+        return c && c.html ? c.html : '';
+      } catch (e) { return ''; }
+    }
+    var html = '<h2 class="stitle">' + G.ic.spark + 'Estilos: cuál elegir</h2><p class="shint">Puedes marcar varios (por ejemplo, solo Chill y Salseo). Con «Ir subiendo» empieza suave y se va calentando.</p><div class="stex">' +
+      list.map(function (k) {
+        var a = ex(k, 'v'), b = ex(k, 'r');
+        return '<div class="stx s-' + k + '"><div class="stxh">' + G.styleIcon(k) + '<b>' + esc(ST[k].n) + '</b></div><p>' + esc(LVTXT[k] || ST[k].d) + '</p>' + (a ? '<q>' + a + '</q>' : '') + (b ? '<q>' + b + '</q>' : '') + '</div>';
+      }).join('') + (S.adult ? '' : '<p class="hltip">' + G.ic.info + '<span>Los estilos +18 y XXX aparecen cuando confirmáis que sois mayores de edad.</span></p>') + '</div>' +
+      '<div class="acts"><button type="button" class="btn pri back">' + (back ? 'Volver' : 'Entendido') + '</button></div>';
+    var sh = G.sheet(html, { cls: 'tall guide' });
+    $('.back', sh).addEventListener('click', function () { if (back) back(); else G.closeLayer(); });
+  };
 
   /* bienvenida: sale la primera vez que se abre la app */
   var SLIDES = [

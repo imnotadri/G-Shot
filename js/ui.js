@@ -32,7 +32,10 @@
     home: I('<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/>'),
     clock: I('<path d="M4 12.5a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M12 8v4.5l3 2"/>'),
     cards: I('<rect x="4" y="5.5" width="11" height="15" rx="2.5"/><path d="M9 3.5h8.5A2.5 2.5 0 0 1 20 6v12"/>'),
-    help: I('<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8v.4"/><path d="M12 17v.2"/>')
+    help: I('<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.8 2.5c-.8.4-1.2.9-1.2 1.8v.4"/><path d="M12 17v.2"/>'),
+    trophy: I('<path d="M8 3.5h8v5.5a4 4 0 0 1-8 0Z"/><path d="M8 5.5H5.2a3 3 0 0 0 3 4.2M16 5.5h2.8a3 3 0 0 1-3 4.2M12 13v4.5M8.5 21h7M9.5 17.5h5"/>'),
+    glass: I('<path d="M6 3.5h12l-1.8 17H7.8Z"/><path d="M7.2 10h9.6"/>'),
+    play: I('<path d="M7 4.5v15l12.5-7.5Z"/>')
   };
 
   /* iconos de cada tipo de carta */
@@ -76,7 +79,11 @@
     guarreo: ['#170718', 'rgba(219,39,119,.45)', 'rgba(147,51,234,.36)'],
     xxx: ['#170606', 'rgba(220,38,38,.48)', 'rgba(127,29,29,.5)'],
     bestia: ['#0d0404', 'rgba(185,28,28,.5)', 'rgba(234,179,8,.18)'],
-    hot: ['#170610', 'rgba(244,63,94,.40)', 'rgba(168,85,247,.30)']
+    hot: ['#170610', 'rgba(244,63,94,.40)', 'rgba(168,85,247,.30)'],
+    encaso: ['#170808', 'rgba(239,35,60,.42)', 'rgba(255,183,3,.24)'],
+    cultura: ['#0a1020', 'rgba(14,165,233,.36)', 'rgba(250,204,21,.26)'],
+    kingscup: ['#140c05', 'rgba(255,201,60,.34)', 'rgba(124,29,63,.40)'],
+    piramide: ['#08111c', 'rgba(29,78,137,.45)', 'rgba(244,180,0,.24)']
   };
   G.setTheme = function (t) {
     var th = THEMES[t] || THEMES.home;
@@ -190,10 +197,18 @@
   /* ───────── la carta ───────── */
   var LABEL = { R: 'Reto', Q: 'Pregunta', D: 'Duelo', T: 'Para todos', J: 'Juntos', M: 'Mímica', H: 'Anécdota', B: 'Trago' };
   G.LABEL = LABEL;
+  /* «Hecho» o «Bebe»: lo que ha pasado con la carta (cuenta para los premios) */
+  function trackHTML(c) {
+    var q = c.it && (c.it.type === 'Q' || c.it.type === 'S'), na = c.A && c.A.noAlc;
+    var amount = na ? G.sorbosTxt(true).replace(' sin alcohol', '') : G.sipsTxt(true);
+    return '<div class="trkb"><button type="button" class="tk ok' + (c.mark === 'ok' ? ' on' : '') + '" data-v="ok">' + ic.check + '<span>' + (q ? 'Contesta' : 'Hecho') + '</span></button>' +
+      '<button type="button" class="tk ko' + (na ? ' na' : '') + (c.mark === 'ko' ? ' on' : '') + '" data-v="ko">' + ic.glass + '<span>Bebe ' + amount + '</span></button></div>';
+  }
   G.cardEl = function (c) {
     var el = document.createElement('article');
     el.className = 'card t-' + (c.theme || 'previa') + ' k-' + (c.kind || 'text') + (c.gold ? ' gold' : '');
-    var right = c.reader ? '<span class="krd">' + (c.readerLabel || 'Lee') + ' ' + G.pill(c.reader) + '</span>' : (c.src ? '<span class="ksrc">' + esc(c.src) + '</span>' : '');
+    var trk = c.track && G.night && G.night.get();
+    var right = c.reader ? '<span class="krd">' + (c.readerLabel || 'Lee') + ' ' + G.pill(c.reader) + '</span>' : (c.src && !(trk && c.timer) ? '<span class="ksrc">' + esc(c.src) + '</span>' : '');
     var head = '<header class="khd"><span class="kic">' + (KIC[c.icon || (c.it && c.it.type) || 'R'] || KIC.R) + '</span><span class="klb">' + esc(c.label || '') + '</span>' + right + '</header>';
     var body = '';
     if (c.kind === 'choice') {
@@ -209,9 +224,20 @@
     } else {
       body = '<div class="cbody"><p class="ctext">' + c.html + '</p></div>';
     }
-    var foot = '<footer class="cft">' + (c.foot ? '<span class="pass">' + c.foot + '</span>' : '<span></span>') + '</footer>';
+    var foot = '<footer class="cft' + (trk ? ' trk' : '') + '">' + (trk ? trackHTML(c) : c.foot ? '<span class="pass">' + c.foot + '</span>' : '<span></span>') + '</footer>';
     el.innerHTML = '<div class="cbg"><span class="cwm">' + (KIC[c.icon || (c.it && c.it.type) || 'R'] || KIC.R) + '</span></div><div class="cin">' + head + body + foot + '</div>';
-    if (c.timer) $('.cft', el).appendChild(timerChip(c.timer));
+    if (c.timer) (trk ? $('.khd', el) : $('.cft', el)).appendChild(timerChip(c.timer));
+    if (trk) $$('.tk', el).forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        var v = b.dataset.v;
+        G.night.mark(c, v, G.sipsN(true));
+        $$('.tk', el).forEach(function (x) { x.classList.toggle('on', x === b); });
+        if (v === 'ok') SFX.good(); else SFX.pop();
+        b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 260 });
+        if (c.onMarked) c.onMarked(v);
+      });
+    });
     if (c.kind === 'choice') $$('.chb', el).forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); SFX.pop(); c.choices[+b.dataset.i].go(); }); });
     if (c.kind === 'trivia') {
       $$('.opt', el).forEach(function (b) {
@@ -226,6 +252,7 @@
           r.className = 'tres ' + (ok ? 'ok' : 'ko');
           if (ok) { SFX.good(); } else SFX.bad();
           if (c.onAnswer) c.onAnswer(ok);
+          if (G.night && G.night.get()) G.night.mark(c, ok ? 'ok' : 'ko', ok ? 0 : G.sipsN(false));
           refit(el);
         });
       });
@@ -260,16 +287,28 @@
     app.innerHTML = '<div class="screen game t-' + o.theme + '">' +
       '<header class="top"><button type="button" class="ib back" aria-label="Volver">' + ic.back + '</button>' +
       '<div class="ttl"><b>' + esc(o.title) + '</b><small>' + (o.sub || '') + '</small></div>' +
+      (o.finish ? '<button type="button" class="ib fin" aria-label="Finalizar y ver premios">' + ic.trophy + '</button>' : '') +
       (o.players === false ? '' : '<button type="button" class="ib ppl" aria-label="Jugadores">' + ic.users + '</button>') +
       (o.gear === false ? '' : '<button type="button" class="ib gear" aria-label="Ajustes del juego">' + ic.gear + '</button>') + '</header>' +
       '<main class="stage"></main><footer class="ctrls"></footer></div>';
     G.setTheme(o.theme);
     var root = $('.screen', app);
+    if (o.finish && G.night) G.night.start(o.mode);
+    function finish() { if (o.onFinish) o.onFinish(); else G.finishNight({ mode: o.mode, title: o.title }); }
+    function exit() {
+      if (o.confirmExit) G.modal({ title: '¿Salir de la partida?', html: o.confirmExit === true ? 'Se perderá cómo va el tablero.' : o.confirmExit, buttons: [{ label: 'Seguir jugando', value: false }, { label: 'Salir', value: true, cls: 'pri' }] }).then(function (v) { if (v) G.home(); });
+      else G.home();
+    }
     $('.back', root).addEventListener('click', function () {
       SFX.tap();
-      if (o.confirmExit) {
-        G.modal({ title: '¿Salir de la partida?', html: 'Se perderá cómo va el tablero.', buttons: [{ label: 'Seguir jugando', value: false }, { label: 'Salir', value: true, cls: 'pri' }] }).then(function (v) { if (v) G.home(); });
-      } else G.home();
+      if (o.finish && G.leaveGame) G.leaveGame(o).then(function (v) { if (v === 'prizes') finish(); else if (v === 'few') exit(); else if (v === 'out') G.home(); });
+      else exit();
+    });
+    if ($('.fin', root)) $('.fin', root).addEventListener('click', function () {
+      SFX.tap();
+      var n = G.night && G.night.get();
+      if (n && !n.cards && !o.onFinish) { G.toast('Jugad alguna carta antes de los premios'); return; }
+      finish();
     });
     if ($('.gear', root)) $('.gear', root).addEventListener('click', function () { SFX.tap(); if (o.onGear) o.onGear(); });
     if ($('.ppl', root)) $('.ppl', root).addEventListener('click', function () { SFX.tap(); G.playersSheet(o.onPlayers); });
@@ -278,6 +317,7 @@
 
   /* ───────── juego de cartas con deslizamiento (derecha = siguiente, izquierda = anterior) ───────── */
   G.deckGame = function (o) {
+    if (o.finish == null) o.finish = true;
     var sh = G.shell(o);
     var deck = document.createElement('div');
     deck.className = 'deck';
@@ -293,6 +333,7 @@
       G.stopTimer();
       var old = cur;
       var el = G.cardEl(card);
+      card.onMarked = function () { setTimeout(function () { if (cur === el && !busy) forward(); }, 420); };
       deck.appendChild(el);
       cur = el;
       refit(el);
@@ -324,6 +365,7 @@
         if (!c) return;
         hist.push(c); if (hist.length > 80) hist.shift();
         pos = hist.length - 1;
+        if (G.night) G.night.seen(c);
         SFX.swipe();
         place(c, 1, fromX);
       } finally { busy = false; }
@@ -335,7 +377,7 @@
       place(hist[pos], -1, fromX);
     }
     ctl.forward = forward; ctl.back = back;
-    ctl.replace = function (card) { hist[pos] = card; SFX.flip(); place(card, 1); };
+    ctl.replace = function (card) { hist[pos] = card; if (G.night) G.night.seen(card); SFX.flip(); place(card, 1); };
     ctl.current = function () { return hist[pos]; };
     ctl.redraw = function () { if (pos >= 0 && hist[pos] && hist[pos].redraw) { hist[pos] = hist[pos].redraw(); place(hist[pos], 1); } };
     ctl.restart = function () { hist.length = 0; pos = -1; forward(); };
@@ -547,7 +589,7 @@
   function profileLine(p, pa) {
     var g = { h: 'Chico', m: 'Chica', x: 'Otro' }[p.g] || '¿?';
     var l = { h: 'le van chicos', m: 'le van chicas', t: 'le va todo' }[p.likes] || 'sin gustos';
-    return g + ' · ' + l + (pa ? ' · pareja de ' + esc(pa.name) : '') + (p.sub ? ' · le va que le dominen' : '');
+    return g + ' · ' + l + (pa ? ' · pareja de ' + esc(pa.name) : '') + (p.noAlc ? ' · sin alcohol' : '') + (p.sub ? ' · le va que le dominen' : '');
   }
   G.profileLine = profileLine;
 
@@ -569,6 +611,7 @@
         '<div class="frow"><span class="fl">Es</span>' + seg('g', [['h', 'Chico'], ['m', 'Chica'], ['x', 'Otro']], d.g) + '</div>' +
         '<div class="frow"><span class="fl">Le gustan</span>' + seg('likes', [['h', 'Chicos'], ['m', 'Chicas'], ['t', 'Ambos']], d.likes) + '</div>' +
         (others.length ? '<div class="frow"><span class="fl">Pareja</span><div class="chips pchips"><button type="button" data-v="" aria-pressed="' + !curPartner + '">Nadie</button>' + others.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="' + (curPartner === o.id) + '" style="--pc:' + o.color + '">' + G.avatar(o, 'xs') + esc(o.name) + '</button>'; }).join('') + '</div></div>' : '') +
+        '<div class="frow"><span class="fl">Bebe alcohol<small>Si no, sus tragos son sorbos sin alcohol</small></span>' + seg('alc', [['si', 'Sí'], ['no', 'No']], d.noAlc ? 'no' : 'si') + '</div>' +
         '<label class="frow tog"><span class="fl">Le va que le dominen<small>Solo así le saldrán cartas en las que le mandan</small></span><span class="sw"><input type="checkbox" class="subin"' + (d.sub ? ' checked' : '') + '><i></i></span></label>' +
         '<div class="fsec"><span class="fl">Ficha</span><div class="toks">' + G.TOKEN_IDS.map(function (t) {
           var owner = rivals.find(function (o) { return o.token === t; });
@@ -583,7 +626,7 @@
       $$('.seg', sh).forEach(function (sg) {
         sg.addEventListener('click', function (e) {
           var b = e.target.closest('button'); if (!b) return;
-          SFX.tap(); d[sg.dataset.f] = b.dataset.v; sg.classList.remove('need');
+          SFX.tap(); if (sg.dataset.f === 'alc') d.noAlc = b.dataset.v === 'no'; else d[sg.dataset.f] = b.dataset.v; sg.classList.remove('need');
           $$('button', sg).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
         });
       });
