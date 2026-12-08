@@ -26,7 +26,7 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 - **Más probable:** a la de tres, todos señalan.
 - **Salseo:** preguntas que lían, con todos los estilos.
 - **¿Qué prefieres?:** votáis a la vez y bebe la minoría (con dos, si no coincidís).
-- **Trivial:** tablero redondo en 3D (como la Oca, con las fichas de cada uno y dado de verdad) con seis radios y seis temas (Geografía, Historia, Ciencia, Deportes, Cine y series, Música). Tiras el dado, eliges casilla, contestas; en las casillas grandes ganas quesitos y con los necesarios (3, 4 o 6) vas al centro a por la pregunta final. Si aciertas sigues; si fallas, bebes.
+- **Trivial:** tablero redondo en 3D (como la Oca, con las fichas de cada uno y dado de verdad) con seis radios y seis temas (Geografía, Historia, Ciencia, Deportes, Cine y series, Música). Tiras el dado, eliges casilla, contestas; en las casillas grandes ganas quesitos y con los necesarios (3, 4 o 6) vas al centro a por la pregunta final. Si aciertas sigues; si fallas, bebes. Hay preguntas de actualidad (series españolas, música y deporte de ahora) y otras difíciles que salen sobre todo en los quesitos y en la pregunta final.
 - **La Bomba:** tema, mecha encendida, tic-tac que se acelera y ¡boom!
 - **Impostor:** se pasa el móvil, todos ven la palabra menos uno (o dos).
 - **Cultura chupística:** sale una categoría y, por turnos y a contrarreloj, cada uno dice algo. Quien se queda en blanco o repite, bebe.
@@ -34,11 +34,10 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 
 **Mesa**
 - **La Oca (3D):** tablero de madera con cámara que se acerca a la ficha de quien tira, dado físico que rueda y rebota por el tablero. Cada jugador mueve **su ficha elegida en 3D** (corona, corazón, chupito, oca…) con su color, que salta casilla a casilla. Reglas clásicas completas (ocas, puentes, posada, dados, pozo, laberinto, cárcel, calavera, meta exacta con rebote) y casillas de reto, trago, duelo, pareja, turbo, cambio y escudo que **cambian cada ronda** según cómo va la partida.
-- **La Botella (3D):** mesa redonda con la botella de cristal girando; verdad o reto alternos, con estilos.
+- **La Botella (3D):** mesa redonda con la botella de cristal girando. En ajustes eliges qué sale al que apunta: verdad o reto, yo nunca, más probable, retos, ¿qué prefieres?, salseo o beso o trago (se alternan sin repetir seguido), con estilos.
 - **La Ruleta:** casillas distintas en Chill, Fiesta, Salseo, +18 y XXX.
 - **Dados locos (3D):** un dado de número y otro de acción en una bandeja de verdad.
 - **Kings Cup:** las cartas rodean la copa del rey y cada número tiene su norma (cascada, tú, yo, suelo, chicos, chicas, cielo, brindis, rima, categorías, yo nunca, preguntas y rey). Quien saca el cuarto rey se bebe la copa. Sin normas que duren toda la partida.
-- **Pirámide:** con baraja española. Cada uno memoriza sus cartas, se levanta la pirámide de abajo arriba (la fila vale de 1 a 5 tragos) y se mandan tragos, con faroles: si alguien dice «¡mentira!», la app comprueba las cartas.
 - **Ruleta rusa:** una bala y seis huecos; cada disparo el riesgo sube. A quien le toca… ¡pimba!, a beber.
 
 **+18**
@@ -75,7 +74,7 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 ## Cómo se juega
 - La primera vez que se abre la app sale una **bienvenida** de cuatro pantallas.
 - El botón **?** del inicio abre la guía: jugadores, cartas, estilos, ajustes, +18, instalarla y reglas de cada juego.
-- Dentro de cada juego, el **?** de la rueda de ajustes (y el botón «Cómo se juega» al elegir estilo) enseña sus reglas.
+- Dentro de cada juego, el **?** de la rueda de ajustes (y el botón «Cómo se juega» al elegir estilo) enseña sus reglas con su dibujo, los pasos numerados y una carta de ejemplo con nombres inventados (en Kings Cup, además, todas las cartas con su norma).
 
 ## Jugadores y cartas inteligentes
 - Al abrir la app sale **¿Quién juega hoy?**: se marcan con un toque los jugadores recientes (con su perfil guardado) o se crea uno nuevo. Al cerrar la app del todo, los jugadores salen de la partida y quedan en recientes (botón del reloj en el inicio).

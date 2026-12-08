@@ -321,3 +321,132 @@ GS.kings = {
     ['¿Qué cantante británica grabó Rolling in the Deep?', 'Adele', 'Amy Winehouse', 'Dua Lipa', 'Rita Ora']
   ]);
 })();
+
+/* ───────── TRIVIAL: actualidad (series, música, deporte de ahora) y preguntas difíciles ───────── */
+(function () {
+  var T = GS.trivial; if (!T) return;
+  var seen = {};
+  function norm(q) { return q.toLowerCase().normalize('NFD').replace(/[̀-ͯ¿?¡!«»“”"’',.]/g, '').replace(/\s+/g, ' ').trim(); }
+  Object.keys(T).forEach(function (k) { T[k].forEach(function (q) { seen[norm(q[0])] = 1; }); });
+  function add(k, list) { T[k] = (T[k] || []).concat(list.filter(function (q) { var n = norm(q[0]); if (seen[n]) return false; seen[n] = 1; return true; })); }
+  add('Cine y series', [
+    ['¿En qué serie aparecen el Profesor, Tokio, Berlín y Nairobi?', 'La casa de papel', 'Élite', 'Vis a vis', 'El Ministerio del Tiempo'],
+    ['¿Cómo se llama el colegio pijo de la serie Élite?', 'Las Encinas', 'San Pablo', 'Los Olivos', 'Santa Ana'],
+    ['¿Cómo se llama la urbanización de La que se avecina?', 'Mirador de Montepinar', 'Desengaño 21', 'Altos del Pinar', 'Residencial Las Rozas'],
+    ['¿En qué calle y número está el edificio de Aquí no hay quien viva?', 'Desengaño 21', 'Montepinar 7', 'Serrano 12', 'Lavapiés 3'],
+    ['¿En qué cárcel de mujeres transcurre Vis a vis?', 'Cruz del Sur', 'Alcatraz', 'Soto del Real', 'Santa Clara'],
+    ['¿Qué actor interpreta al Profesor en La casa de papel?', 'Álvaro Morte', 'Pedro Alonso', 'Jaime Lorente', 'Miguel Herrán'],
+    ['¿Qué actor da vida a Antonio Recio en La que se avecina?', 'Jordi Sánchez', 'José Luis Gil', 'Pablo Chiapella', 'Fernando Tejero'],
+    ['¿Cómo se llama el padre de Los Serrano al que interpreta Antonio Resines?', 'Diego', 'Santiago', 'Fiti', 'Marcos'],
+    ['¿Qué serie de Los Javis cuenta la vida de Cristina Ortiz?', 'Veneno', 'Paquita Salas', 'La Mesías', 'Arde Madrid'],
+    ['¿A qué se dedica Paquita Salas en su serie?', 'Es representante de actores', 'Es cantante', 'Es abogada', 'Es profesora'],
+    ['¿Qué serie española va de operadoras de telefónica en los años 20?', 'Las chicas del cable', 'Velvet', 'Gran Hotel', 'Acacias 38'],
+    ['¿Qué serie trata de un ministerio secreto que viaja en el tiempo para proteger la historia de España?', 'El Ministerio del Tiempo', 'El internado', 'Águila Roja', 'Física o Química'],
+    ['¿Qué serie coreana va de juegos infantiles en los que perder es morir?', 'El juego del calamar', 'Alice in Borderland', 'Kingdom', 'All of Us Are Dead'],
+    ['¿Cómo se llama el pueblo de Stranger Things?', 'Hawkins', 'Derry', 'Riverdale', 'Twin Peaks'],
+    ['¿A qué academia va Miércoles Addams en su serie?', 'Nevermore', 'Hogwarts', 'Rosewood', 'Blackwood'],
+    ['¿Qué familia protagoniza La casa del dragón?', 'Los Targaryen', 'Los Stark', 'Los Lannister', 'Los Baratheon'],
+    ['¿Qué película de J. A. Bayona cuenta el accidente de avión en los Andes?', 'La sociedad de la nieve', 'Lo imposible', 'El orfanato', 'Un monstruo viene a verme'],
+    ['¿Qué actriz interpreta a Barbie en la película de 2023?', 'Margot Robbie', 'Emma Stone', 'Anne Hathaway', 'Florence Pugh'],
+    ['¿Quién presenta El Hormiguero?', 'Pablo Motos', 'David Broncano', 'Jorge Javier Vázquez', 'Andreu Buenafuente'],
+    ['¿Cómo se llama el programa de David Broncano en La 1?', 'La Revuelta', 'La Resistencia', 'Late Motiv', 'Ilustres Ignorantes'],
+    ['¿Cómo se llaman las hormigas de El Hormiguero?', 'Trancas y Barrancas', 'Zipi y Zape', 'Pin y Pon', 'Tico y Tac'],
+    ['¿Qué actor protagoniza Oppenheimer (2023)?', 'Cillian Murphy', 'Matt Damon', 'Robert Downey Jr.', 'Tom Hardy']
+  ]);
+  add('Música', [
+    ['¿Qué cantante española sacó el disco Motomami?', 'Rosalía', 'Aitana', 'Lola Índigo', 'Bad Gyal'],
+    ['¿Con qué canción quedó tercera Chanel en Eurovisión 2022?', 'SloMo', 'Zorra', 'Eaea', 'Ay mamá'],
+    ['¿Quién cantó Zorra en Eurovisión 2024?', 'Nebulossa', 'Chanel', 'Blanca Paloma', 'Rigoberta Bandini'],
+    ['¿Con qué productor argentino hizo Shakira la sesión contra su ex que arrasó en 2023?', 'Bizarrap', 'Tiësto', 'Ovy on the Drums', 'Duki'],
+    ['¿Cómo se llama la canción de Quevedo con Bizarrap que fue número uno mundial?', 'Quédate', 'Columbia', 'Punto G', 'Playa del Inglés'],
+    ['¿Quién sacó el disco Un verano sin ti?', 'Bad Bunny', 'Daddy Yankee', 'Ozuna', 'Rauw Alejandro'],
+    ['¿Cómo se llama la gira de Taylor Swift que batió récords?', 'The Eras Tour', 'Reputation Tour', 'Lover Fest', 'Midnights Tour'],
+    ['¿En qué programa se dio a conocer Aitana?', 'Operación Triunfo', 'La Voz', 'Factor X', 'Got Talent'],
+    ['¿Qué grupo coreano tiene a Jungkook y Jimin?', 'BTS', 'Blackpink', 'EXO', 'Stray Kids'],
+    ['¿Qué artista canta Despechá?', 'Rosalía', 'Karol G', 'Becky G', 'Natti Natasha'],
+    ['¿De qué país es Karol G?', 'Colombia', 'México', 'Puerto Rico', 'Venezuela'],
+    ['¿Quién canta Flowers, la canción más escuchada de 2023?', 'Miley Cyrus', 'Dua Lipa', 'Selena Gomez', 'Ariana Grande']
+  ]);
+  add('Deportes', [
+    ['¿Qué selección ganó la Eurocopa 2024?', 'España', 'Inglaterra', 'Francia', 'Italia'],
+    ['¿Qué jugador del Barça brilló en la Euro 2024 con solo 16 años?', 'Lamine Yamal', 'Pedri', 'Gavi', 'Fermín López'],
+    ['¿Qué selección ganó el Mundial femenino de 2023?', 'España', 'Inglaterra', 'Suecia', 'Estados Unidos'],
+    ['¿Qué tenista español ganó Wimbledon en 2023 y 2024?', 'Carlos Alcaraz', 'Rafa Nadal', 'Pablo Carreño', 'Alejandro Davidovich'],
+    ['¿Qué selección ganó el Mundial de Catar 2022?', 'Argentina', 'Francia', 'Croacia', 'Brasil'],
+    ['¿En qué equipo ficha Mbappé en 2024?', 'Real Madrid', 'Liverpool', 'FC Barcelona', 'Manchester City'],
+    ['¿Qué española ganó el Balón de Oro en 2021 y 2022?', 'Alexia Putellas', 'Aitana Bonmatí', 'Jenni Hermoso', 'Irene Paredes'],
+    ['¿Qué streamer organiza La Velada del Año, con combates de boxeo?', 'Ibai Llanos', 'TheGrefg', 'AuronPlay', 'El Rubius']
+  ]);
+  add('Ciencia', [
+    ['¿Qué empresa creó ChatGPT?', 'OpenAI', 'Google', 'Meta', 'Apple'],
+    ['¿Qué telescopio espacial se lanzó en 2021 para mirar más lejos que el Hubble?', 'James Webb', 'Kepler', 'Spitzer', 'Chandra'],
+    ['¿Cuántos corazones tiene un pulpo?', '3', '1', '2', '8'],
+    ['¿Qué gas hay en mayor cantidad en el aire que respiramos?', 'Nitrógeno', 'Oxígeno', 'Dióxido de carbono', 'Argón']
+  ]);
+  add('España y cultura', [
+    ['¿A qué país se mudaron muchos youtubers españoles, como El Rubius?', 'Andorra', 'Portugal', 'Suiza', 'Mónaco'],
+    ['¿Qué lleva la paella valenciana de verdad?', 'Pollo y conejo', 'Gambas y mejillones', 'Chorizo y cebolla', 'Calamar y sepia'],
+    ['¿En qué pueblo se celebra la Tomatina?', 'Buñol', 'Xàtiva', 'Pamplona', 'Alzira'],
+    ['¿Quién es rey de España desde 2014?', 'Felipe VI', 'Juan Carlos I', 'Alfonso XIII', 'Felipe V']
+  ]);
+
+  /* las difíciles: salen sobre todo en los quesitos y en la pregunta final */
+  GS.trivialHard = {
+    'Geografía': [
+      ['¿Cuál es la capital de Kazajistán?', 'Astaná', 'Almaty', 'Taskent', 'Biskek'],
+      ['¿Qué país tiene más husos horarios, contando sus territorios?', 'Francia', 'Rusia', 'Estados Unidos', 'China'],
+      ['¿Qué río atraviesa más países?', 'Danubio', 'Nilo', 'Rin', 'Amazonas'],
+      ['¿Cuál es la provincia más grande de España?', 'Badajoz', 'Cáceres', 'Ciudad Real', 'Toledo'],
+      ['¿Dónde está el punto más bajo de la tierra firme?', 'Mar Muerto', 'Valle de la Muerte', 'Lago Assal', 'Depresión de Qattara'],
+      ['¿Cuál es la capital de Bután?', 'Timbu', 'Katmandú', 'Daca', 'Naipyidó'],
+      ['¿Qué río cruza Praga?', 'Moldava', 'Danubio', 'Elba', 'Vístula'],
+      ['¿Qué país africano tiene tres capitales?', 'Sudáfrica', 'Nigeria', 'Kenia', 'Egipto'],
+      ['¿Cuál es la capital de Nueva Zelanda?', 'Wellington', 'Auckland', 'Christchurch', 'Queenstown']
+    ],
+    'Historia': [
+      ['¿Qué emperador romano nació en Itálica, cerca de Sevilla?', 'Trajano', 'Nerón', 'Augusto', 'Calígula'],
+      ['¿Cuánto duró en realidad la Guerra de los Cien Años?', '116 años', '100 años', '99 años', '130 años'],
+      ['¿A qué rey llamaban el Deseado?', 'Fernando VII', 'Carlos IV', 'Felipe V', 'Alfonso XII'],
+      ['¿Qué civilización construyó Chichén Itzá?', 'La maya', 'La azteca', 'La inca', 'La olmeca'],
+      ['¿En qué año empezaron a circular los billetes de euro?', '2002', '1999', '2000', '2001'],
+      ['¿Quién fue el primer presidente del Gobierno elegido en las urnas tras Franco?', 'Adolfo Suárez', 'Felipe González', 'Leopoldo Calvo-Sotelo', 'Manuel Fraga'],
+      ['¿En qué año se descubrió la tumba de Tutankamón?', '1922', '1898', '1946', '1911'],
+      ['¿Qué dinastía reinó en España antes que los Borbones?', 'Los Austrias', 'Los Trastámara', 'Los Saboya', 'Los Estuardo']
+    ],
+    'Ciencia': [
+      ['¿Cuál es el elemento más abundante del universo?', 'Hidrógeno', 'Helio', 'Oxígeno', 'Carbono'],
+      ['¿Cuántos cromosomas tiene una célula humana normal?', '46', '23', '44', '48'],
+      ['¿A qué velocidad viaja la luz, más o menos?', '300.000 km/s', '30.000 km/s', '150.000 km/s', '3.000.000 km/s'],
+      ['¿En qué planeta dura más un día que un año?', 'Venus', 'Mercurio', 'Marte', 'Neptuno'],
+      ['¿Cuál es el metal más abundante en la corteza terrestre?', 'Aluminio', 'Hierro', 'Cobre', 'Calcio'],
+      ['¿Quién ganó el Nobel en Física y en Química?', 'Marie Curie', 'Albert Einstein', 'Niels Bohr', 'Linus Pauling'],
+      ['¿Qué órgano produce la insulina?', 'El páncreas', 'El hígado', 'El riñón', 'El bazo'],
+      ['¿Cuál es el hueso más pequeño del cuerpo humano?', 'El estribo', 'El yunque', 'El martillo', 'El coxis']
+    ],
+    'Deportes': [
+      ['¿Cuántos Roland Garros ganó Rafa Nadal?', '14', '12', '13', '15'],
+      ['¿Cuántos jugadores tiene en el campo un equipo de rugby a XV?', '15', '13', '11', '12'],
+      ['¿Cuánto mide exactamente una maratón?', '42,195 km', '42 km', '40 km', '41,5 km'],
+      ['¿Cuántos Tours de Francia seguidos ganó Miguel Induráin?', '5', '4', '6', '3'],
+      ['¿Qué país ha ganado más Mundiales de fútbol masculino?', 'Brasil', 'Alemania', 'Italia', 'Argentina'],
+      ['¿En qué ciudad fueron los Juegos Olímpicos de 2024?', 'París', 'Los Ángeles', 'Tokio', 'Londres'],
+      ['¿Cuántos puntos vale un drop en rugby?', '3', '2', '5', '1']
+    ],
+    'Cine y series': [
+      ['¿Qué película española ganó el Óscar a mejor película extranjera en 2005?', 'Mar adentro', 'Todo sobre mi madre', 'El laberinto del fauno', 'Volver'],
+      ['¿Qué director ha hecho Mujeres al borde de un ataque de nervios?', 'Pedro Almodóvar', 'Alejandro Amenábar', 'Fernando Trueba', 'Icíar Bollaín'],
+      ['¿Qué actor español ganó el Óscar por No es país para viejos?', 'Javier Bardem', 'Antonio Banderas', 'Eduardo Noriega', 'Luis Tosar'],
+      ['¿Cuántas temporadas tuvo Aquí no hay quien viva?', '5', '3', '7', '9'],
+      ['¿En qué ciudad vive Walter White en Breaking Bad?', 'Albuquerque', 'El Paso', 'Phoenix', 'Las Vegas'],
+      ['¿Quién dirigió El laberinto del fauno?', 'Guillermo del Toro', 'Alfonso Cuarón', 'J. A. Bayona', 'Alejandro Amenábar']
+    ],
+    'Música': [
+      ['¿Con qué canción ganó Massiel Eurovisión en 1968?', 'La, la, la', 'Vivo cantando', 'Eres tú', 'Bailar pegados'],
+      ['¿Cuántas sinfonías compuso Beethoven?', '9', '7', '10', '12'],
+      ['¿Cómo se llamaba de verdad Camarón de la Isla?', 'José Monje Cruz', 'José Soto Soto', 'Antonio Flores Ruiz', 'Juan Moneo Lara'],
+      ['¿Qué grupo sacó The Dark Side of the Moon?', 'Pink Floyd', 'Led Zeppelin', 'The Who', 'Genesis'],
+      ['¿De qué país es el grupo ABBA?', 'Suecia', 'Noruega', 'Dinamarca', 'Países Bajos'],
+      ['¿Quién compuso Las cuatro estaciones?', 'Vivaldi', 'Mozart', 'Bach', 'Haydn']
+    ]
+  };
+})();

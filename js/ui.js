@@ -82,8 +82,7 @@
     hot: ['#170610', 'rgba(244,63,94,.40)', 'rgba(168,85,247,.30)'],
     encaso: ['#170808', 'rgba(239,35,60,.42)', 'rgba(255,183,3,.24)'],
     cultura: ['#0a1020', 'rgba(14,165,233,.36)', 'rgba(250,204,21,.26)'],
-    kingscup: ['#140c05', 'rgba(255,201,60,.34)', 'rgba(124,29,63,.40)'],
-    piramide: ['#08111c', 'rgba(29,78,137,.45)', 'rgba(244,180,0,.24)']
+    kingscup: ['#140c05', 'rgba(255,201,60,.34)', 'rgba(124,29,63,.40)']
   };
   G.setTheme = function (t) {
     var th = THEMES[t] || THEMES.home;
@@ -280,6 +279,11 @@
   G.refit = refit;
 
   /* ───────── esqueleto de pantalla de juego ───────── */
+  /* tras salir de un juego, el tablero 3D se cambia por esto: cualquier llamada pendiente se queda quieta y no rompe nada */
+  G.halted = function () {
+    var never = function () { return new Promise(function () {}); };
+    return typeof Proxy === 'function' ? new Proxy({}, { get: function () { return never; } }) : null;
+  };
   G.shell = function (o) {
     G.stopTimer();
     G.closeLayer(true);
@@ -293,6 +297,17 @@
       '<main class="stage"></main><footer class="ctrls"></footer></div>';
     G.setTheme(o.theme);
     var root = $('.screen', app);
+    /* que el título se lea entero: primero se encoge un poco y, si aun así no cabe, pasa a dos líneas */
+    function fitTitle() {
+      var t = $('.ttl', root), b = $('.ttl b', root); if (!b || !root.isConnected) return;
+      t.classList.remove('two'); b.style.fontSize = '';
+      var fs = parseFloat(getComputedStyle(b).fontSize);
+      while (b.scrollWidth > b.clientWidth + 1 && fs > 14) { fs -= 0.5; b.style.fontSize = fs + 'px'; }
+      if (b.scrollWidth > b.clientWidth + 1) { b.style.fontSize = ''; t.classList.add('two'); }
+    }
+    requestAnimationFrame(fitTitle);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
+    window.addEventListener('resize', fitTitle);
     if (o.finish && G.night) G.night.start(o.mode);
     function finish() { if (o.onFinish) o.onFinish(); else G.finishNight({ mode: o.mode, title: o.title }); }
     function exit() {
@@ -613,7 +628,7 @@
         '<div class="pfhead"><span class="pvw">' + G.avatar(d, 'big') + '</span><input class="nin" maxlength="16" placeholder="Nombre" value="' + esc(d.name) + '" autocomplete="off" autocapitalize="words" enterkeyhint="done"></div>' +
         '<div class="frow"><span class="fl">Es</span>' + seg('g', [['h', 'Chico'], ['m', 'Chica'], ['x', 'Otro']], d.g) + '</div>' +
         '<div class="frow"><span class="fl">Le gustan</span>' + seg('likes', [['h', 'Chicos'], ['m', 'Chicas'], ['t', 'Ambos']], d.likes) + '</div>' +
-        (others.length ? '<div class="frow"><span class="fl">Pareja</span><div class="chips pchips"><button type="button" data-v="" aria-pressed="' + !curPartner + '">Nadie</button>' + others.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="' + (curPartner === o.id) + '" style="--pc:' + o.color + '">' + G.avatar(o, 'xs') + esc(o.name) + '</button>'; }).join('') + '</div></div>' : '') +
+        (others.length ? '<div class="fsec"><span class="fl">Pareja<small>Si tiene pareja jugando</small></span><div class="chips pchips"><button type="button" data-v="" aria-pressed="' + !curPartner + '">Nadie</button>' + others.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="' + (curPartner === o.id) + '" style="--pc:' + o.color + '">' + G.avatar(o, 'xs') + esc(o.name) + '</button>'; }).join('') + '</div></div>' : '') +
         '<div class="frow"><span class="fl">Bebe alcohol<small>Si no, sus tragos son sorbos sin alcohol</small></span>' + seg('alc', [['si', 'Sí'], ['no', 'No']], d.noAlc ? 'no' : 'si') + '</div>' +
         '<label class="frow tog"><span class="fl">Le va que le dominen<small>Solo así le saldrán cartas en las que le mandan</small></span><span class="sw"><input type="checkbox" class="subin"' + (d.sub ? ' checked' : '') + '><i></i></span></label>' +
         '<div class="fsec"><span class="fl">Ficha</span><div class="toks">' + G.TOKEN_IDS.map(function (t) {

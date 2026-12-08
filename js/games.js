@@ -185,7 +185,9 @@
     if (!(await G.ensureStyle('botella'))) return;
     var scene = null, list = G.act(), ctx = G.ctxFor('botella', { theme: 'mesa', count: 0, styles: G.stylesOf('botella'), ramp: G.rampOf('botella') }), spinning = false;
     var sh = G.shell({ mode: 'botella', finish: true, title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { ctx.styles = G.stylesOf('botella'); ctx.ramp = G.rampOf('botella'); sh.sub(subLine()); }); }, onPlayers: rebuild });
-    function subLine() { return G.subOf('botella', 'verdad o reto, alternando'); }
+    var KN = { vr: 'verdad o reto', yonunca: 'yo nunca', probable: 'más probable', previa: 'retos', prefieres: 'qué prefieres', salseo: 'salseo', beso: 'beso o trago' };
+    function kinds() { return G.catsOn('botella') || ['vr']; }
+    function subLine() { var k = kinds(); return G.subOf('botella', k.length > 2 ? 'de todo un poco' : k.map(function (x) { return KN[x]; }).join(' y ')); }
     sh.stage.innerHTML = '<div class="g3host"></div>';
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.refresh + 'Girar la botella</button>';
     var host = $('.g3host', sh.stage), btn = $('.go', sh.ctrls);
@@ -207,6 +209,29 @@
       spinning = false; btn.disabled = false;
       if (A) showVR(A);
     });
+    var lastK = null;
+    /* lo que sale al que apunta la botella: se alterna entre lo marcado en ajustes */
+    function botCard(A) {
+      var ks = kinds(), pool = ks.length > 1 ? ks.filter(function (k) { return k !== lastK; }) : ks;
+      var k = pool[Math.floor(Math.random() * pool.length)]; lastK = k;
+      if (k === 'vr') return null;
+      if (k === 'beso') {
+        var c = { kind: 'card', label: 'Beso o trago', icon: 'J', theme: 'pareja', A: A, who: A,
+          html: G.render(BESOS[Math.floor(Math.random() * BESOS.length)], { A: A }), foot: 'Siempre con ganas de los dos. Si no, se bebe y listo.' };
+        c.track = true; return c;
+      }
+      var c2 = null;
+      try { c2 = G.styledDraw(k)(A, Object.assign({}, ctx, { mode: k })); } catch (e) { c2 = null; }
+      return c2;
+    }
+    var BESOS = [
+      '{A}, elige a quien quieras y dale un beso en la mejilla. Si no te atreves, bebe {S}.',
+      '{A}, un beso a la persona que tengas a tu derecha, donde los dos queráis (mejilla vale). O bebes {S}.',
+      '{A}, elige a alguien y dadle un pico. Si alguno de los dos no quiere, bebéis {S} cada uno.',
+      '{A}, beso en la mano a quien elijas, en plan caballero. O bebe {S}.',
+      '{A}, abrazo de oso de diez segundos a quien elijas. O bebe {S}.',
+      '{A}, beso en la frente a la persona que menos te esperas. O bebe {S}.'
+    ];
     function showVR(A) {
       ctx.count++;
       var sheet = G.sheet('<div class="cardslot"></div><div class="acts"><button type="button" class="btn pri ok">Seguir</button></div>', { cls: 'cards' });
@@ -217,7 +242,7 @@
         card.onMarked = function () { setTimeout(function () { if (sheet.isConnected) { G.stopTimer(); G.closeLayer(); } }, 450); };
         var el = G.cardEl(card); slot.appendChild(el); G.refit(el);
       }
-      put(G.vrChoice(A, ctx, null, function (card) { SFX.flip(); put(card); }));
+      put(botCard(A) || G.vrChoice(A, ctx, null, function (card) { SFX.flip(); put(card); }));
       $('.ok', sheet).addEventListener('click', function () { SFX.tap(); G.stopTimer(); G.closeLayer(); });
     }
     G.onLeave = function () { if (scene) scene.dispose(); scene = null; };

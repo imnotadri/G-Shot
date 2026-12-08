@@ -292,6 +292,7 @@
     /* montar el tablero 3D */
     var ld = G.loader(host, 'Montando el tablero…');
     G.load3D().then(async function (G3D) {
+      if (over) return;
       if (!G3D.supported()) throw new Error('sin webgl');
       board = G3D.createOcaBoard(host, { icons: ICONS, count: list.length, onHit: function (k) { SFX.clack(k); } });
       deal();
@@ -300,14 +301,16 @@
       board.overview(true);
       ld.done();
       await G.wait(700);
+      if (over) return;
       turn = rnd(list.length);
       G.toast('Empieza ' + cur().p.name);
       startTurn();
     }).catch(function (err) {
       ld.done();
+      if (over) return;
       host.innerHTML = '<p class="nowebgl">No se pudo cargar el tablero 3D en este navegador.</p>';
       console.error(err);
     });
-    G.onLeave = function () { over = true; if (board) board.dispose(); board = null; };
+    G.onLeave = function () { over = true; if (board) board.dispose(); board = G.halted(); };
   }
 })();

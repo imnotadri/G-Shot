@@ -34,6 +34,7 @@
     trivial: function () {
       var out = [];
       Object.keys(GS.trivial).forEach(function (cat) { GS.trivial[cat].forEach(function (q) { out.push(P(q[0], { type: 'X', kind: 'trivia', cats: [cat], q: q, topic: cat, min: 0 })); }); });
+      Object.keys(GS.trivialHard || {}).forEach(function (cat) { GS.trivialHard[cat].forEach(function (q) { out.push(P(q[0], { type: 'X', kind: 'trivia', cats: [cat], q: q, topic: cat + ' · difícil', min: 0 })); }); });
       return out;
     },
     sutil: function () { return GS.sutil.map(function (r) { return P(r, { heat: 1 }); }); },
@@ -75,7 +76,7 @@
     bomba: { tab: 'fiesta', title: 'La Bomba', sub: 'Que no te explote', theme: 'bomba', min: 2, events: false },
     impostor: { tab: 'fiesta', title: 'Impostor', sub: 'Uno no sabe la palabra', theme: 'impostor', min: 3, events: false },
     oca: { tab: 'mesa', title: 'La Oca', sub: 'De oca a oca y bebo porque me toca', theme: 'mesa', min: 2, banner: true, styles: ST6 },
-    botella: { tab: 'mesa', title: 'La Botella', sub: 'Verdad o reto girando', theme: 'mesa', min: 2, styles: ST5, events: false },
+    botella: { tab: 'mesa', title: 'La Botella', sub: 'Gira y al que apunte, le toca', theme: 'mesa', min: 2, styles: ST5, events: false, cats: [['vr', 'Verdad o reto'], ['yonunca', 'Yo nunca'], ['probable', 'Más probable'], ['previa', 'Retos'], ['prefieres', 'Qué prefieres'], ['salseo', 'Salseo'], ['beso', 'Beso o trago']], offCats: ['prefieres', 'salseo', 'beso'] },
     ruleta: { tab: 'mesa', title: 'La Ruleta', sub: 'Gira y cumple', theme: 'mesa', min: 1, styles: ST6, events: false },
     dados: { tab: 'mesa', title: 'Dados locos', sub: 'Tira y que decida el dado', theme: 'mesa', min: 1, styles: ST5, events: false },
     rusa: { tab: 'mesa', title: 'Ruleta rusa', sub: 'Una bala, seis huecos', theme: 'rusa', min: 2, banner: true, events: false },
@@ -91,7 +92,7 @@
   function catsOn(mode) {
     var M = MODES[mode], cfg = G.cfg(mode);
     if (!M.cats) return null;
-    if (!cfg.off) cfg.off = (M.hotCats || []).slice();
+    if (!cfg.off) cfg.off = (M.hotCats || []).concat(M.offCats || []);
     var on = M.cats.map(function (c) { return c[0]; }).filter(function (c) { return cfg.off.indexOf(c) < 0; });
     if (M.hotCats && !S.adult) on = on.filter(function (c) { return M.hotCats.indexOf(c) < 0; });
     return on.length ? on : [M.cats[0][0]];

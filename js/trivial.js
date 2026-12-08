@@ -117,13 +117,14 @@
     var ld = G.loader(wrapEl, 'Montando el tablero…');
     try {
       var G3D = await G.load3D();
+      if (!sh.root.isConnected) return;
       if (!G3D.supported() || !G3D.createTrivialBoard) throw new Error('sin 3D');
       var nodes = {}; Object.keys(N).forEach(function (k) { nodes[k] = N[k].xy; });
       b3 = G3D.createTrivialBoard(wrapEl, { nodes: nodes, onHit: function (k) { SFX.clack && SFX.clack(k); } });
       await b3.setSVG(boardSVG(N, true));
       players.forEach(function (p) { b3.addPawn(p, pos[p.id]); });
       wrapEl.classList.add('is3d'); $('.tvdie', sh.stage).style.display = 'none'; G.trivialBoard = b3; G.trivialNodes = N;
-      G.onLeave = function () { try { b3.dispose(); } catch (e) {} };
+      G.onLeave = function () { try { b3.dispose(); } catch (e) {} b3 = G.halted(); };
     } catch (e) {
       b3 = null;
       wrapEl.insertAdjacentHTML('beforeend', boardSVG(N));
@@ -204,7 +205,12 @@
       }
       ask(n.cat, n.hq ? 'hq' : 'normal');
     }
-    function question(cat) {
+    var hard = CATS.map(function (c) { return ((GS.trivialHard || {})[c] || []).slice(); });
+    function question(cat, kind) {
+      /* en los quesitos y en la final, más difícil */
+      var ph = kind === 'final' ? 0.75 : kind === 'hq' ? 0.45 : kind === 'hub' ? 0.3 : 0.1;
+      var hl = hard[cat].filter(function (q) { return !used[q[0]]; });
+      if (hl.length && Math.random() < ph) { var hq = pick(hl); used[hq[0]] = 1; var ho = shuffle(hq.slice(1)); return { q: hq[0], opts: ho, ok: ho.indexOf(hq[1]), hard: true }; }
       var list = pool[cat], free = list.filter(function (q) { return !used[q[0]]; });
       if (!free.length) { list.forEach(function (q) { delete used[q[0]]; }); free = list; }
       var q = pick(free); used[q[0]] = 1;
@@ -212,8 +218,8 @@
       return { q: q[0], opts: opt, ok: opt.indexOf(q[1]) };
     }
     function ask(cat, kind) {
-      var Q = question(cat);
-      var c = { kind: 'trivia', label: kind === 'final' ? 'Pregunta final' : kind === 'hq' ? 'Quesito' : 'Pregunta', icon: 'T', theme: 'trivial', A: A, reader: A, q: Q.q, opts: Q.opts, ok: Q.ok, foot: '' };
+      var Q = question(cat, kind);
+      var c = { kind: 'trivia', label: (kind === 'final' ? 'Pregunta final' : kind === 'hq' ? 'Quesito' : 'Pregunta') + (Q.hard ? ' · difícil' : ''), icon: 'T', theme: 'trivial', A: A, reader: A, q: Q.q, opts: Q.opts, ok: Q.ok, foot: '' };
       var res = null;
       c.onAnswer = function (ok) { res = ok; (ok ? stats.ok : stats.ko)[A.id] = ((ok ? stats.ok : stats.ko)[A.id] || 0) + 1; setTimeout(function () { $('.tvgo', sheet).disabled = false; }, 250); };
       var sheet = G.sheet('<div class="tvqh" style="--qc:' + COL[cat] + '"><span class="tvqc"></span><b>' + esc(CATS[cat]) + '</b>' + (kind === 'hq' && wedges[A.id].indexOf(cat) < 0 ? '<small>¡Acierta y te llevas el quesito!</small>' : kind === 'final' ? '<small>Acierta y ganas la partida</small>' : '') + '</div><div class="cardslot"></div><div class="acts"><button type="button" class="btn pri tvgo" disabled>Seguir</button></div>', { cls: 'cards tvq', onClose: function () { after(cat, kind, res); } });

@@ -62,9 +62,9 @@
       legend: true
     },
     botella: {
-      p: 'Gira la botella y a quien apunte, verdad o reto.',
-      steps: ['Toca «Girar la botella».', 'Le toca a quien señale el cuello de la botella.', 'Elige verdad o reto; la próxima vez le toca lo contrario.'],
-      tips: []
+      p: 'Gira la botella y a quien apunte, le toca. Tú eliges qué sale.',
+      steps: ['En la rueda de ajustes marca qué queréis que salga: verdad o reto, yo nunca, más probable, retos, qué prefieres, salseo o beso o trago.', 'Toca «Girar la botella». Le toca a quien señale el cuello.', 'Sale una de las cosas que hayáis marcado, sin repetir la misma dos veces seguidas.', 'Si no lo cumple, bebe lo que pone abajo.'],
+      tips: ['Con «Verdad o reto», la próxima vez le toca lo contrario de lo que eligió.']
     },
     ruleta: {
       p: 'Gira la ruleta y cumple lo que salga.',
@@ -108,7 +108,7 @@
   };
   HELP.kingscup = {
     p: 'La copa del rey: las cartas rodean la copa y cada número tiene su norma. Quien saque el cuarto rey se bebe la copa.',
-    steps: ['As: cascada, todos bebéis en cadena.', '2: tú (eliges quién bebe). 3: yo (bebes). 4: suelo. 5: chicos. 6: chicas. 7: cielo.', '8: brindis con quien elijas. 9: rimas. 10: categorías.', 'J: yo nunca. Q: preguntas (contesta con otra pregunta). K: echa un chorrito en la copa del rey.'],
+    steps: ['Por turnos, toca «Robar carta»: sale una de las que rodean la copa.', 'Cada carta tiene su norma (las tienes aquí abajo) y se cumple en el momento.', 'Los tres primeros reyes echan un chorrito en la copa del rey.', 'Quien saque el cuarto rey, se bebe la copa. Y se acaba la partida.'],
     tips: ['Las normas se cumplen en el momento: nada de normas que duran toda la partida.', 'Si quien saca el cuarto rey no bebe alcohol, elige quién se bebe la copa.']
   };
   HELP.conoces = {
@@ -136,11 +136,49 @@
     steps: ['Elige los estilos que queráis (y si va subiendo).', 'Pasa cartas como siempre. Cuando cambia de juego, sale un cartel avisando.', 'Finalizar cuando queráis para los premios.'],
     tips: ['Si no marcáis Salseo, no salen rondas de salseo.']
   };
-  HELP.piramide = {
-    p: 'Con baraja española. Cada uno memoriza sus cartas y luego se levanta la pirámide: cuando sale un número que tienes (o eso dices), mandas tragos.',
-    steps: ['Pasad el móvil: cada uno ve sus cartas unos segundos y se las aprende.', 'Se levantan las cartas de abajo arriba. La fila 1 vale 1 trago, la fila 5 vale 5.', 'Si sale un número que tienes, toca «Mandar tragos» y elige a quién. Puedes ir de farol.', 'Si te dicen «¡mentira!», la app mira tus cartas: si la tenías, bebe el doble quien dudó; si no, bebes tú el doble.', 'Al final, cada uno dice sus cartas de memoria: por cada fallo, bebe.'],
-    tips: ['Con muchos jugadores se reparten menos cartas para que haya pirámide para todos.']
+
+  /* un ejemplo de carta por juego (nombres inventados) */
+  var EX = {
+    mezcla: ['Reto', '[Nerea], imita a [Dani] hasta que alguien adivine a quién imitas.', 'Si no, bebe 2 tragos'],
+    auto: ['¡Cambio de juego!', 'Ahora toca «Yo nunca». 5 cartas de esto y cambiamos.', ''],
+    previa: ['Duelo', '[Hugo] contra [Irene]: piedra, papel o tijera al mejor de tres.', 'Quien pierda, bebe 2 tragos'],
+    yonunca: ['Yo nunca', 'Yo nunca he dicho «te quiero» por mensaje antes que en persona.', 'Quien lo haya hecho, bebe 1 trago'],
+    verdad: ['Verdad', '[Vega], ¿qué es lo más vergonzoso que has buscado en internet?', 'Si no contestas, bebe 2 tragos'],
+    probable: ['Más probable', '¿Quién es más probable que acabe la noche cantando en un karaoke?', 'El más señalado bebe 2 tragos'],
+    salseo: ['Salseo', '[Leo], ¿con quién de aquí te irías de viaje una semana sin dudar?', 'Si no contestas, bebe 3 tragos'],
+    prefieres: ['¿Qué prefieres?', 'Saber siempre cuándo te mienten o que nadie sepa cuándo mientes tú.', 'Votad a la vez. La minoría bebe'],
+    trivial: ['Quesito', '¿Qué río pasa por Sevilla? Guadalquivir · Guadiana · Tajo · Segura', 'Acierta y te llevas el quesito'],
+    cultura: ['Cultura chupística', 'Marcas de coche. Por turnos y en 6 segundos: Seat, Toyota, Kia…', 'Quien se quede en blanco, bebe'],
+    bomba: ['La Bomba', 'Tema: cosas que hay en una playa. Di una y pasa el móvil, ¡rápido!', 'A quien le explote, bebe'],
+    impostor: ['Impostor', 'Todos ven «Pizza» menos uno, que ve «Eres el impostor».', 'Votad quién es'],
+    encaso: ['Acción', '[Irene], habla con acento argentino hasta tu próximo turno.', 'Cúmplela y te la quedas'],
+    oca: ['Casilla de reto', '[Dani] cae en un reto: baila 10 segundos sin música.', 'Si no, bebe 2 tragos'],
+    botella: ['La botella apunta a…', '[Vega]: ¿verdad o reto?', 'O yo nunca, más probable… lo que marquéis'],
+    ruleta: ['Ruleta', 'Ha caído en «Reparte 3»: [Hugo] reparte 3 tragos como quiera.', ''],
+    dados: ['Dados', 'Blanco: 4 · Rojo: «Reparte». [Leo] reparte 4 tragos.', ''],
+    rusa: ['¡Pimba!', 'Le ha tocado la bala a [Nerea]: bebe 3 tragos.', 'Se recarga y sigue la ronda'],
+    pareja: ['Picante', '[Hugo], dale a [Vega] un beso donde más le guste.', 'O bebe 3 tragos'],
+    conoces: ['Pregunta', '¿Qué pediría [Irene] en un restaurante italiano? Pizza · Pasta · Risotto · Ensalada', '[Dani] adivina lo que ha contestado'],
+    cuerpo: ['Ruleta del cuerpo', '[Leo]: besa el cuello de [Nerea] durante 15 segundos.', 'Si te rajas, bebe o quítate una prenda'],
+    vapareja: ['Atrevimiento', '[Vega], dale a [Hugo] un masaje de hombros de un minuto.', 'Si no, bebe 2 tragos'],
+    contrarreloj: ['Reto · 30 segundos', '[Dani], hazle reír a [Irene] sin tocarle.', '¿Lo consigue a tiempo?'],
+    sutil: ['Pregunta', '[Nerea], ¿qué es lo primero que te fijas en alguien?', 'Si no, bebe 2 tragos'],
+    guarreo: ['Reto', '[Leo], susúrrale al oído a [Vega] algo que te gustaría hacerle.', 'Si no, bebe 3 tragos'],
+    xxx: ['Reto', '[Hugo], con los ojos vendados, adivina qué parte del cuerpo de [Irene] estás besando.', 'Si no, bebe 4 tragos'],
+    bestia: ['Pregunta', '[Dani], ¿cuál es tu fantasía pendiente?', 'Si no, bebe 4 tragos'],
+    dadopicante: ['Dados', 'Besa · Cuello · Despacio', 'Con cronómetro'],
+    kingscup: ['10 · Categorías', '[Irene] empieza: «Cosas que hay en una nevera». Por turnos, sin repetir.', 'Quien falle, bebe 2 tragos']
   };
+  function exHTML(mode) {
+    var e = EX[mode]; if (!e) return '';
+    var txt = esc(e[1]).replace(/\[([^\]]+)\]/g, '<b class="hn">$1</b>');
+    return '<div class="hlexw"><span class="hlext">' + G.ic.cards + 'Así es una carta</span><div class="hlex m-' + mode + '"><span class="hlexk">' + esc(e[0]) + '</span><p>' + txt + '</p>' + (e[2] ? '<small>' + esc(e[2]).replace(/\[([^\]]+)\]/g, '$1') + '</small>' : '') + '</div></div>';
+  }
+  function kingsHTML() {
+    if (!GS.kings || !G.pokerSVG) return '';
+    var R = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], su = 'hscd';
+    return '<div class="hlexw"><span class="hlext">' + G.ic.cards + 'Qué hace cada carta</span><div class="hlkc">' + R.map(function (r, i) { return '<div class="hlk">' + G.pokerSVG(r, su[i % 4]) + '<b>' + esc(GS.kings[r][0]) + '</b></div>'; }).join('') + '</div></div>';
+  }
   var HOT_STEPS = ['Las cartas son para quien sale arriba y con quien le toca según los perfiles.', 'Lo sexual siempre es entre dos: quien tiene pareja, solo con su pareja. Nada de tríos.', 'Solo salen cartas con lo que hayáis marcado que tenéis a mano.', 'Todo se puede pasar bebiendo.'];
   G.HELP = HELP;
 
@@ -149,9 +187,11 @@
     var M = G.MODES[mode] || { title: '' }, h = HELP[mode] || { p: '' };
     var steps = h.hot ? HOT_STEPS : (h.steps || []);
     return new Promise(function (res) {
-      var html = '<div class="hlhead"><span class="hlart">' + (window.GA ? GA.get(mode) : '') + '</span><div><small>Cómo se juega</small><h2>' + esc(M.title) + '</h2></div></div>' +
+      var pills = '<div class="hlpills"><span>' + G.ic.users + (M.min ? M.min + '+ jugadores' : 'Para todos') + '</span>' + (M.hot || M.tab === 'hot' ? '<span class="hot">' + G.ic.heart + 'Solo +18</span>' : '') + '<span>' + G.ic.gear + 'Se ajusta en la rueda</span></div>';
+      var html = '<div class="hlhead"><span class="hlart">' + (window.GA ? GA.get(mode) : '') + '</span><div><small>Cómo se juega</small><h2>' + esc(M.title) + '</h2></div></div>' + pills +
         '<p class="hlp">' + esc(h.p) + '</p>' +
         (steps.length ? '<ol class="hlsteps">' + steps.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ol>' : '') +
+        (mode === 'kingscup' ? kingsHTML() : exHTML(mode)) +
         (h.tips && h.tips.length ? h.tips.map(function (t) { return '<p class="hltip">' + G.ic.info + '<span>' + esc(t) + '</span></p>'; }).join('') : '') +
         '<div class="acts">' + (h.legend && G.ocaLegend ? '<button type="button" class="btn ghostb leg">' + G.ic.map + 'Casillas</button>' : '') + '<button type="button" class="btn pri ok">Entendido</button></div>';
       var done = false;
@@ -174,7 +214,7 @@
     ['home', 'Instalarla', ['En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». Funciona sin conexión.', 'Suena aunque el móvil esté en silencio y la pantalla no se apaga mientras jugáis.']],
     ['info', 'Con cabeza', ['Nadie está obligado a nada: todo se puede pasar bebiendo… o con agua.', 'Bebed agua entre ronda y ronda y que nadie conduzca después.']]
   ];
-  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
+  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
   G.guide = function () {
     var secs = GUIDE.concat([['play', 'Reglas de cada juego', null]]);
     var html = '<h2 class="stitle">' + G.ic.help + 'Cómo se juega</h2>' +

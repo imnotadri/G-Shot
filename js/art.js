@@ -68,12 +68,12 @@
         '<path d="M36 50l6 16M60 38v24" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/>');
     },
     salseo: function () {
-      return wrap(lg('t', 10, 20, 80, 90, [[0, '#5ee7c8'], [1, '#0f9e7f']]) + lg('k', 60, 10, 110, 60, [[0, '#ffb3c9'], [1, '#ff2e63']]),
+      return wrap(lg('t', 10, 20, 80, 90, [[0, '#5ee7c8'], [1, '#0f9e7f']]) + lg('k', 60, 10, 110, 60, [[0, '#ffb3c9'], [1, '#ff2e63']]) + lg('f', 0, 58, 0, 104, [[0, '#ffd166'], [.5, '#ff8a00'], [1, '#e2283b']]),
         shadow(58, 106, 40, 6) +
         '<path d="M10 46c0-14 12-24 30-24h14c18 0 30 10 30 24s-12 24-30 24h-8L26 86l4-16c-12-3-20-12-20-24Z" fill="url(#t)"/><path d="M18 40c3-7 10-11 20-11" stroke="#fff" stroke-opacity=".5" stroke-width="3.5" stroke-linecap="round"/>' +
         '<circle cx="32" cy="47" r="5" fill="#fff"/><circle cx="47" cy="47" r="5" fill="#fff"/><circle cx="62" cy="47" r="5" fill="#fff"/>' +
         '<path d="M70 14c0-6 5-10 11-10h16c6 0 11 4 11 10v10c0 6-5 10-11 10h-2l1 8-9-8h-5c-6 0-11-4-11-10Z" fill="url(#k)"/><path d="M89 10v11" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><circle cx="89" cy="28" r="2.6" fill="#fff"/>' +
-        '<path d="M84 72c4 6 4 13 0 19 7-2 12-7 12-14 0-6-5-10-7-14 0 4-2 7-5 9Z" fill="#ff8a00"/>');
+        '<path d="M92 58c10 12 16 20 16 30a16 16 0 0 1-32 0c0-7 4-12 8-16 0 5 2 9 6 10-2-9 0-17 2-24Z" fill="url(#f)"/><path d="M92 82c4 5 7 8 7 12a7 7 0 0 1-14 0c0-3 2-5 3-6 0 2 1 4 3 4-1-4 0-7 1-10Z" fill="#fff1a8"/>');
     },
     prefieres: function () {
       return wrap(lg('a', 10, 20, 60, 100, [[0, '#ff7ab6'], [1, '#db2777']]) + lg('b', 60, 20, 110, 100, [[0, '#67e8f9'], [1, '#0891b2']]),
@@ -189,72 +189,109 @@
         '<path d="M100 88c6 0 10 4 10 8 0 5-4 8-8 8" stroke="#dc2626" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M100 104l6-3-1 6z" fill="#dc2626"/>');
     },
     encaso: function () {
-      return wrap(lg('r', 0, 12, 0, 108, [[0, '#ff5a5f'], [1, '#a50f25']]) + lg('g', 30, 28, 92, 92, [[0, '#ffffff', .6], [.45, '#ffffff', .06], [1, '#ffffff', .22]]) + lg('k', 0, 0, 0, 1, [[0, '#ffe08a'], [1, '#f59e0b']]),
-        shadow(60, 108, 40, 6) +
-        '<rect x="20" y="12" width="80" height="92" rx="13" fill="url(#r)"/><rect x="20" y="12" width="80" height="10" rx="5" fill="#fff" opacity=".18"/>' +
-        '<rect x="30" y="28" width="60" height="66" rx="7" fill="#2a0710"/>' +
-        '<g transform="rotate(-12 50 62)"><rect x="38" y="42" width="24" height="34" rx="4" fill="url(#k)"/><path d="M50 52l5 7-5 7-5-7Z" fill="#a50f25"/></g>' +
-        '<g transform="rotate(10 68 62)"><rect x="56" y="44" width="24" height="34" rx="4" fill="#fff"/><path d="M68 54c-3-4-8-1-6 3l6 6 6-6c2-4-3-7-6-3Z" fill="#ff2e63"/></g>' +
-        '<rect x="30" y="28" width="60" height="66" rx="7" fill="url(#g)"/>' +
-        '<path d="M61 60l11-12M61 60l-14 7M61 60l4 15M61 60l-6-14" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>' +
-        '<rect x="38" y="15" width="44" height="7" rx="3.5" fill="#fff" opacity=".92"/>' +
-        '<g transform="rotate(32 98 84)"><rect x="95" y="70" width="6" height="34" rx="3" fill="#8b5a2b"/><rect x="87" y="63" width="22" height="11" rx="3" fill="#d9dde6"/><rect x="87" y="63" width="22" height="4" rx="2" fill="#fff" opacity=".6"/></g>');
+      return wrap(lg('r', 0, 10, 0, 108, [[0, '#ff6a6f'], [.5, '#e2283b'], [1, '#8f0c1f']]) + lg('rs', 20, 0, 100, 0, [[0, '#000', .25], [.12, '#000', 0], [.88, '#000', 0], [1, '#000', .3]]) + lg('g', 30, 26, 92, 96, [[0, '#ffffff', .55], [.4, '#ffffff', .05], [.6, '#ffffff', .02], [1, '#ffffff', .25]]) + lg('k', 0, 40, 0, 80, [[0, '#ffe7a3'], [1, '#f59e0b']]) + lg('w', 0, 40, 0, 80, [[0, '#ffffff'], [1, '#e9e4f0']]) + lg('h', 0, 60, 0, 76, [[0, '#f1f4f9'], [1, '#9aa3b5']]) + lg('hw', 0, 0, 1, 0, [[0, '#a8743f'], [1, '#6b4320']]),
+        shadow(60, 108, 42, 6) +
+        '<rect x="18" y="10" width="84" height="94" rx="14" fill="url(#r)"/><rect x="18" y="10" width="84" height="94" rx="14" fill="url(#rs)"/>' +
+        '<path d="M24 22c0-5 4-8 9-8h52" stroke="#fff" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '<rect x="28" y="26" width="64" height="70" rx="8" fill="#3a0812"/><rect x="28" y="26" width="64" height="70" rx="8" fill="none" stroke="#5c0d1c" stroke-width="3"/>' +
+        '<g transform="rotate(-13 48 64)"><rect x="35" y="44" width="26" height="37" rx="4.5" fill="url(#k)"/><rect x="38" y="47" width="20" height="31" rx="3" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/><path d="M48 54l5.5 7.5L48 69l-5.5-7.5Z" fill="#c2185b"/></g>' +
+        '<g transform="rotate(11 72 64)"><rect x="59" y="45" width="26" height="37" rx="4.5" fill="url(#w)"/><rect x="62" y="48" width="20" height="31" rx="3" fill="none" stroke="#ff2e63" stroke-opacity=".35" stroke-width="1.2"/><path d="M72 58c-3.4-4.6-9.5-1.6-7.4 3.4L72 69l7.4-7.6c2.1-5-4-8-7.4-3.4Z" fill="#ff2e63"/></g>' +
+        '<rect x="28" y="26" width="64" height="70" rx="8" fill="url(#g)"/>' +
+        '<path d="M32 34l12-6M32 42l20-14" stroke="#fff" stroke-opacity=".35" stroke-width="2.4" stroke-linecap="round"/>' +
+        '<path d="M66 60l12-13M66 60l-15 6M66 60l5 16M66 60l-5-15M66 60l14 5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".95"/><circle cx="66" cy="60" r="2.4" fill="#fff"/>' +
+        '<rect x="40" y="14" width="40" height="7" rx="3.5" fill="#fff" opacity=".9"/><rect x="44" y="16.3" width="22" height="2.4" rx="1.2" fill="#e2283b" opacity=".55"/>' +
+        '<g transform="rotate(36 96 86)"><rect x="93" y="72" width="7" height="34" rx="3.5" fill="url(#hw)"/><rect x="85" y="63" width="23" height="12" rx="3.5" fill="url(#h)"/><rect x="85" y="63" width="23" height="4" rx="2" fill="#fff" opacity=".7"/></g>');
     },
     cultura: function () {
-      return wrap(lg('p', 0, 30, 0, 100, [[0, '#60a5fa'], [1, '#1d4ed8']]) + lg('q', 0, 30, 0, 100, [[0, '#a78bfa'], [1, '#6d28d9']]) + lg('s', 0, 52, 0, 104, [[0, '#ffffff', .9], [1, '#dbeafe', .7]]),
-        shadow(60, 108, 44, 6) +
-        '<path d="M10 38c16-7 34-7 50 3v58c-16-10-34-10-50-3Z" fill="url(#p)"/><path d="M110 38c-16-7-34-7-50 3v58c16-10 34-10 50-3Z" fill="url(#q)"/>' +
-        '<path d="M16 42c13-5 27-5 40 2v50c-13-7-27-7-40-2Z" fill="#fff" opacity=".9"/><path d="M104 42c-13-5-27-5-40 2v50c13-7 27-7 40-2Z" fill="#fff" opacity=".9"/>' +
-        '<path d="M22 52c9-3 18-3 27 1M22 61c9-3 18-3 27 1M71 53c9-4 18-4 27-1M71 62c9-4 18-4 27-1" stroke="#93c5fd" stroke-width="2.4" stroke-linecap="round"/>' +
-        '<path d="M46 58h28l-4.5 42h-19Z" fill="url(#s)" stroke="#fff" stroke-width="2"/><path d="M48.4 74h23.2l-2.6 24H51Z" fill="#ffb703"/><path d="M51 62v30" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>' +
-        '<circle cx="60" cy="22" r="13" fill="#ffc93c"/><text x="60" y="29" text-anchor="middle" font-size="20" font-weight="900" fill="#7c2d12" font-family="Arial, sans-serif">?</text>');
+      return wrap(lg('gl', 36, 0, 84, 0, [[0, '#ffffff', .55], [.25, '#ffffff', .18], [.7, '#ffffff', .08], [1, '#ffffff', .4]]) + lg('lq', 0, 62, 0, 104, [[0, '#ffd166'], [1, '#f08c00']]) + lg('cap', 24, 20, 96, 44, [[0, '#3b3f6b'], [1, '#14162e']]) + lg('cb', 0, 34, 0, 50, [[0, '#25284a'], [1, '#0d0e1f']]) + lg('ts', 0, 34, 0, 60, [[0, '#ffe27a'], [1, '#e0a100']]),
+        shadow(60, 108, 34, 6) +
+        '<path d="M34 46h52l-6.5 56c-.4 3.6-3.4 6-7 6H47.5c-3.6 0-6.6-2.4-7-6Z" fill="url(#gl)" stroke="#fff" stroke-opacity=".85" stroke-width="2.4" stroke-linejoin="round"/>' +
+        '<path d="M37.8 64h44.4l-4.5 37.5c-.3 2.4-2.3 4-4.7 4H47c-2.4 0-4.4-1.6-4.7-4Z" fill="url(#lq)"/><ellipse cx="60" cy="64" rx="22.2" ry="3.2" fill="#ffe8a8"/>' +
+        '<circle cx="52" cy="80" r="2" fill="#fff" opacity=".7"/><circle cx="66" cy="90" r="1.6" fill="#fff" opacity=".6"/><circle cx="58" cy="96" r="1.3" fill="#fff" opacity=".6"/>' +
+        '<path d="M41 52l4 48" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".75"/>' +
+        '<path d="M42 34v12c0 3 8 6 18 6s18-3 18-6V34Z" fill="url(#cb)"/>' +
+        '<path d="M60 16 98 30 60 44 22 30Z" fill="url(#cap)" stroke="#4b5090" stroke-width="1.4" stroke-linejoin="round"/><path d="M30 30 60 19.5" stroke="#fff" stroke-opacity=".3" stroke-width="2" stroke-linecap="round"/>' +
+        '<circle cx="60" cy="30" r="3" fill="url(#ts)"/><path d="M60 30 88 36v14" stroke="url(#ts)" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M84.5 50h7l1.5 11h-10Z" fill="url(#ts)"/>' +
+        '<path d="M103 52l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#ffe27a"/><path d="M15 60l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff" opacity=".85"/>');
     },
     kingscup: function () {
-      return wrap(lg('g', 30, 40, 90, 100, [[0, '#fff3b0'], [.5, '#ffc93c'], [1, '#c98a10']]),
-        shadow(60, 110, 44, 6) +
-        '<g transform="rotate(-26 60 96)"><rect x="18" y="50" width="26" height="38" rx="4" fill="#fff" stroke="#e6e0d4"/><path d="M31 63l5 6-5 6-5-6Z" fill="#e11d48"/></g>' +
-        '<g transform="rotate(26 60 96)"><rect x="76" y="50" width="26" height="38" rx="4" fill="#fff" stroke="#e6e0d4"/><path d="M89 62c-3 4-7 6-7 9a3 3 0 0 0 6 1l-1 4h4l-1-4a3 3 0 0 0 6-1c0-3-4-5-7-9Z" fill="#16121b"/></g>' +
-        '<path d="M36 50h48l-6 40c-1 5-4 8-9 8H51c-5 0-8-3-9-8Z" fill="url(#g)"/><path d="M40 56h40l-1.5 10H41.5Z" fill="#ff8a00" opacity=".85"/>' +
-        '<path d="M52 98h16l3 9H49Z" fill="url(#g)"/><path d="M44 58v26" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".7"/>' +
-        '<path d="M38 42h44l3-20-12 8-13-15-13 15-12-8Z" fill="url(#g)" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/><circle cx="60" cy="28" r="3.6" fill="#ff2e63"/>');
-    },
-    piramide: function () {
-      var cards = '', pos = [[34, 72], [60, 72], [86, 72], [47, 44], [73, 44], [60, 16]], cols = ['#f4b400', '#e63946', '#3d7bff', '#4caf50', '#f4b400', '#e63946'];
-      pos.forEach(function (p, i) { cards += '<g transform="translate(' + (p[0] - 12) + ' ' + p[1] + ')"><rect width="24" height="34" rx="4" fill="' + (i === 5 ? '#fffaf0' : '#1d4e89') + '" stroke="#fff" stroke-width="2"/>' + (i === 5 ? '<circle cx="12" cy="17" r="7" fill="' + cols[i] + '"/>' : '<path d="M12 8l6 9-6 9-6-9Z" fill="none" stroke="#f4b400" stroke-width="1.6"/>') + '</g>'; });
-      return wrap('', shadow(60, 112, 44, 6) + cards);
+      var card = function (rot, fill, sym, txt, col) {
+        return '<g transform="rotate(' + rot + ' 60 104)"><rect x="40" y="36" width="40" height="58" rx="6" fill="' + fill + '" stroke="#d9d2c4" stroke-width="1.4"/><rect x="40" y="36" width="40" height="58" rx="6" fill="url(#sh)"/>' +
+          '<text x="45" y="49" font-size="11" font-weight="900" fill="' + col + '" font-family="Georgia, serif">' + txt + '</text><g transform="translate(60 70)">' + sym + '</g></g>';
+      };
+      var heart = '<path d="M0 9C-13 0-10-12 0-5 10-12 13 0 0 9Z" fill="#e0243c"/>';
+      var spade = '<path d="M0-11C-6-3-12 0-12 5a5.5 5.5 0 0 0 10 2.6L-4 13h8l-2-5.4A5.5 5.5 0 0 0 12 5C12 0 6-3 0-11Z" fill="#16121b"/>';
+      var diam = '<path d="M0-11 8 0 0 11-8 0Z" fill="#e0243c"/>';
+      return wrap(lg('sh', 0, 36, 0, 94, [[0, '#ffffff', 0], [1, '#c9bfae', .35]]) + lg('cg', 0, 6, 0, 34, [[0, '#fff1a8'], [.5, '#ffc93c'], [1, '#c98a10']]) + lg('cs', 0, 26, 0, 34, [[0, '#d99a14'], [1, '#8a5a06']]),
+        shadow(60, 108, 42, 6) +
+        card(-28, '#fffdf7', spade, 'A', '#16121b') + card(28, '#fffdf7', diam, 'Q', '#e0243c') + card(0, '#ffffff', heart, 'K', '#e0243c') +
+        '<g transform="translate(0 -2)"><path d="M38 34 35 12l12 9 13-14 13 14 12-9-3 22Z" fill="url(#cg)" stroke="#9a6a08" stroke-width="1.6" stroke-linejoin="round"/><rect x="37" y="30" width="46" height="8" rx="3" fill="url(#cs)"/>' +
+        '<circle cx="60" cy="34" r="2.6" fill="#ff2e63"/><circle cx="48" cy="34" r="2" fill="#3d7bff"/><circle cx="72" cy="34" r="2" fill="#22c55e"/>' +
+        '<circle cx="35" cy="12" r="3" fill="#fff1a8"/><circle cx="60" cy="7" r="3.4" fill="#fff1a8"/><circle cx="85" cy="12" r="3" fill="#fff1a8"/><path d="M43 22l4 8" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></g>');
     },
     conoces: function () {
-      return wrap(lg('h1', 0, 20, 0, 100, [[0, '#ff6b9a'], [1, '#c2185b']]) + lg('h2', 0, 20, 0, 100, [[0, '#c084fc'], [1, '#7e22ce']]),
-        shadow(60, 108, 42, 6) +
-        '<path d="M44 94S12 74 12 50a17 17 0 0 1 32-8 17 17 0 0 1 32 8c0 24-32 44-32 44Z" fill="url(#h2)" transform="rotate(-12 44 60)"/>' +
-        '<path d="M76 98S44 78 44 54a17 17 0 0 1 32-8 17 17 0 0 1 32 8c0 24-32 44-32 44Z" fill="url(#h1)" transform="rotate(10 76 64)"/>' +
-        '<path d="M58 46a10 10 0 0 1 9-6" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6" fill="none" transform="rotate(10 76 64)"/>' +
-        '<circle cx="78" cy="30" r="15" fill="#fff"/><text x="78" y="37" text-anchor="middle" font-size="21" font-weight="900" fill="#c2185b" font-family="Arial, sans-serif">?</text>');
+      return wrap(rg('h', 50, 44, 44, [[0, '#ff9cbc'], [.55, '#ff3d7f'], [1, '#b0124f']], 42, 36) + lg('rim', 0, 0, 1, 1, [[0, '#fdfdfd'], [.5, '#b9c0cc'], [1, '#7c8596']]) + rg('lens', 72, 50, 24, [[0, '#ffffff', .15], [.8, '#cfe8ff', .22], [1, '#9bd0ff', .45]]) + lg('hd', 0, 0, 1, 0, [[0, '#5b3a1e'], [1, '#2f1c0c']]),
+        shadow(56, 108, 40, 6) +
+        '<path d="M50 100S12 78 12 50a20 20 0 0 1 38-9 20 20 0 0 1 38 9c0 28-38 50-38 50Z" fill="url(#h)"/>' +
+        '<path d="M22 44a12 12 0 0 1 16-9" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55" fill="none"/>' +
+        '<g transform="rotate(-38 92 88)"><rect x="88" y="72" width="9" height="34" rx="4.5" fill="url(#hd)"/><rect x="86.5" y="70" width="12" height="8" rx="2.5" fill="url(#rim)"/></g>' +
+        '<circle cx="72" cy="50" r="23" fill="url(#lens)"/><circle cx="72" cy="50" r="23" fill="none" stroke="url(#rim)" stroke-width="6"/>' +
+        '<text x="72" y="61" text-anchor="middle" font-size="30" font-weight="900" fill="#fff" font-family="Arial, sans-serif" stroke="#9d0f45" stroke-width="1.2">?</text>' +
+        '<path d="M58 40a16 16 0 0 1 12-8" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity=".8" fill="none"/>' +
+        '<path d="M104 18l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#ffd1e0"/>');
     },
     cuerpo: function () {
-      var seg = '', cols = ['#ff2e63', '#a855f7', '#ff8a00', '#3d7bff', '#22c55e', '#ffc93c', '#ec4899', '#14b8a6'];
-      for (var i = 0; i < 8; i++) { var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180; seg += '<path d="M60 58L' + (60 + 44 * Math.cos(a0)).toFixed(1) + ' ' + (58 + 44 * Math.sin(a0)).toFixed(1) + 'A44 44 0 0 1 ' + (60 + 44 * Math.cos(a1)).toFixed(1) + ' ' + (58 + 44 * Math.sin(a1)).toFixed(1) + 'Z" fill="' + cols[i] + '" stroke="#16121b" stroke-width="2"/>'; }
-      return wrap('', shadow(60, 110, 40, 6) + '<circle cx="60" cy="58" r="48" fill="#16121b"/>' + seg + '<circle cx="60" cy="58" r="15" fill="#fff"/><path d="M60 68s-9-5.5-9-11a5 5 0 0 1 9-2.6 5 5 0 0 1 9 2.6c0 5.5-9 11-9 11Z" fill="#ff2e63"/><path d="M60 4l7 12H53Z" fill="#fff"/><rect x="54" y="102" width="12" height="8" rx="2" fill="#fff" opacity=".8"/>');
+      var seg = '', cols = ['#ff2e63', '#a855f7', '#ff8a00', '#3d7bff', '#22c55e', '#ffc93c', '#ec4899', '#14b8a6'], bulbs = '';
+      for (var i = 0; i < 8; i++) {
+        var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180, R = 38;
+        seg += '<path d="M60 54L' + (60 + R * Math.cos(a0)).toFixed(1) + ' ' + (54 + R * Math.sin(a0)).toFixed(1) + 'A' + R + ' ' + R + ' 0 0 1 ' + (60 + R * Math.cos(a1)).toFixed(1) + ' ' + (54 + R * Math.sin(a1)).toFixed(1) + 'Z" fill="' + cols[i] + '"/>';
+        var am = (i * 45 - 90 + 22.5) * Math.PI / 180;
+        bulbs += '<circle cx="' + (60 + 44 * Math.cos(a0)).toFixed(1) + '" cy="' + (54 + 44 * Math.sin(a0)).toFixed(1) + '" r="2.6" fill="#fff6c2"/>';
+        seg += '<circle cx="' + (60 + 26 * Math.cos(am)).toFixed(1) + '" cy="' + (54 + 26 * Math.sin(am)).toFixed(1) + '" r="2.4" fill="#fff" opacity=".85"/>';
+      }
+      return wrap(lg('rim', 0, 6, 0, 102, [[0, '#ffe58a'], [.5, '#f0a500'], [1, '#a86b00']]) + rg('gl', 46, 36, 46, [[0, '#ffffff', .4], [.5, '#ffffff', .06], [1, '#000000', .25]]) + lg('st', 0, 90, 0, 112, [[0, '#4a3f5c'], [1, '#231b2e']]),
+        shadow(60, 110, 34, 5) +
+        '<path d="M50 92h20l8 16H42Z" fill="url(#st)"/><rect x="38" y="106" width="44" height="5" rx="2.5" fill="#3a3046"/>' +
+        '<circle cx="60" cy="54" r="48" fill="url(#rim)"/><circle cx="60" cy="54" r="40" fill="#2a1f35"/>' + seg + bulbs +
+        '<circle cx="60" cy="54" r="38" fill="url(#gl)"/>' +
+        '<circle cx="60" cy="54" r="12" fill="#fff"/><circle cx="60" cy="54" r="12" fill="none" stroke="#f0a500" stroke-width="2.5"/><path d="M60 62s-7.5-4.6-7.5-9.2a4.2 4.2 0 0 1 7.5-2.2 4.2 4.2 0 0 1 7.5 2.2c0 4.6-7.5 9.2-7.5 9.2Z" fill="#ff2e63"/>' +
+        '<path d="M60 14 52 1h16Z" fill="#fff" stroke="#c9c2d4" stroke-width="1.4" stroke-linejoin="round"/>');
     },
     contrarreloj: function () {
-      return wrap(lg('cr', 0, 20, 0, 110, [[0, '#ff6b6b'], [1, '#b3122a']]),
-        shadow(60, 110, 38, 6) + '<rect x="52" y="8" width="16" height="10" rx="3" fill="#ffc93c"/><circle cx="60" cy="64" r="42" fill="url(#cr)"/><circle cx="60" cy="64" r="33" fill="#fff"/>' +
-        '<path d="M60 64V40M60 64l16 10" stroke="#16121b" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="64" r="5" fill="#16121b"/>' +
-        '<path d="M92 30c8 6 10 16 6 24-2-6-7-8-10-8 3-6 3-11 4-16Z" fill="#ffb703"/><path d="M97 38c3 3 4 8 1 12-1-3-3-4-5-4 2-3 3-5 4-8Z" fill="#fff3b0"/>');
+      var ticks = '';
+      for (var i = 0; i < 12; i++) { var a = i * 30 * Math.PI / 180, r1 = i % 3 ? 27 : 24; ticks += '<path d="M' + (60 + r1 * Math.sin(a)).toFixed(1) + ' ' + (66 - r1 * Math.cos(a)).toFixed(1) + 'L' + (60 + 30 * Math.sin(a)).toFixed(1) + ' ' + (66 - 30 * Math.cos(a)).toFixed(1) + '" stroke="#3a3046" stroke-width="' + (i % 3 ? 1.6 : 3) + '" stroke-linecap="round"/>'; }
+      return wrap(lg('cr', 0, 22, 0, 110, [[0, '#ff7a85'], [.5, '#e2283b'], [1, '#8f0c1f']]) + lg('mt', 0, 0, 1, 0, [[0, '#d7dce6'], [.5, '#ffffff'], [1, '#8f98aa']]) + rg('fc', 52, 56, 40, [[0, '#ffffff'], [1, '#e6e1ee']]),
+        shadow(60, 110, 38, 6) +
+        '<rect x="54" y="12" width="12" height="12" rx="2" fill="url(#mt)"/><rect x="48" y="6" width="24" height="9" rx="4.5" fill="url(#mt)"/>' +
+        '<g transform="rotate(42 60 66)"><rect x="56" y="14" width="8" height="10" rx="2" fill="url(#mt)"/></g>' +
+        '<circle cx="60" cy="66" r="42" fill="url(#cr)"/><path d="M28 50a36 36 0 0 1 26-24" stroke="#fff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+        '<circle cx="60" cy="66" r="33" fill="url(#fc)"/>' +
+        '<path d="M60 66V36A30 30 0 0 1 89.5 60.8Z" fill="#ff2e63" opacity=".22"/>' + ticks +
+        '<path d="M60 66 81 54" stroke="#e2283b" stroke-width="3.4" stroke-linecap="round"/><path d="M60 66V44" stroke="#16121b" stroke-width="4.6" stroke-linecap="round"/><circle cx="60" cy="66" r="4.6" fill="#16121b"/><circle cx="60" cy="66" r="1.8" fill="#ffc93c"/>' +
+        '<path d="M98 26c-4.6-6.2-12.6-1.4-9.4 4.6L98 40l9.4-9.4c3.2-6-4.8-10.8-9.4-4.6Z" fill="#ff4d8d"/><path d="M92 28a3 3 0 0 1 3-2" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>');
     },
     vapareja: function () {
-      return wrap(lg('v1', 0, 10, 0, 80, [[0, '#60a5fa'], [1, '#2563eb']]) + lg('v2', 0, 40, 0, 110, [[0, '#ff6b9a'], [1, '#c2185b']]),
-        shadow(60, 110, 42, 6) + '<path d="M12 22a12 12 0 0 1 12-12h40a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H36l-14 12v-12h0a12 12 0 0 1-10-12Z" fill="url(#v1)"/>' +
-        '<text x="44" y="44" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Arial, sans-serif">V</text>' +
-        '<path d="M108 56a12 12 0 0 0-12-12H56a12 12 0 0 0-12 12v24a12 12 0 0 0 12 12h28l14 12V92a12 12 0 0 0 10-12Z" fill="url(#v2)"/>' +
-        '<text x="76" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Arial, sans-serif">A</text>');
+      return wrap(lg('v1', 20, 20, 60, 90, [[0, '#7cb3ff'], [1, '#1f4fd1']]) + lg('v2', 60, 20, 100, 90, [[0, '#ff7aa8'], [1, '#c2185b']]) + rg('hh', 56, 80, 18, [[0, '#ffe08a'], [1, '#f08c00']], 54, 76),
+        shadow(60, 110, 42, 6) +
+        '<g transform="rotate(-16 44 70)"><rect x="18" y="20" width="48" height="68" rx="9" fill="url(#v1)"/><rect x="22.5" y="24.5" width="39" height="59" rx="6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>' +
+        '<path d="M34 44a8.5 8.5 0 1 1 12 7.6c-2.2 1.1-3.4 2.4-3.4 5.4" stroke="#fff" stroke-width="5.4" fill="none" stroke-linecap="round"/><circle cx="42.6" cy="65" r="3.4" fill="#fff"/></g>' +
+        '<g transform="rotate(16 76 70)"><rect x="54" y="20" width="48" height="68" rx="9" fill="url(#v2)"/><rect x="58.5" y="24.5" width="39" height="59" rx="6" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>' +
+        '<path d="M80 34c6 8 12 12 12 21a12 12 0 0 1-24 0c0-5 3-8 5-10 0 4 2 6 4 6-1-6 1-12 3-17Z" fill="#fff"/><path d="M80 52c2.5 3 4.5 5 4.5 8a4.5 4.5 0 0 1-9 0c0-2 1-3.5 2-4.5 0 1.5 1 2.5 2 2.5-.5-2.5 0-4 .5-6Z" fill="#ff8fb1"/></g>' +
+        '<circle cx="60" cy="88" r="15" fill="url(#hh)" stroke="#fff" stroke-width="2.4"/><path d="M60 96s-8-4.8-8-9.6a4.4 4.4 0 0 1 8-2.4 4.4 4.4 0 0 1 8 2.4c0 4.8-8 9.6-8 9.6Z" fill="#c2185b"/>');
     },
     auto: function () {
-      return wrap(lg('au', 0, 10, 0, 110, [[0, '#ffe08a'], [1, '#f59e0b']]),
-        shadow(60, 110, 42, 6) + '<circle cx="60" cy="58" r="44" fill="url(#au)"/><circle cx="60" cy="58" r="44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>' +
-        '<path d="M38 46a24 24 0 0 1 40-8" stroke="#3b2300" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M80 26l2 16-15-4Z" fill="#3b2300"/>' +
-        '<path d="M82 70a24 24 0 0 1-40 8" stroke="#3b2300" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M40 90l-2-16 15 4Z" fill="#3b2300"/>' +
-        '<path d="M60 48l3.2 6.6 7.2 1-5.2 5 1.3 7.2L60 64.4l-6.5 3.4 1.3-7.2-5.2-5 7.2-1Z" fill="#fff"/>');
+      var lines = '';
+      [-28, -20, -11, -2, 7, 16, 24].forEach(function (d) { var w = Math.sqrt(Math.max(0, 34 * 34 - d * d)); lines += '<path d="M' + (58 - w).toFixed(1) + ' ' + (62 + d) + 'H' + (58 + w).toFixed(1) + '"/>'; });
+      [9, 19, 27, 32].forEach(function (rx) { lines += '<ellipse cx="58" cy="62" rx="' + rx + '" ry="34" fill="none"/>'; });
+      var facets = '';
+      [[44, 44, '#ff7ab8'], [66, 51, '#7ee8ff'], [40, 70, '#c3a6ff'], [70, 76, '#ffe27a'], [56, 86, '#7ee8ff'], [30, 55, '#ffe27a'], [80, 62, '#ff7ab8']].forEach(function (f) { facets += '<rect x="' + f[0] + '" y="' + f[1] + '" width="8" height="7" rx="1" fill="' + f[2] + '" opacity=".75"/>'; });
+      return wrap(rg('db', 48, 50, 44, [[0, '#ffffff'], [.35, '#cfd6e4'], [.75, '#7b84a0'], [1, '#3d4460']], 44, 44) + lg('pl', 0, 76, 0, 108, [[0, '#ff6b9a'], [1, '#c2185b']]) + '<clipPath id="cl"><circle cx="58" cy="62" r="34"/></clipPath>',
+        shadow(58, 108, 34, 5) +
+        '<path d="M58 4v24" stroke="#cfd6e4" stroke-width="2"/><rect x="52" y="24" width="12" height="6" rx="2" fill="#9aa3b5"/>' +
+        '<circle cx="58" cy="62" r="34" fill="url(#db)"/><g clip-path="url(#cl)">' + facets + '<g stroke="#2a3048" stroke-opacity=".45" stroke-width="1.3">' + lines + '</g></g>' +
+        '<ellipse cx="45" cy="47" rx="9" ry="6" fill="#fff" opacity=".85" transform="rotate(-30 45 47)"/>' +
+        '<path d="M14 26l2.2 6 6 2.2-6 2.2-2.2 6-2.2-6-6-2.2 6-2.2z" fill="#7ee8ff"/><path d="M102 20l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#ffd1e0"/>' +
+        '<circle cx="92" cy="92" r="16" fill="url(#pl)" stroke="#fff" stroke-width="2.6"/><path d="M87.5 84v16l13-8Z" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>');
     },
     dadopicante: function () {
       return wrap('', shadow(60, 106, 40, 6) + cube(60, 24, 32, ['#ff8fb1', '#ec4899', '#9d174d', '#ffffff'], [1, 3, 2], true) +

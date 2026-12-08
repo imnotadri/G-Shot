@@ -1,4 +1,4 @@
-/* G-SHOT · juegos nuevos: Solo en caso de fiesta, Cultura chupística, Kings Cup y Pirámide */
+/* G-SHOT · juegos nuevos: Solo en caso de fiesta, Cultura chupística, y Kings Cup */
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc, pick = G.pick, shuffle = G.shuffle, RUN = G.RUN, MODES = G.MODES;
@@ -20,9 +20,6 @@
   MODES.cultura = { tab: 'fiesta', title: 'Cultura chupística', sub: 'Por turnos y a contrarreloj', theme: 'cultura', min: 2, styles: ST5, events: false,
     opts: [{ k: 'secs', l: 'Tiempo por turno', v: [['4', '4 s'], ['6', '6 s'], ['8', '8 s'], ['10', '10 s']], d: '6' }] };
   MODES.kingscup = { tab: 'mesa', wide: true, title: 'Kings Cup', sub: 'Cada carta, una norma', theme: 'kingscup', min: 2, styles: ST5, events: false };
-  MODES.piramide = { tab: 'mesa', title: 'Pirámide', sub: 'Baraja española y faroles', theme: 'piramide', min: 2, events: false,
-    opts: [{ k: 'mem', l: 'Tiempo para memorizar', v: [['8', '8 s'], ['12', '12 s'], ['20', '20 s']], d: '12' }] };
-
   /* ───────── utilidades ───────── */
   /* elige una entrada [texto, estilos] respetando los estilos marcados */
   function styledPick(list, ctx, used) {
@@ -348,17 +345,45 @@
     c: 'M12 3.2a3.6 3.6 0 0 0-3.3 5 3.6 3.6 0 1 0 2.6 6.1L10.4 20.5h3.2l-.9-6.2a3.6 3.6 0 1 0 2.6-6.1A3.6 3.6 0 0 0 12 3.2Z'
   };
   var RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  /* cartas de póker como las de verdad: palos colocados como en la baraja y figuras con su retrato */
+  var PIPL = {
+    2: [[50, 28], [50, 112]], 3: [[50, 28], [50, 70], [50, 112]],
+    4: [[31, 28], [69, 28], [31, 112], [69, 112]], 5: [[31, 28], [69, 28], [50, 70], [31, 112], [69, 112]],
+    6: [[31, 28], [69, 28], [31, 70], [69, 70], [31, 112], [69, 112]], 7: [[31, 28], [69, 28], [50, 49], [31, 70], [69, 70], [31, 112], [69, 112]],
+    8: [[31, 28], [69, 28], [50, 49], [31, 70], [69, 70], [50, 91], [31, 112], [69, 112]],
+    9: [[31, 28], [69, 28], [31, 56], [69, 56], [50, 70], [31, 84], [69, 84], [31, 112], [69, 112]],
+    10: [[31, 28], [69, 28], [50, 42], [31, 56], [69, 56], [31, 84], [69, 84], [50, 98], [31, 112], [69, 112]]
+  };
+  function figure(r, red) {
+    var robe = red ? '#c81e3a' : '#2b2a52', robe2 = red ? '#1f4fd1' : '#c81e3a', gold = '#f2b21b', skin = '#f7d4b3', hair = r === 'Q' ? '#e0a100' : '#7a4a1d';
+    var g = '<path d="M27 70c0-13 9-21 23-21s23 8 23 21Z" fill="' + robe + '"/><path d="M38 70c0-9 5-15 12-15s12 6 12 15Z" fill="' + robe2 + '"/><path d="M50 55v15" stroke="' + gold + '" stroke-width="2.4"/><path d="M36 56c4 4 9 5 14 5s10-1 14-5" stroke="' + gold + '" stroke-width="2.2" fill="none"/>';
+    if (r === 'Q') g += '<path d="M39 44c-2 8 0 14 4 17h14c4-3 6-9 4-17Z" fill="' + hair + '"/>';
+    g += '<circle cx="50" cy="40" r="8.6" fill="' + skin + '"/><circle cx="46.8" cy="39.5" r="1.1" fill="#2a1d14"/><circle cx="53.2" cy="39.5" r="1.1" fill="#2a1d14"/><path d="M47.5 44.2c1.6 1 3.4 1 5 0" stroke="#b5523b" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
+    if (r === 'K') g += '<path d="M43.5 44.5c1 6 4 8 6.5 8s5.5-2 6.5-8c-2 2-4 2.6-6.5 2.6s-4.5-.6-6.5-2.6Z" fill="#8a5a2b"/><path d="M41 33l1.6-9.5 4.2 5.3 3.2-7.4 3.2 7.4 4.2-5.3L59 33Z" fill="' + gold + '" stroke="#9a6a08" stroke-width="1" stroke-linejoin="round"/><circle cx="50" cy="28.6" r="1.4" fill="#e11d48"/>';
+    if (r === 'Q') g += '<path d="M41.5 36c0-6 4-9.6 8.5-9.6s8.5 3.6 8.5 9.6c-3-3-5.5-4-8.5-4s-5.5 1-8.5 4Z" fill="' + hair + '"/><path d="M43 30.5l2-5 2.6 3 2.4-4.4 2.4 4.4 2.6-3 2 5Z" fill="' + gold + '" stroke="#9a6a08" stroke-width=".9" stroke-linejoin="round"/>';
+    if (r === 'J') g += '<path d="M40.5 36c0-7 4.4-10.5 9.5-10.5s9.5 3.5 9.5 10.5c-3-1.6-6-2.2-9.5-2.2s-6.5.6-9.5 2.2Z" fill="' + robe2 + '"/><path d="M57 30c5-6 10-7 13-5-4 0-8 3-11 7Z" fill="' + gold + '"/>';
+    return g;
+  }
   function pokerSVG(r, s) {
-    var red = s === 'h' || s === 'd', col = red ? '#e11d48' : '#16121b';
-    var sym = function (x, y, k) { return '<path d="' + SUITP[s] + '" transform="translate(' + x + ' ' + y + ') scale(' + k + ') translate(-12 -12)" fill="' + col + '"/>'; };
-    var corner = '<text x="10" y="27" font-size="' + (r === '10' ? 19 : 22) + '" font-weight="800" fill="' + col + '">' + r + '</text>' + sym(17, 40, 0.55);
-    var face = r === 'J' || r === 'Q' || r === 'K';
-    var mid = face ? '<rect x="25" y="32" width="50" height="76" rx="9" fill="' + (red ? '#ffe4e6' : '#ece8f3') + '"/><path d="M33 64h34l3-20-11 8-9-13-9 13-11-8Z" fill="#ffc93c" stroke="#b7791f" stroke-width="2" stroke-linejoin="round"/>' +
-      '<text x="50" y="98" text-anchor="middle" font-size="26" font-weight="900" fill="' + col + '">' + r + '</text>' : sym(50, 70, r === 'A' ? 2.7 : 1.9);
-    return '<svg viewBox="0 0 100 140" class="pk" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="137" rx="10" fill="#fffdf8" stroke="#e6e0d4" stroke-width="2"/>' + corner + '<g transform="rotate(180 50 70)">' + corner + '</g>' + mid + '</svg>';
+    var red = s === 'h' || s === 'd', col = red ? '#d61f3c' : '#16121b';
+    var sym = function (x, y, k, flip) { return '<path d="' + SUITP[s] + '" transform="translate(' + x + ' ' + y + ') scale(' + k + ')' + (flip ? ' rotate(180)' : '') + ' translate(-12 -12)" fill="' + col + '"/>'; };
+    var corner = '<text x="11" y="23" text-anchor="middle" font-size="' + (r === '10' ? 15 : 18) + '" font-weight="700" fill="' + col + '" font-family="Georgia, \'Times New Roman\', serif"' + (r === '10' ? ' letter-spacing="-1.5"' : '') + '>' + r + '</text>' + sym(11, 33, 0.5);
+    var face = r === 'J' || r === 'Q' || r === 'K', mid = '';
+    if (face) {
+      mid = '<rect x="20" y="16" width="60" height="108" rx="5" fill="' + (red ? '#fff3f0' : '#f3f1fa') + '" stroke="' + col + '" stroke-width="1.6"/>' +
+        '<clipPath id="pkc' + r + s + '"><rect x="21" y="17" width="58" height="53"/></clipPath>' +
+        '<g clip-path="url(#pkc' + r + s + ')">' + figure(r, red) + '</g><g transform="rotate(180 50 70)"><g clip-path="url(#pkc' + r + s + ')">' + figure(r, red) + '</g></g>' +
+        '<path d="M21 70h58" stroke="' + col + '" stroke-width="1.2" opacity=".6"/>' + sym(27, 24, 0.42) + sym(73, 116, 0.42, true);
+    } else if (r === 'A') {
+      mid = sym(50, 70, s === 's' ? 2.6 : 2.2) + (s === 's' ? '<path d="M50 52v26" stroke="#fffdf8" stroke-width="1.4" opacity=".5"/>' : '');
+    } else {
+      (PIPL[r] || []).forEach(function (p) { mid += sym(p[0], p[1], 0.78, p[1] > 70); });
+    }
+    return '<svg viewBox="0 0 100 140" class="pk" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="137" rx="9" fill="#fffdf8" stroke="#ddd5c6" stroke-width="2"/>' + corner + '<g transform="rotate(180 50 70)">' + corner + '</g>' + mid + '</svg>';
   }
   G.pokerSVG = pokerSVG;
-  var BACK = '<svg viewBox="0 0 100 140" class="cback" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="137" rx="10" fill="#7c1d3f" stroke="#fff" stroke-width="3"/><rect x="9" y="9" width="82" height="122" rx="6" fill="none" stroke="#ffc93c" stroke-width="2" stroke-dasharray="4 4"/><path d="M50 40 68 70 50 100 32 70Z" fill="#ffc93c" opacity=".85"/><circle cx="50" cy="70" r="7" fill="#7c1d3f"/></svg>';
+  var BACK = '<svg viewBox="0 0 100 140" class="cback" aria-hidden="true"><defs><pattern id="kbp" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="#8f1d45"/><path d="M0 5h10M5 0v10" stroke="#b8325f" stroke-width="1.4"/></pattern></defs><rect x="1.5" y="1.5" width="97" height="137" rx="9" fill="#fffdf8" stroke="#ddd5c6" stroke-width="2"/><rect x="7" y="7" width="86" height="126" rx="6" fill="url(#kbp)"/><rect x="11" y="11" width="78" height="118" rx="4" fill="none" stroke="#ffc93c" stroke-width="1.6"/>' +
+    '<circle cx="50" cy="70" r="19" fill="#7c1d3f" stroke="#ffc93c" stroke-width="2"/><path d="M38.5 76h23l2-13-7 5-6.5-9-6.5 9-7-5Z" fill="#ffc93c" stroke="#9a6a08" stroke-width="1" stroke-linejoin="round"/></svg>';
   function cupSVG(level) {
     var y = 116 - 58 * Math.min(1, level / 4);
     return '<svg viewBox="0 0 120 150" class="kcup" aria-hidden="true"><defs><linearGradient id="kcg" x1="0" x2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffc93c"/><stop offset="1" stop-color="#c98a10"/></linearGradient><clipPath id="kcc"><path d="M26 50h68l-8 66c-1.4 8-6.2 12-14 12H48c-7.8 0-12.6-4-14-12Z"/></clipPath></defs>' +
@@ -438,141 +463,5 @@
     }
     ring.addEventListener('click', function () { if (sh.ctrls.textContent.indexOf('Robar') >= 0) draw(); });
     drawRing(); turnLine(); ctrls(G.KIC.KC + 'Robar carta', draw);
-  };
-
-  /* ═════════════ PIRÁMIDE (baraja española) ═════════════ */
-  var SPS = {
-    oros: '<circle r="15" fill="#f4b400" stroke="#a86b00" stroke-width="2.5"/><circle r="9" fill="none" stroke="#a86b00" stroke-width="2"/><circle r="3" fill="#a86b00"/>',
-    copas: '<path d="M-14-15h28c0 12-6 17-14 17s-14-5-14-17Z" fill="#e63946" stroke="#9d1c27" stroke-width="2"/><path d="M-2.5 2h5v8h6v5h-17v-5h6Z" fill="#e63946" stroke="#9d1c27" stroke-width="2" stroke-linejoin="round"/>',
-    espadas: '<path d="M0-21 4.5-14v21h-9v-21Z" fill="#7cc0f5" stroke="#1d4e89" stroke-width="2" stroke-linejoin="round"/><rect x="-11" y="7" width="22" height="5" rx="2.5" fill="#f4b400" stroke="#a86b00" stroke-width="1.5"/><rect x="-2.5" y="12" width="5" height="9" rx="2" fill="#7a4a1d"/>',
-    bastos: '<path d="M-4-20c6-2 11 3 9 10l-3 28h-7l-2-28c-1-5 0-9 3-10Z" fill="#4caf50" stroke="#1f6b2a" stroke-width="2"/><circle cx="3" cy="-8" r="2.4" fill="#1f6b2a"/><circle cx="-2" cy="2" r="2.2" fill="#1f6b2a"/><circle cx="2" cy="10" r="2" fill="#1f6b2a"/>'
-  };
-  var SPCOL = { oros: '#a86b00', copas: '#c1121f', espadas: '#1d4e89', bastos: '#1f6b2a' }, FIG = { 10: 'Sota', 11: 'Caballo', 12: 'Rey' };
-  function spSVG(c) {
-    var col = SPCOL[c.s], fig = FIG[c.v];
-    var corner = '<text x="9" y="24" font-size="19" font-weight="800" fill="' + col + '">' + c.v + '</text>';
-    var mid = fig ? '<g transform="translate(50 60) scale(1.25)">' + SPS[c.s] + '</g><text x="50" y="112" text-anchor="middle" font-size="15" font-weight="800" fill="' + col + '">' + fig + '</text>' : '<g transform="translate(50 71) scale(' + (c.v === 1 ? 2 : 1.55) + ')">' + SPS[c.s] + '</g>';
-    return '<svg viewBox="0 0 100 142" class="spc" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="139" rx="10" fill="#fffaf0" stroke="' + col + '" stroke-width="3"/><rect x="7" y="7" width="86" height="128" rx="7" fill="none" stroke="' + col + '" stroke-opacity=".25" stroke-width="1.5"/>' + corner + '<g transform="rotate(180 50 71)">' + corner + '</g>' + mid + '</svg>';
-  }
-  G.spSVG = spSVG;
-  var SPBACK = '<svg viewBox="0 0 100 142" class="cback" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="139" rx="10" fill="#1d4e89" stroke="#fff" stroke-width="3"/><rect x="9" y="9" width="82" height="124" rx="6" fill="none" stroke="#f4b400" stroke-width="2"/><path d="M50 30 74 71 50 112 26 71Z" fill="none" stroke="#f4b400" stroke-width="2.5"/><circle cx="50" cy="71" r="9" fill="#f4b400"/></svg>';
-  function valName(v) { return v === 1 ? 'un as' : v === 10 ? 'una sota' : v === 11 ? 'un caballo' : v === 12 ? 'un rey' : 'un ' + v; }
-  RUN.piramide = async function () {
-    if (!(await G.ensureStyle('piramide'))) return;
-    var cfg = G.cfg('piramide'), players = G.act().slice(), t0 = Date.now();
-    var mem = +(cfg.mem || 12), deck, pyr, hands, k, idx, st;
-    function deal() {
-      deck = []; ['oros', 'copas', 'espadas', 'bastos'].forEach(function (s) { [1, 2, 3, 4, 5, 6, 7, 10, 11, 12].forEach(function (v) { deck.push({ s: s, v: v }); }); });
-      deck = shuffle(deck);
-      k = Math.max(1, Math.min(4, Math.floor(25 / players.length)));
-      pyr = deck.splice(0, 15); hands = {};
-      players.forEach(function (p) { hands[p.id] = deck.splice(0, k); });
-      idx = -1; st = { sent: {}, got: {}, liar: {}, det: {} };
-    }
-    deal();
-    var sh = G.shell({ mode: 'piramide', finish: true, title: 'Pirámide', sub: 'Baraja española · ' + k + ' cartas cada uno', theme: 'piramide', confirmExit: 'Se perderá la pirámide.', onFinish: finish, players: false,
-      onGear: function () { G.modeSettings('piramide', function () { mem = +(G.cfg('piramide').mem || 12); }); } });
-    sh.stage.classList.add('col');
-    var timer = 0;
-    G.onLeave = function () { clearInterval(timer); };
-    function ctrls(btns) {
-      sh.ctrls.innerHTML = '';
-      btns.forEach(function (b) { var el = document.createElement('button'); el.type = 'button'; el.className = 'btn ' + (b.cls || 'ghostb'); el.innerHTML = b.html; el.addEventListener('click', b.go); sh.ctrls.appendChild(el); });
-    }
-    /* 1) cada uno memoriza sus cartas, pasando el móvil */
-    function memorize(i) {
-      clearInterval(timer);
-      /* con sala: quien tiene el móvil conectado ve sus cartas en su móvil */
-      if (i === 0 && G.room && G.room.on()) {
-        var con = players.filter(function (p) { return G.room.connected(p.id); });
-        con.forEach(function (p) { G.room.sendTo(p.id, { t: 'card', theme: 'piramide', label: 'Tus cartas: memorízalas', icon: 'PI', html: '<span class="ghand">' + hands[p.id].map(function (c) { return '<span class="pyc up">' + spSVG(c) + '</span>'; }).join('') + '</span>', foot: 'Que no las vea nadie. Luego desaparecen.', to: p.id }); });
-        if (con.length) { setTimeout(function () { G.room.idle(); }, (mem + 3) * 1000); G.toast(con.length + (con.length === 1 ? ' jugador ve' : ' jugadores ven') + ' sus cartas en su móvil'); }
-        players.__remote = con;
-      }
-      while (i < players.length && players.__remote && players.__remote.indexOf(players[i]) >= 0) i++;
-      if (i >= players.length) return board();
-      var p = players[i];
-      sh.stage.innerHTML = '<div class="pymem"><span class="pyst">' + (i + 1) + ' de ' + players.length + '</span>' + G.avatar(p, 'huge') + '<h2>Pasa el móvil a ' + esc(p.name) + '</h2><p>Que nadie más mire. Vas a ver tus ' + k + (k === 1 ? ' carta' : ' cartas') + ' durante ' + mem + ' segundos.</p></div>';
-      ctrls([{ cls: 'pri wide', html: G.ic.eye + 'Soy ' + esc(p.name) + ': ver mis cartas', go: function () { show(p, i); } }]);
-    }
-    function show(p, i) {
-      var left = mem;
-      sh.stage.innerHTML = '<div class="pymem on"><span class="pyst">Memoriza, ' + esc(p.name) + '</span><div class="pyhand n' + k + '">' + hands[p.id].map(function (c) { return '<span class="pyc up">' + spSVG(c) + '</span>'; }).join('') + '</div><b class="pyleft">' + left + '</b></div>';
-      $$('.pyc', sh.stage).forEach(function (el, j) { el.animate([{ transform: 'translateY(30px) rotate(' + (j * 6 - 8) + 'deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 380, delay: j * 90, fill: 'backwards', easing: 'cubic-bezier(.2,.9,.3,1.2)' }); });
-      ctrls([{ cls: 'pri wide', html: G.ic.check + 'Ya me las sé', go: function () { memorize(i + 1); } }]);
-      timer = setInterval(function () { left--; var b = $('.pyleft', sh.stage); if (b) b.textContent = Math.max(0, left); if (left <= 0) memorize(i + 1); }, 1000);
-    }
-    /* 2) la pirámide: 5 filas, se levantan de abajo arriba; cada fila vale más tragos */
-    var ROWS = [5, 4, 3, 2, 1];
-    function rowOf(n) { var acc = 0; for (var r = 0; r < 5; r++) { acc += ROWS[r]; if (n < acc) return r; } return 4; }
-    function board() {
-      var h = '<div class="pyr">', n = 0;
-      for (var r = 4; r >= 0; r--) {
-        var start = ROWS.slice(0, r).reduce(function (a, b) { return a + b; }, 0);
-        h += '<div class="pyrow" data-r="' + (r + 1) + '">';
-        for (var j = 0; j < ROWS[r]; j++) { n = start + j; h += '<span class="pyc' + (n <= idx ? ' up' : '') + (n === idx ? ' now' : '') + '" data-n="' + n + '"><span class="pin"><span class="pf pb">' + SPBACK + '</span><span class="pf pfr">' + spSVG(pyr[n]) + '</span></span></span>'; }
-        h += '<i class="pyv">' + (r + 1) + '</i></div>';
-      }
-      h += '</div><div class="pyinfo"></div>';
-      sh.stage.innerHTML = h;
-      size(); info();
-      ctrls(idx < 0 ? [{ cls: 'pri wide', html: G.ic.next + 'Levantar la primera carta', go: flip }] : [{ html: G.ic.glass + 'Mandar tragos', go: send }, { cls: 'pri', html: idx >= 14 ? G.ic.trophy + 'Final' : 'Siguiente carta' + G.ic.next, go: idx >= 14 ? finale : flip }]);
-    }
-    function size() {
-      var w = sh.stage.clientWidth, hh = sh.stage.clientHeight - 118;
-      var cw = Math.min((w - 4 * 8 - 30) / 5, (hh - 4 * 8) / 5 / 1.42, 92);
-      sh.stage.style.setProperty('--cw', Math.max(34, Math.floor(cw)) + 'px');
-    }
-    function info(extra) {
-      var el = $('.pyinfo', sh.stage); if (!el) return;
-      if (idx < 0) { el.innerHTML = '<b>Fila de abajo: 1 trago por carta</b><small>Si al levantar una carta tienes una igual (aunque sea mentira), le mandas los tragos de la fila a quien quieras.</small>'; return; }
-      var c = pyr[idx], r = rowOf(idx) + 1;
-      el.innerHTML = '<b>Fila ' + r + ' · ' + r + (r === 1 ? ' trago' : ' tragos') + '</b><small>¿Quién tiene ' + valName(c.v) + '? Puede mandar ' + r + (r === 1 ? ' trago' : ' tragos') + '. Y si alguien dice «¡mentira!», se comprueba.</small>' + (extra ? '<p class="pyres">' + extra + '</p>' : '');
-    }
-    function flip() {
-      idx++;
-      SFX.flip && SFX.flip();
-      G.night.seen({ A: players[idx % players.length], it: {} });
-      board();
-      var el = $('.pyc[data-n="' + idx + '"]', sh.stage);
-      if (el) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }
-    }
-    function send() {
-      var c = pyr[idx], n = rowOf(idx) + 1;
-      pickPlayer('¿Quién dice que tiene ' + valName(c.v) + '?', players).then(function (X) {
-        if (!X) return;
-        pickPlayer('¿A quién le manda ' + n + (n === 1 ? ' trago' : ' tragos') + '?', others(players, X)).then(function (Y) {
-          if (!Y) return;
-          G.modal({ icon: G.ic.glass, title: X.name + ' dice que tiene ' + valName(c.v), html: '<p>' + G.render('¿{B} se lo cree? Si dice «¡mentira!», la app mira las cartas de {A}: quien se equivoque bebe el doble.', { A: X, B: Y }) + '</p>', buttons: [{ label: 'Se lo cree', value: 'ok' }, { label: '¡Mentira!', value: 'liar', cls: 'pri' }] }).then(function (v) {
-            if (!v) return;
-            var has = hands[X.id].filter(function (q) { return q.v === c.v; });
-            var txt;
-            if (v === 'ok') { st.sent[X.id] = (st.sent[X.id] || 0) + n; st.got[Y.id] = (st.got[Y.id] || 0) + n; G.night.drink(Y, n); txt = G.render('{B} bebe ' + n + (n === 1 ? ' trago' : ' tragos') + '.', { B: Y }); }
-            else if (has.length) { st.got[Y.id] = (st.got[Y.id] || 0) + 2 * n; st.sent[X.id] = (st.sent[X.id] || 0) + 2 * n; G.night.drink(Y, 2 * n); txt = G.render('¡Era verdad! {A} la tenía. {B} bebe el doble: ' + 2 * n + ' tragos.', { A: X, B: Y }); SFX.event && SFX.event(); }
-            else { st.liar[X.id] = (st.liar[X.id] || 0) + 1; st.det[Y.id] = (st.det[Y.id] || 0) + 1; G.night.drink(X, 2 * n); txt = G.render('¡Pillado! {A} iba de farol. Bebe el doble: ' + 2 * n + ' tragos.', { A: X }); SFX.boom && SFX.boom(); }
-            info(txt + (v === 'liar' && has.length ? '<span class="pyproof">' + has.map(function (q) { return '<span class="pyc up mini">' + spSVG(q) + '</span>'; }).join('') + '</span>' : ''));
-          });
-        });
-      });
-    }
-    /* 3) final: ¿os acordáis de vuestras cartas? */
-    function finale() {
-      var h = '<div class="pyfin"><h2>¿Os acordáis de vuestras cartas?</h2><p>' + G.render('Cada uno dice las suyas en alto. Por cada una que falle, bebe {S}. Luego tocad para comprobar.', {}) + '</p><div class="pyall">' +
-        players.map(function (p) { return '<button type="button" class="pyp">' + G.pill(p) + '<span class="pyhand mini">' + hands[p.id].map(function (c) { return '<span class="pyc"><span class="pin"><span class="pf pb">' + SPBACK + '</span><span class="pf pfr">' + spSVG(c) + '</span></span></span>'; }).join('') + '</span></button>'; }).join('') + '</div></div>';
-      sh.stage.innerHTML = h;
-      $$('.pyp', sh.stage).forEach(function (b) { b.addEventListener('click', function () { $$('.pyc', b).forEach(function (x, j) { setTimeout(function () { x.classList.add('up'); }, j * 120); }); }); });
-      ctrls([{ html: G.ic.dice + 'Otra partida', go: function () { deal(); memorize(0); } }, { cls: 'pri', html: G.ic.trophy + 'Premios', go: finish }]);
-    }
-    function finish() {
-      var aw = [
-        topAward(players, function (p) { return st.sent[p.id]; }, 2, ['El francotirador', 'La francotiradora', 'Puntería de la partida'], 'target', function (n) { return n + ' tragos mandados'; }),
-        topAward(players, function (p) { return st.got[p.id]; }, 2, ['La diana', 'La diana', 'La diana'], 'glass', function (n) { return n + ' tragos recibidos'; }),
-        topAward(players, function (p) { return st.liar[p.id]; }, 1, ['El Pinocho', 'La Pinocho', 'Pinocho de la partida'], 'mask', function (n) { return 'Le han pillado ' + n + (n === 1 ? ' farol' : ' faroles'); }),
-        topAward(players, function (p) { return st.det[p.id]; }, 1, ['El detective', 'La detective', 'Ojo de halcón'], 'eye', function (n) { return n + (n === 1 ? ' farol descubierto' : ' faroles descubiertos'); })
-      ].filter(Boolean);
-      G.finishNight({ mode: 'piramide', title: 'Pirámide', players: players, awards: aw, noCalc: true, nums: [[Math.max(0, idx + 1), 'levantadas'], [Object.keys(st.sent).reduce(function (a, x) { return a + st.sent[x]; }, 0), 'tragos'], [Object.keys(st.liar).reduce(function (a, x) { return a + st.liar[x]; }, 0), 'faroles'], [mins(t0), 'jugando']] });
-    }
-    window.addEventListener('resize', function () { if ($('.pyr', sh.stage)) size(); });
-    memorize(0);
   };
 })();

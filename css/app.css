@@ -361,7 +361,8 @@ b, strong { font-weight: 800; }
 .chips button:active { transform: scale(.95); }
 .chips button:disabled { opacity: .35; }
 .chips button small { font-size: 11px; opacity: .7; }
-.pchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; justify-content: flex-end; max-width: 64%; }
+.pchips { flex-wrap: wrap; }
+.pchips button { max-width: 100%; }
 .pchips::-webkit-scrollbar { display: none; }
 .pchips button { flex: none; }
 .sw { position: relative; width: 52px; height: 32px; flex: none; }
@@ -802,7 +803,6 @@ b, strong { font-weight: 800; }
 .m-encaso { --tg: linear-gradient(140deg, #ef233c 0%, #8d0801 70%, #3a0510 100%); }
 .m-cultura { --tg: linear-gradient(150deg, #0ea5e9, #4338ca); }
 .m-kingscup { --tg: linear-gradient(140deg, #f59e0b 0%, #b45309 55%, #7c1d3f 100%); }
-.m-piramide { --tg: linear-gradient(150deg, #1d4ed8, #0f2a4a); }
 .card.t-encaso { --cg: linear-gradient(155deg, #ef233c 0%, #7a0718 100%); }
 .card.t-excusa { --cg: linear-gradient(155deg, #3b2a12 0%, #17110a 100%); }
 .card.t-sospecha { --cg: linear-gradient(155deg, #facc15 0%, #ca8a04 100%); color: #1a1405; }
@@ -888,45 +888,11 @@ b, strong { font-weight: 800; }
 .krule .nm { font-size: 13px; }
 .kyn { display: block; margin: 4px 0; font-family: var(--disp); font-size: 16px; line-height: 1.25; color: #ffe7a3; }
 
-/* pirámide */
-.pymem { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; padding: 0 8px; }
-.pymem h2 { margin: 0; font-family: var(--disp); font-size: 27px; line-height: 1.15; }
-.pymem p { margin: 0; color: var(--mu); font-weight: 700; max-width: 320px; }
-.pyst { font-family: var(--disp); font-size: 12.5px; letter-spacing: .12em; text-transform: uppercase; color: #ffd76a; }
-.pyhand { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-.pymem .pyc { width: min(30vw, 120px); }
-.pymem .pyhand.n4 .pyc { width: min(21vw, 104px); }
-.pyleft { font-family: var(--disp); font-size: 44px; color: #ffd76a; font-variant-numeric: tabular-nums; }
-.pyc { position: relative; display: block; width: var(--cw, 60px); aspect-ratio: 100 / 142; perspective: 600px; }
-.pyc > svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .4)); }
-.pin { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .55s cubic-bezier(.3, 1.3, .5, 1); }
-.pyc.up .pin { transform: rotateY(180deg); }
-.pf { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.pf svg { display: block; width: 100%; height: 100%; filter: drop-shadow(0 5px 9px rgba(0, 0, 0, .4)); }
-.pfr { transform: rotateY(180deg); }
-.pyc.now::after { content: ''; position: absolute; inset: -5px; border-radius: 12px; border: 3px solid #ffc93c; box-shadow: 0 0 18px rgba(255, 201, 60, .7); animation: awpulse .7s ease-in-out infinite alternate; }
-.pyr { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 8px; }
-.pyrow { position: relative; display: flex; gap: 8px; }
-.pyv { position: absolute; left: calc(100% + 8px); top: 50%; transform: translateY(-50%); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 201, 60, .2); color: #ffd76a; font-style: normal; font-weight: 900; font-size: 13px; }
-.pyinfo { flex: none; min-height: 100px; padding: 12px 14px; border-radius: 20px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
-.pyinfo b { font-family: var(--disp); font-size: 18px; }
-.pyinfo small { color: var(--mu); font-weight: 700; font-size: 13.5px; line-height: 1.35; }
-.pyres { margin: 4px 0 0; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.pyproof { display: inline-flex; gap: 6px; }
-.pyc.mini { --cw: 30px; }
-.pyfin { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-.pyfin h2 { margin: 0; font-family: var(--disp); font-size: 24px; }
-.pyfin p { margin: 0; color: var(--mu); font-weight: 700; }
-.pyall { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; }
-.pyp { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 16px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); color: #fff; }
-.pyhand.mini { gap: 5px; flex-wrap: nowrap; }
-.pyhand.mini .pyc { --cw: 34px; }
 @media (max-height: 700px) {
   .kres { min-height: 128px; padding: 10px; }
   .kflip { width: 74px; }
   .krule h3 { font-size: 21px; }
   .krule p { font-size: 14px; }
-  .pyinfo { min-height: 84px; padding: 9px 12px; }
   .cubar { height: 50px; }
   .sc .av { --s: 26px; }
   .sc > span:last-child { display: none; }
@@ -974,8 +940,6 @@ b, strong { font-weight: 800; }
 .btn.big { min-height: 64px; font-size: 19px; }
 .spin { width: 40px; height: 40px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .15); border-top-color: #5eead4; animation: spin 0.9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.ghand { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 6px; }
-.ghand .pyc { --cw: min(20cqw, 90px); }
 .vcnt { margin: 0; text-align: center; color: var(--mu); font-weight: 800; }
 .vres { display: flex; flex-direction: column; gap: 6px; text-align: left; }
 .vrow { display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: rgba(255, 255, 255, .06); }
@@ -1040,6 +1004,8 @@ b, strong { font-weight: 800; }
 .cnbox .tres { width: 100%; }
 .game .top:has(.fin) .ttl b { font-size: 16.5px; }
 .game .top:has(.fin) .ttl small { font-size: 11.5px; }
+.game .ttl.two b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 14.5px; line-height: 1.05; }
+.game .ttl.two small { display: none; }
 .tvwrap { position: relative; }
 
 /* juegos de pareja */
@@ -1074,3 +1040,37 @@ b, strong { font-weight: 800; }
 .home .tiles { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; grid-auto-rows: minmax(min(104px, 15vh), 1fr); padding-bottom: 4px; }
 .home .tiles::-webkit-scrollbar { display: none; }
 @media (max-width: 400px) { .brand small { font-size: 11px; } .hbtns { gap: 6px; } .hbtns .ib { width: 42px; height: 42px; } }
+
+/* instrucciones: datos rápidos, carta de ejemplo y cartas de Kings Cup */
+.hlpills { display: flex; flex-wrap: wrap; gap: 6px; }
+.hlpills span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; background: rgba(255, 255, 255, .07); border: 1px solid var(--line); font-size: 12.5px; font-weight: 800; color: #e9e1f3; }
+.hlpills span.hot { color: #ffd1e0; background: rgba(255, 46, 99, .14); border-color: rgba(255, 46, 99, .3); }
+.hlpills svg { width: 15px; height: 15px; }
+.hlhead .hlart { animation: hlbob 2.6s ease-in-out infinite; }
+@keyframes hlbob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-2deg); } }
+.hlexw { display: flex; flex-direction: column; gap: 6px; }
+.hlext { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
+.hlext svg { width: 15px; height: 15px; }
+.hlex { position: relative; overflow: hidden; padding: 12px 14px 12px; border-radius: 18px; background: var(--tg, linear-gradient(135deg, #ff2e63, #8b5cf6)); box-shadow: 0 10px 24px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .25); transform: rotate(-1.2deg); animation: hlex .5s cubic-bezier(.3, 1.4, .5, 1) .15s backwards; }
+.hlex::after { content: ''; position: absolute; inset: 0; background: linear-gradient(160deg, rgba(255, 255, 255, .18), transparent 45%); pointer-events: none; }
+@keyframes hlex { from { opacity: 0; transform: translateY(14px) rotate(-6deg) scale(.94); } }
+.hlexk { display: block; font-size: 11.5px; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.hlex p { margin: 4px 0 0; font-family: var(--disp); font-size: 18px; line-height: 1.25; }
+.hlex small { display: block; margin-top: 6px; font-size: 12.5px; font-weight: 800; opacity: .85; }
+.hn { display: inline-block; padding: 0 8px; border-radius: 99px; background: #fff; color: var(--ink); font-family: var(--disp); line-height: 1.35; }
+.hlkc { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.hlk { display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; animation: cnin .35s backwards; }
+.hlk svg { width: 100%; max-width: 64px; height: auto; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .45)); }
+.hlk b { font-size: 11.5px; font-weight: 800; line-height: 1.15; color: #efe8f7; }
+@media (max-height: 700px) { .hlex p { font-size: 16px; } .hlex { padding: 10px 12px; } }
+/* cabecera de juego con «Finalizar»: botones algo más compactos para que el título se lea entero */
+@media (max-width: 430px) {
+  .game .top:has(.fin) { gap: 6px; }
+  .game .top:has(.fin) .ib { width: 40px; height: 40px; border-radius: 13px; }
+}
+@media (max-width: 380px) {
+  .game .top:has(.fin) .ib { width: 36px; height: 36px; border-radius: 12px; }
+  .game .top:has(.fin) .ib svg { width: 19px; height: 19px; }
+  .top .fin { height: 36px; padding: 0 9px 0 7px; }
+}
+.game .ttl.two b { hyphens: auto; -webkit-hyphens: auto; }
