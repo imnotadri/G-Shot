@@ -761,7 +761,7 @@
       '<label class="frow tog"><span class="fl">Modos +18<small>Solo si todos sois mayores de edad</small></span>' + swHTML('adl', S.adult) + '</label>' +
       '<button type="button" class="frow link toys">' + ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Ninguno marcado') + '</small></span>' + ic.next + '</button>' +
       '<button type="button" class="frow link reset">' + ic.refresh + '<span class="fl">Barajar de cero<small>Vuelven a salir cartas que ya visteis</small></span></button>' +
-      '<div class="acts"><button type="button" class="btn pri ok">Listo</button></div>';
+      '<p class="gver">Versión ' + esc(G.VERSION || '') + '</p><div class="acts"><button type="button" class="btn pri ok">Listo</button></div>';
     var sh = G.sheet(html, { cls: 'tall', onClose: function () { if (G.onSettingsClosed) G.onSettingsClosed(); } });
     $('.seg', sh).addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); S.drink = b.dataset.v; $$('.seg button', sh).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); G.save(); });
     $('.snd', sh).addEventListener('change', function (e) { S.sound = e.target.checked; SFX.set(S.sound); G.save(); SFX.tap(); });

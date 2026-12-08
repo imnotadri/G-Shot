@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.5.1';
+  G.VERSION = '3.5.2';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -43,6 +43,7 @@
   var LOGO = '<svg viewBox="0 0 40 40" class="lgi" aria-hidden="true"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lgg)"/><path d="M11 9h18l-2.6 23H13.6Z" fill="#fff"/><path d="M12.4 18h15.2l-1.6 12.2H14Z" fill="#ffc93c"/><path d="M12 13.5h16" stroke="#ff2e63" stroke-width="1.2" opacity=".35"/></svg>';
 
   G.home = function () {
+    if (G.needReload) { G.needReload = false; location.reload(); return; }
     G.stopTimer();
     G.closeLayer(true);
     if (G.onLeave) { var f = G.onLeave; G.onLeave = null; try { f(); } catch (e) {} }
@@ -142,7 +143,18 @@
     else askWho();
   }, 350);
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+    window.addEventListener('load', function () {
+      var had = !!navigator.serviceWorker.controller, reloaded = false;
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(function (reg) {
+        /* al volver a la app, mira si hay versión nueva */
+        document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') reg.update().catch(function () {}); });
+      }).catch(function () {});
+      /* si llega una versión nueva, se recarga sola (solo en el inicio, para no cortar una partida) */
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (!had || reloaded) return;
+        if ($('.home')) { reloaded = true; location.reload(); } else { G.needReload = true; G.toast('Hay una versión nueva: se pondrá al volver al inicio'); }
+      });
+    });
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { $$('.card').forEach(G.refit); });
 })();
