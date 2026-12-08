@@ -55,6 +55,26 @@ export function createTray(host, opt = {}) {
   physicsLoop(stage, w, dice);
   stage.onFrame((dt) => rig.update(dt));
 
+
+  // encuadra los dados en la zona que queda libre (arriba de la tarjeta de resultado)
+  function frameDice() {
+    const H = Math.max(1, stage.height), W = Math.max(1, stage.width);
+    const fr = opt.frame ? opt.frame() : { top: 0, bottom: H };
+    const top = Math.max(0, fr.top || 0), bot = Math.min(H, fr.bottom || H);
+    const r = Math.max(0.24, (bot - top) / H);
+    const o = (H / 2 - (top + bot) / 2) / (H / 2);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    dice.forEach((d) => {
+      const p = d.mesh.position, s = d.size * 0.8;
+      x0 = Math.min(x0, p.x - s); x1 = Math.max(x1, p.x + s); z0 = Math.min(z0, p.z - s); z1 = Math.max(z1, p.z + s);
+    });
+    const dir2 = new THREE.Vector3(0, 1.4, 0.42).normalize(), sinP = dir2.y;
+    const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), aspect = W / H;
+    const D = Math.max(6.5, ((x1 - x0) / 2) / (t * aspect * 0.9), ((z1 - z0) * sinP / 2) / (t * r * 0.9));
+    const target = new THREE.Vector3((x0 + x1) / 2, 0, (z0 + z1) / 2 + (o * t * D) / sinP);
+    rig.to(target.clone().add(dir2.multiplyScalar(D)), target, false, 2.4);
+  }
+
   let busy = false;
   async function roll() {
     if (busy) return null;
@@ -62,11 +82,7 @@ export function createTray(host, opt = {}) {
     rig.to(home, new THREE.Vector3(0, 0, 0.25), false, 3);
     throwDice(dice, new THREE.Vector3(0, 2.6, hd - 0.9), new THREE.Vector3((Math.random() - 0.5) * hw, 0, -hd * 0.35), { speed: 11 + hd * 0.6, spread: hw * 0.8 });
     const res = await settle(stage, w, dice);
-    // acerca la cámara a los dados para leerlos bien
-    const c = new THREE.Vector3(); dice.forEach((d) => c.add(d.mesh.position)); c.divideScalar(dice.length); c.y = 0;
-    const span = Math.max(...dice.map((d) => Math.hypot(d.mesh.position.x - c.x, d.mesh.position.z - c.z))) + 1.6;
-    const near = Math.max(6.5, span * 2.6);
-    rig.to(c.clone().add(dir.clone().setY(1.4).normalize().multiplyScalar(near)), c, false, 2.4);
+    frameDice();
     busy = false;
     return res;
   }

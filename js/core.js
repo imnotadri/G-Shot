@@ -40,9 +40,20 @@
   G.TOKENS = TOKENS; G.TOKEN_IDS = TOKEN_IDS; G.COLORS = COLORS; G.MAXP = MAXP;
 
   /* ───────── estado guardado ───────── */
+  /* ───────── sesión: dura mientras la app no se cierre del todo ───────── */
+  var FRESH = false;
+  try { FRESH = !sessionStorage.getItem('gshot.sess'); sessionStorage.setItem('gshot.sess', String(Date.now())); } catch (e) { FRESH = false; }
+  G.fresh = FRESH;
+  G.sess = function (k, v) {
+    try {
+      if (arguments.length > 1) { if (v == null) sessionStorage.removeItem('gshot.' + k); else sessionStorage.setItem('gshot.' + k, String(v)); return v; }
+      return sessionStorage.getItem('gshot.' + k);
+    } catch (e) { return null; }
+  };
+  var MAXSAVED = 40;
   var KEY = 'gshot.v3';
   function defaults() {
-    return { v: 3, players: [], drink: 'normal', sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { srcs: ['previa', 'yonunca', 'verdad', 'prefieres'], ramp: true }, seen: {} };
+    return { v: 3, players: [], drink: 'normal', sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { styles: ['chill', 'fiesta', 'salseo'], subs: ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'], ramp: true }, seen: {} };
   }
   var S = (function () {
     var d = null;
@@ -56,12 +67,16 @@
     var s = Object.assign(defaults(), d || {});
     if (['suave', 'normal', 'fuerte'].indexOf(s.drink) < 0) s.drink = 'normal';
     if (['fiesta', 'mesa', 'hot'].indexOf(s.tab) < 0) s.tab = 'fiesta';
-    s.players = (s.players || []).filter(function (p) { return p && p.name; }).slice(0, MAXP).map(function (p) {
-      return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, on: p.on !== false };
+    s.players = (s.players || []).filter(function (p) { return p && p.name; }).slice(0, MAXSAVED).map(function (p) {
+      return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, on: p.on !== false, seen: +p.seen || 0 };
     });
+    if (!Array.isArray(s.toys)) s.toys = [];
+    /* sesión nueva (la app se ha cerrado del todo): nadie juega todavía y los objetos se vuelven a elegir */
+    if (FRESH) { s.players.forEach(function (p) { p.on = false; }); s.toys = []; }
+    /* fichas sin repetir entre los que juegan */
     var used = {};
-    s.players.forEach(function (p) { if (p.token && !used[p.token]) used[p.token] = 1; else p.token = null; });
-    s.players.forEach(function (p) { if (!p.token) { p.token = TOKEN_IDS.find(function (t) { return !used[t]; }) || 'peon'; used[p.token] = 1; } });
+    s.players.forEach(function (p) { if (p.on && p.token && !used[p.token]) used[p.token] = 1; else if (p.on) p.token = null; });
+    s.players.forEach(function (p) { if (!p.token) { p.token = TOKEN_IDS.find(function (t) { return !used[t]; }) || 'peon'; if (p.on) used[p.token] = 1; } });
     return s;
   })();
   var saveT = 0;
@@ -89,23 +104,38 @@
   function profileOk(p) { return !!(p.g && p.likes); }
   /* con quién puede hacer cosas: su pareja si juega; si no, solteros que se gusten mutuamente */
   function mates(A, list) {
-    var pa = partnerOf(A, list);
-    if (pa) return [pa];
-    return list.filter(function (p) { return p !== A && !partnerOf(p, list) && likesOk(A, p) && likesOk(p, A); });
+    var pa = partnerOf(A);
+    if (pa) return list.indexOf(pa) >= 0 ? [pa] : [];
+    return list.filter(function (p) { return p !== A && !partnerOf(p) && likesOk(A, p) && likesOk(p, A); });
   }
   function freeToken(me) {
-    var used = S.players.filter(function (o) { return o !== me; }).map(function (o) { return o.token; });
+    var used = act().filter(function (o) { return o !== me; }).map(function (o) { return o.token; });
     return TOKEN_IDS.find(function (t) { return used.indexOf(t) < 0; }) || 'peon';
   }
-  function freeColor() {
-    var used = S.players.map(function (o) { return o.color; });
+  function freeColor(me) {
+    var used = act().filter(function (o) { return o !== me; }).map(function (o) { return o.color; });
     return COLORS.find(function (c) { return used.indexOf(c) < 0; }) || pick(COLORS);
+  }
+  /* meter en la partida a alguien guardado (recientes): si su ficha o su color ya los lleva otro, se le cambian */
+  function activate(p) {
+    var others = act().filter(function (o) { return o !== p; });
+    if (p.on !== false) { p.seen = Date.now(); return true; }
+    if (others.length >= MAXP) return false;
+    if (others.some(function (o) { return o.token === p.token; })) p.token = freeToken(p);
+    if (others.some(function (o) { return o.color === p.color; })) p.color = freeColor(p);
+    p.on = true; p.seen = Date.now();
+    return true;
+  }
+  function forget(p) {
+    setPartner(p, null);
+    var i = S.players.indexOf(p);
+    if (i >= 0) S.players.splice(i, 1);
   }
   function glyph(p) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">' + t.d + '</svg>'; }
   function avatar(p, cls) { return '<span class="av' + (cls ? ' ' + cls : '') + '" style="--pc:' + p.color + '">' + glyph(p) + '</span>'; }
   function pill(p) { return '<span class="nm" style="--pc:' + p.color + '"><span class="nt">' + glyph(p) + '</span>' + esc(p.name) + '</span>'; }
   function glyphSVG(p, color) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff" style="--pc:' + (color || p.color) + '">' + t.d.replace(/var\(--pc\)/g, color || p.color) + '</svg>'; }
-  Object.assign(G, { act: act, byId: byId, partnerOf: partnerOf, setPartner: setPartner, likesOk: likesOk, profileOk: profileOk, mates: mates, freeToken: freeToken, freeColor: freeColor, glyph: glyph, glyphSVG: glyphSVG, avatar: avatar, pill: pill });
+  Object.assign(G, { act: act, byId: byId, activate: activate, forget: forget, MAXSAVED: MAXSAVED, partnerOf: partnerOf, setPartner: setPartner, likesOk: likesOk, profileOk: profileOk, mates: mates, freeToken: freeToken, freeColor: freeColor, glyph: glyph, glyphSVG: glyphSVG, avatar: avatar, pill: pill });
 
   /* ───────── tragos ───────── */
   var SIPS = { suave: [1, 2], normal: [2, 4], fuerte: [3, 5] };
@@ -115,10 +145,10 @@
   G.sips = function (two) { return '<b class="sp">' + sipsTxt(two) + '</b>'; };
 
   /* ───────── cartas: lectura de marcas ───────── */
-  var TOK = /^(Q\||J\||D\||T\||M\||H\||B\||R\||@[sd]|%[AB][hmx]|#[a-z]+|#\d|\+[a-z]+|\^\d|~[sp])\s+/;
+  var TOK = /^(Q\||J\||D\||T\||M\||H\||B\||R\||@[sd]|%[AB][hmx]|#[a-z]+|#\d|\+[a-z]+|\^\d|~[sp]|![cfs]{1,3})\s+/;
   var GROUP = /\b(todos|todas|el resto|los demás|las demás|cada uno|cada una|votad|votación|quién de (aquí|esta mesa)|alguien de (aquí|esta mesa)|a tu (derecha|izquierda)|a su (derecha|izquierda))\b/i;
   function parse(raw, base) {
-    var it = { raw: raw, type: 'R', cats: [], items: [], min: 0, heat: 0 };
+    var it = { raw: raw, type: 'R', cats: [], items: [], min: 0, heat: 0, vibe: '' };
     if (base) for (var k in base) it[k] = base[k];
     var s = raw, m, minSet = false;
     while ((m = TOK.exec(s))) {
@@ -132,6 +162,7 @@
       else if (t[0] === '^') { it.min = +t[1]; minSet = true; }
       else if (t === '~s') it.single = true;
       else if (t === '~p') it.paired = true;
+      else if (t[0] === '!') it.vibe = t.slice(1);
       s = s.slice(m[0].length);
     }
     it.text = s;

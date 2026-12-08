@@ -3,7 +3,6 @@
   'use strict';
   var G = window.G, S = G.S, GS = window.GS, $ = G.$, $$ = G.$$, esc = G.esc, rnd = G.rnd, pick = G.pick;
   var MODES = G.MODES;
-  MODES.oca.levels = [['fiesta', 'Fiesta'], ['picante', 'Picante'], ['xxx', 'XXX']];
   MODES.oca.events = false;
 
   /* ── reglas clásicas ── */
@@ -65,26 +64,26 @@
   /* ── preparación: nivel, jugadores y fichas ── */
   G.RUN.oca = async function () {
     var cfg = G.cfg('oca');
-    var sh = G.shell({ mode: 'oca', title: 'La Oca', sub: 'Elige nivel y fichas', theme: 'mesa', gear: false, onPlayers: function () { draw(); } });
+    var sh = G.shell({ mode: 'oca', title: 'La Oca', sub: 'Elige estilo y fichas', theme: 'mesa', gear: false, onPlayers: function () { draw(); } });
     function draw() {
       var list = G.act();
-      var lv = G.level('oca');
-      sh.stage.innerHTML = '<div class="ocaset"><div class="panel glass"><h3>Nivel</h3>' + G.segHTML('level', MODES.oca.levels, lv) +
-        '<p class="shint">' + ({ fiesta: 'Retos, tragos y duelos de fiesta.', picante: 'Besos, roces y prendas entre quienes sois compatibles.', xxx: 'Lo más fuerte, solo entre parejas y compatibles.' }[lv]) + ' El tablero cambia cada ronda según cómo vaya la partida.</p>' +
-        '<h3>Fichas <small>toca para cambiarla</small></h3><div class="ocap">' + list.map(function (p) { return '<button type="button" class="opl" data-id="' + p.id + '">' + G.avatar(p, 'big') + '<b>' + esc(p.name) + '</b></button>'; }).join('') + '</div></div></div>';
+      var st = G.style('oca');
+      sh.stage.innerHTML = '<div class="ocaset"><div class="panel glass"><h3>Estilo</h3><div class="stygrid inl">' + G.styleBtns(MODES.oca.styles, st) + '</div>' +
+        '<p class="shint">' + G.STYLES[st].d + '. El tablero cambia cada ronda según cómo vaya la partida.</p>' +
+        '<h3>Fichas <small>toca para cambiarla</small></h3><div class="ocap' + (list.length > 6 ? ' many' : '') + '">' + list.map(function (p) { return '<button type="button" class="opl" data-id="' + p.id + '">' + G.avatar(p, 'big') + '<b>' + esc(p.name) + '</b></button>'; }).join('') + '</div></div></div>';
       sh.ctrls.innerHTML = '<button type="button" class="btn ghostb leg">' + G.ic.map + 'Casillas</button><button type="button" class="btn pri go">Empezar' + G.ic.next + '</button>';
-      $('.seg', sh.stage).addEventListener('click', async function (e) {
-        var b = e.target.closest('button'); if (!b) return;
-        if (b.dataset.v !== 'fiesta' && !S.adult) { if (!(await G.adultGate())) return; }
-        SFX.tap(); cfg.level = b.dataset.v; G.save(); draw();
+      $('.stygrid', sh.stage).addEventListener('click', async function (e) {
+        var b = e.target.closest('.sty'); if (!b) return;
+        if (G.isHotStyle(b.dataset.v) && !S.adult) { if (!(await G.adultGate())) return; }
+        SFX.tap(); cfg.style = b.dataset.v; G.sess('st.oca', 1); G.save(); draw();
       });
       $$('.opl', sh.stage).forEach(function (b) { b.addEventListener('click', function () { SFX.tap(); G.playerSheet(G.byId(b.dataset.id), { noFocus: true }).then(draw); }); });
       $('.leg', sh.ctrls).addEventListener('click', function () { SFX.tap(); legend(); });
       $('.go', sh.ctrls).addEventListener('click', async function () {
         if (!G.enough('oca')) return;
-        var lv2 = G.level('oca');
-        if (lv2 !== 'fiesta' && !(await G.hotIntro('oca'))) return;
-        SFX.good(); play(lv2);
+        var st2 = G.style('oca');
+        if (G.isHotStyle(st2) && !(await G.hotIntro('oca'))) return;
+        SFX.good(); play(st2);
       });
     }
     draw();
@@ -97,9 +96,10 @@
   }
 
   /* ── partida ── */
-  function play(level) {
+  function play(style) {
+    var level = style === 'x18' ? 'picante' : style === 'xxx' ? 'xxx' : 'fiesta';
     var list = G.act().map(function (p, i) { return { p: p, id: p.id, pos: 0, skip: 0, well: false, shield: false, slot: i }; });
-    var ctx = G.ctxFor('oca', { theme: level === 'fiesta' ? 'previa' : level === 'xxx' ? 'xxx' : 'guarreo' });
+    var ctx = G.ctxFor('oca', { theme: level === 'fiesta' ? 'previa' : level === 'xxx' ? 'xxx' : 'guarreo', count: 0, style: level === 'fiesta' ? style : null });
     var turn = 0, round = 1, board = null, busy = false, over = false, cells = [];
     var sh = G.shell({ mode: 'oca', title: 'La Oca', sub: '', theme: 'mesa', confirmExit: true, players: false, onGear: function () { G.modeSettings('oca'); } });
     sh.stage.innerHTML = '<div class="g3host oca"></div><div class="ohud"><div class="ocur"></div><div class="orow"></div></div>';
@@ -137,7 +137,7 @@
       var e = cur();
       $('.ocur', sh.stage).innerHTML = '<span class="olbl">Turno de</span>' + G.pill(e.p) + '<span class="opos">Casilla ' + e.pos + (e.shield ? ' · escudo' : '') + '</span>';
       $('.orow', sh.stage).innerHTML = list.slice().sort(function (a, b) { return b.pos - a.pos; }).map(function (x) { return '<span class="ochip' + (x === e ? ' on' : '') + '">' + G.avatar(x.p, 'xs') + '<b>' + x.pos + '</b>' + (x.skip ? '<i>⏸' + x.skip + '</i>' : '') + (x.well ? '<i>pozo</i>' : '') + '</span>'; }).join('');
-      sh.sub('Ronda ' + round + ' · ' + ({ fiesta: 'Fiesta', picante: 'Picante', xxx: 'XXX' }[level]));
+      sh.sub('Ronda ' + round + ' · ' + G.STYLES[style].n);
     }
 
     function nextTurn() {
@@ -209,7 +209,7 @@
         var other = list.find(function (x) { return x !== e && x.well; });
         if (other) other.well = false;
         e.well = true; SFX.trap();
-        await say(e, 'pozo', '¡Al pozo!', G.render('{A} no sale hasta que caiga otro.' + (other ? ' Libera a ' + esc(other.p.name) + '.' : ''), { A: e.p }));
+        await say(e, 'pozo', '¡Al pozo!', G.render('{A} no sale hasta que caiga otro.' + (other ? ' Libera a {B}.' : ''), { A: e.p, B: other ? other.p : null }));
         board.highlight(null); return nextTurn();
       }
       if (k === 'laberinto') { SFX.trap(); await say(e, 'laberinto', 'El laberinto', G.render('{A} se pierde y vuelve a la 30. Bebe {S}.', { A: e.p })); await jump(e, 30); board.highlight(null); return nextTurn(); }
@@ -220,7 +220,7 @@
         var L = leader();
         if (L === e || L.pos === e.pos) { await say(e, 'cambio', 'Cambio', G.render('{A} ya va primero: reparte {S}.', { A: e.p })); board.highlight(null); return nextTurn(); }
         var a = e.pos, b = L.pos; SFX.whoosh();
-        await say(e, 'cambio', '¡Cambio!', G.render('{A} se cambia de sitio con ' + G.pill(L.p) + ', que iba primero.', { A: e.p }));
+        await say(e, 'cambio', '¡Cambio!', G.render('{A} se cambia de sitio con {B}, que iba primero.', { A: e.p, B: L.p }));
         await Promise.all([board.hop(e.id, b, 700, 1.4), board.hop(L.id, a, 700, 1.4)]);
         e.pos = b; L.pos = a; board.highlight(null); hud();
         return nextTurn();
@@ -236,6 +236,7 @@
     /* cartas de cada casilla según nivel y ronda */
     function challenge(e, k) {
       var A = e.p, t = tier(), card = null;
+      ctx.count++;
       if (k === 'trago') {
         var TR = ['{A}, bebe {S}.', '{A}, bebe {S} y reparte {S}.', '{A}, bebe {S2}.', '{A}, reparte {S2}.', '{A} y quien vaya último bebéis {S}.', '{A}, chupito o {S2}.'];
         var it = G.parse('B| ' + pick(TR.slice(0, 3 + t * 1.5)));
@@ -272,17 +273,17 @@
       hud();
       await G.wait(1400);
       var v = await G.modal({ icon: G.KIC.E, title: '¡' + esc(e.p.name) + ' gana!', html: '<p>' + G.render('Ha llegado a la meta. Todos los demás beben {S2}.', {}) + '</p>', buttons: [{ label: 'Salir', value: 'out' }, { label: 'Revancha', value: 'again', cls: 'pri' }], locked: true });
-      if (v === 'again') play(level); else G.home();
+      if (v === 'again') play(style); else G.home();
     }
 
     /* montar el tablero 3D */
     var ld = G.loader(host, 'Montando el tablero…');
     G.load3D().then(async function (G3D) {
       if (!G3D.supported()) throw new Error('sin webgl');
-      board = G3D.createOcaBoard(host, { icons: ICONS, onHit: function (k) { SFX.clack(k); } });
+      board = G3D.createOcaBoard(host, { icons: ICONS, count: list.length, onHit: function (k) { SFX.clack(k); } });
       deal();
       await board.setCells(cells, false);
-      await Promise.all(list.map(function (e) { return board.addPawn({ id: e.id, color: e.p.color, glyph: G.glyphSVG(e.p), name: e.p.name }, e.slot); }));
+      await Promise.all(list.map(function (e) { var tk = G.TOKENS[e.p.token] ? e.p.token : 'peon'; return board.addPawn({ id: e.id, color: e.p.color, token: tk, tokenSVG: G.TOKENS[tk].d, name: e.p.name }, e.slot); }));
       board.overview(true);
       ld.done();
       await G.wait(700);

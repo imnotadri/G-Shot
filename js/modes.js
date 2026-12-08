@@ -5,17 +5,19 @@
 
   /* ───────── fuentes de cartas ───────── */
   function P(raw, props) { var it = G.parse(raw); if (props) for (var k in props) it[k] = props[k]; return it; }
+  /* etiqueta de estilo al principio de una frase suelta («!s se líe con…»): c chill · f fiesta · s salseo */
+  function vt(r) { var m = /^!([cfs]{1,3}) /.exec(r); return m ? { v: m[1], t: r.slice(m[0].length) } : { v: '', t: r }; }
   var cache = {};
   var SRC = {
     previa: function () {
       var out = GS.previa.map(function (r) { return P(r); });
       Object.keys(GS.mimica).forEach(function (cat) {
         GS.mimica[cat].forEach(function (w) {
-          var it = P('M| #mimica {A}, te toca mímica: ' + cat + '. Sin hablar ni hacer ruidos. Si no lo adivinan en 60 segundos, bebes {S}.');
+          var it = P('M| !cf #mimica {A}, te toca mímica: ' + cat + '. Sin hablar ni hacer ruidos. Si no lo adivinan en 60 segundos, bebes {S}.');
           it.kind = 'mimic'; it.word = w; it.key = G.hash('mim' + w); out.push(it);
         });
       });
-      GS.anecdotas.forEach(function (a) { out.push(P('H| #anecdotas {A}, ' + a + '. Si no tienes ninguna, bebe {S}.')); });
+      GS.anecdotas.forEach(function (a) { var x = vt(a); out.push(P('H| #anecdotas {A}, ' + x.t + '. Si no tienes ninguna, bebe {S}.', { vibe: x.v })); });
       return out;
     },
     yonunca: function () { return GS.yoNunca.map(function (r) { return P(r, { type: 'Y', cats: ['normal'], min: 0 }); }).concat(GS.yoNunca18.map(function (r) { return P(r, { type: 'Y', cats: ['picante'], min: 0, heat: 2 }); })); },
@@ -23,10 +25,10 @@
     verdades18: function () { return GS.verdades.picante.map(function (r) { return P('Q| ' + r, { cats: ['picante'], heat: 2 }); }); },
     retos: function () { return GS.retos.suave.map(function (r) { return P(r, { cats: ['suave'] }); }); },
     retos18: function () { return GS.retos.picante.map(function (r) { return P(r, { cats: ['picante'], heat: 2 }); }); },
-    probable: function () { return GS.probable.map(function (r) { return P('¿Quién es más probable que ' + r + '?', { type: 'P', cats: ['normal'], min: 0 }); }).concat(GS.probable18.map(function (r) { return P('¿Quién es más probable que ' + r + '?', { type: 'P', cats: ['picante'], min: 0, heat: 2 }); })); },
+    probable: function () { return GS.probable.map(function (r) { var x = vt(r); return P('¿Quién es más probable que ' + x.t + '?', { type: 'P', cats: ['normal'], min: 0, vibe: x.v }); }).concat(GS.probable18.map(function (r) { return P('¿Quién es más probable que ' + r + '?', { type: 'P', cats: ['picante'], min: 0, heat: 2 }); })); },
     salseo: function () { return GS.salseo.map(function (r) { var it = P(r, { type: 'S', min: 0 }); if (!it.cats.length) it.cats = ['salseo']; return it; }); },
     prefieres: function () {
-      return GS.prefieres.map(function (x) { var it = P(x[0] + ' / ' + x[1], { type: 'W', kind: 'prefer', a: x[0], b: x[1], cats: ['normal'], min: 0 }); return it; })
+      return GS.prefieres.map(function (x) { return P(x[0] + ' / ' + x[1], { type: 'W', kind: 'prefer', a: x[0], b: x[1], cats: ['normal'], min: 0, vibe: x[2] || '' }); })
         .concat(GS.prefieres18.map(function (x) { return P(x[0] + ' / ' + x[1], { type: 'W', kind: 'prefer', a: x[0], b: x[1], cats: ['picante'], min: 0, heat: 2 }); }));
     },
     trivial: function () {
@@ -60,22 +62,23 @@
   G.items = items; G.deck = deck;
 
   /* ───────── modos ───────── */
+  var ST4 = ['todo', 'chill', 'fiesta', 'salseo'], ST5 = ST4.concat(['x18']), ST6 = ST5.concat(['xxx']);
   var MODES = G.MODES = {
-    mezcla: { tab: 'fiesta', title: 'Mezcla', sub: 'Elige modos y se van mezclando', theme: 'mezcla', min: 2, banner: true },
-    previa: { tab: 'fiesta', title: 'La Previa', sub: 'Retos, duelos, mímica y más', theme: 'previa', min: 2, cats: GS.catsFiesta.previa },
-    yonunca: { tab: 'fiesta', title: 'Yo nunca', sub: 'Quien lo haya hecho, bebe', theme: 'yonunca', min: 2, cats: GS.catsFiesta.yonunca, hotCats: ['picante'] },
-    verdad: { tab: 'fiesta', title: 'Verdad o reto', sub: 'Si eliges verdad, luego toca reto', theme: 'verdad', min: 2, levels: [['suave', 'Suave'], ['picante', '+18']] },
-    probable: { tab: 'fiesta', title: 'Más probable', sub: 'A la de tres, todos señalan', theme: 'probable', min: 3, cats: GS.catsFiesta.probable, hotCats: ['picante'] },
-    salseo: { tab: 'fiesta', title: 'Salseo', sub: 'Preguntas que lían', theme: 'salseo', min: 3, cats: GS.catsFiesta.salseo, hotCats: ['picante'] },
-    prefieres: { tab: 'fiesta', title: '¿Qué prefieres?', sub: 'La minoría bebe', theme: 'prefieres', min: 2, cats: GS.catsFiesta.prefieres, hotCats: ['picante'] },
+    mezcla: { tab: 'fiesta', title: 'G-SHOT clásico', sub: 'Eliges estilo y qué sale', theme: 'mezcla', min: 2, banner: true },
+    previa: { tab: 'fiesta', title: 'La Previa', sub: 'Retos, duelos, mímica y más', theme: 'previa', min: 2, cats: GS.catsFiesta.previa, styles: ST4 },
+    yonunca: { tab: 'fiesta', title: 'Yo nunca', sub: 'Quien lo haya hecho, bebe', theme: 'yonunca', min: 2, styles: ST5 },
+    verdad: { tab: 'fiesta', title: 'Verdad o reto', sub: 'Si eliges verdad, luego toca reto', theme: 'verdad', min: 2, styles: ST5 },
+    probable: { tab: 'fiesta', title: 'Más probable', sub: 'A la de tres, todos señalan', theme: 'probable', min: 3, styles: ST5 },
+    salseo: { tab: 'fiesta', title: 'Salseo', sub: 'Preguntas que lían', theme: 'salseo', min: 3, styles: ST5 },
+    prefieres: { tab: 'fiesta', title: '¿Qué prefieres?', sub: 'La minoría bebe', theme: 'prefieres', min: 2, styles: ST5 },
     trivial: { tab: 'fiesta', title: 'Trivial', sub: 'Acierta o bebe', theme: 'trivial', min: 1, cats: Object.keys(GS.trivial).map(function (k) { return [k, k]; }), events: false },
     bomba: { tab: 'fiesta', title: 'La Bomba', sub: 'Que no te explote', theme: 'bomba', min: 2, events: false },
     impostor: { tab: 'fiesta', title: 'Impostor', sub: 'Uno no sabe la palabra', theme: 'impostor', min: 3, events: false },
-    oca: { tab: 'mesa', title: 'La Oca', sub: 'De oca a oca y bebo porque me toca', theme: 'mesa', min: 2, banner: true },
-    botella: { tab: 'mesa', title: 'La Botella', sub: 'Verdad o reto girando', theme: 'mesa', min: 2, levels: [['suave', 'Suave'], ['picante', '+18']], events: false },
-    ruleta: { tab: 'mesa', title: 'La Ruleta', sub: 'Gira y cumple', theme: 'mesa', min: 1, levels: [['fiesta', 'Fiesta'], ['picante', 'Picante'], ['xxx', 'XXX']], events: false },
-    dados: { tab: 'mesa', title: 'Dados locos', sub: 'Tira y que decida el dado', theme: 'mesa', min: 1, events: false },
-    rusa: { tab: 'mesa', title: 'Ruleta rusa', sub: 'Una bala, seis huecos', theme: 'rusa', min: 2, banner: true, levels: [['fiesta', 'Fiesta'], ['picante', 'Picante']], events: false },
+    oca: { tab: 'mesa', title: 'La Oca', sub: 'De oca a oca y bebo porque me toca', theme: 'mesa', min: 2, banner: true, styles: ST6 },
+    botella: { tab: 'mesa', title: 'La Botella', sub: 'Verdad o reto girando', theme: 'mesa', min: 2, styles: ST5, events: false },
+    ruleta: { tab: 'mesa', title: 'La Ruleta', sub: 'Gira y cumple', theme: 'mesa', min: 1, styles: ST6, events: false },
+    dados: { tab: 'mesa', title: 'Dados locos', sub: 'Tira y que decida el dado', theme: 'mesa', min: 1, styles: ST5, events: false },
+    rusa: { tab: 'mesa', title: 'Ruleta rusa', sub: 'Una bala, seis huecos', theme: 'rusa', min: 2, banner: true, styles: ST5, events: false },
     pareja: { tab: 'hot', title: 'En pareja', sub: 'Para los dos solos', theme: 'pareja', min: 2, banner: true, hot: true, cats: GS.cats.pareja },
     sutil: { tab: 'hot', title: 'Sutil', sub: 'Tensión y caricias', theme: 'sutil', min: 2, hot: true, cats: GS.cats.sutil, heat: [1, 1] },
     guarreo: { tab: 'hot', title: 'Guarreo', sub: 'Besos, roces y prendas', theme: 'guarreo', min: 2, hot: true, cats: GS.cats.guarreo, heat: [1, 2] },
@@ -96,6 +99,88 @@
   G.catsOn = catsOn;
   function level(mode) { var M = MODES[mode], cfg = G.cfg(mode); var v = cfg.level || M.levels[0][0]; if (M.levels.every(function (l) { return l[0] !== v; })) v = M.levels[0][0]; return v; }
   G.level = level;
+
+  /* ───────── estilos de cada juego (como en el G-SHOT clásico) ───────── */
+  var STYLES = G.STYLES = {
+    todo: { n: 'De todo', d: 'Un poco de cada y va subiendo' },
+    chill: { n: 'Chill', d: 'Tranqui, para empezar o con gente nueva' },
+    fiesta: { n: 'Fiesta', d: 'Desfase, alcohol y locuras' },
+    salseo: { n: 'Salseo', d: 'Chisme, secretos y mierda, sin ser +18' },
+    x18: { n: '+18', d: 'Picante de verdad', hot: true },
+    xxx: { n: 'XXX', d: 'Lo más fuerte, sin cortarse', hot: true }
+  };
+  var VIBE = { chill: 'c', fiesta: 'f', salseo: 's' };
+  function style(mode) {
+    var M = MODES[mode], cfg = G.cfg(mode);
+    if (!M || !M.styles) return null;
+    var v = cfg.style;
+    if (M.styles.indexOf(v) < 0 || (STYLES[v].hot && !S.adult)) v = M.styles[0];
+    return v;
+  }
+  function isHot(st) { return !!(STYLES[st] && STYLES[st].hot); }
+  G.style = style; G.isHotStyle = isHot;
+  /* orden de estilos para sacar la siguiente carta; «De todo» empieza tranquilo y se va calentando */
+  function vibeOrder(ctx) {
+    var st = ctx.style;
+    if (VIBE[st]) return [VIBE[st]];
+    if (st !== 'todo') return null;
+    var n = ctx.count || 0;
+    var w = n < 6 ? { c: 5, f: 4, s: 1 } : n < 16 ? { c: 3, f: 4, s: 3 } : { c: 2, f: 4, s: 4 };
+    var pool = ['c', 'f', 's'], order = [];
+    while (pool.length) {
+      var tot = pool.reduce(function (a, k) { return a + w[k]; }, 0), r = Math.random() * tot, k = 0;
+      for (; k < pool.length - 1; k++) { r -= w[pool[k]]; if (r <= 0) break; }
+      order.push(pool.splice(k, 1)[0]);
+    }
+    return order;
+  }
+  G.vibeOrder = vibeOrder;
+  var SIC = {
+    todo: '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/>',
+    chill: '<path d="M5 7h10v11a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 5 18Z"/><path d="M15 9.5h1.8a2.2 2.2 0 0 1 0 4.4H15M5 7c0-2 1.6-3.5 3.5-3.5 1 0 1.6.4 2.2 1 .5-.4 1.1-.6 1.8-.6A2.5 2.5 0 0 1 15 7"/>',
+    fiesta: '<path d="M12 3c-2 3-6 4.5-6 9a6 6 0 0 0 12 0c0-4.5-4-6-6-9Z"/><path d="M12 13c-1 1.4-2.3 2-2.3 3.6a2.3 2.3 0 0 0 4.6 0c0-1.6-1.3-2.2-2.3-3.6Z"/>',
+    salseo: '<path d="M4 6.5h16v9H9l-5 4Z"/><path d="M9.5 9.5c.4-1 1.4-1.4 2.5-1.4s2.2.6 2.2 1.7c0 1.4-2.2 1.4-2.2 2.7M12 13.8v.2"/>',
+    x18: '<path d="M12 20.5S3.5 15.6 3.5 9.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.6c0 6-8.5 10.9-8.5 10.9Z"/>',
+    xxx: '<path d="M13.5 2 5 13.6h5.6L9.4 22 19 9.8h-5.7Z"/>'
+  };
+  function styleIcon(k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (SIC[k] || '') + '</svg>'; }
+  G.styleIcon = styleIcon;
+  function styleBtns(list, cur) {
+    return list.map(function (k) { var st = STYLES[k]; return '<button type="button" class="sty sty-' + k + '" data-v="' + k + '" aria-pressed="' + (k === cur) + '"><span class="syi">' + styleIcon(k) + '</span><b>' + st.n + '</b><small>' + st.d + '</small></button>'; }).join('');
+  }
+  G.styleBtns = styleBtns;
+  /* hoja para elegir estilo: sale la primera vez que entras a cada juego en la noche */
+  G.pickStyle = function (mode) {
+    var M = MODES[mode], cfg = G.cfg(mode);
+    return new Promise(function (res) {
+      function open() {
+        var done = false;
+        var html = '<h2 class="stitle">' + G.ic.spark + '¿Qué estilo?</h2><p class="shint">' + esc(M.title) + '. Lo puedes cambiar cuando quieras en la rueda de ajustes.</p>' +
+          '<div class="stygrid">' + styleBtns(M.styles, style(mode)) + '</div>';
+        var sh = G.sheet(html, { cls: 'tall stys', onClose: function () { if (!done) { done = true; res(null); } } });
+        $('.stygrid', sh).addEventListener('click', async function (e) {
+          var b = e.target.closest('.sty'); if (!b || done) return;
+          var v = b.dataset.v;
+          if (isHot(v) && !S.adult) { done = true; if (!(await G.adultGate())) { open(); return; } }
+          done = true; SFX.pop();
+          cfg.style = v; G.sess('st.' + mode, 1); G.save();
+          G.closeLayer(); res(v);
+        });
+      }
+      open();
+    });
+  };
+  /* antes de empezar un juego: estilo (una vez por noche) y, si es +18, la hoja de «Antes de empezar» */
+  G.ensureStyle = async function (mode) {
+    var M = MODES[mode];
+    if (!M || !M.styles) return true;
+    var st = style(mode);
+    if (!G.sess('st.' + mode)) { st = await G.pickStyle(mode); if (!st) return false; }
+    if (isHot(st) && !(await G.hotIntro(mode))) return false;
+    return st;
+  };
+  function subOf(mode, sub) { var st = style(mode); return st ? STYLES[st].n + ' · ' + sub : sub; }
+  G.subOf = subOf;
 
   /* ───────── turnos ───────── */
   function Turns(list) {
@@ -154,19 +239,25 @@
   };
   function draw(id, A, ctx, test, meta) {
     var d = deck(id);
-    var ok = function (x) { return G.okFor(x, A, ctx) && (!test || test(x)); };
+    var base = function (x) { return G.okFor(x, A, ctx) && (!test || test(x)); };
+    var vo = vibeOrder(ctx), tries = [];
+    if (vo) vo.forEach(function (v) { tries.push(function (x) { return base(x) && (!x.vibe || x.vibe.indexOf(v) >= 0); }); });
+    if (!vo || !ctx.strict) tries.push(base);
     var it = null;
     var cats = ctx.cats || (G.MODES[id] && G.MODES[id].cats ? G.MODES[id].cats.map(function (c) { return c[0]; }) : null);
-    if (cats && cats.length > 1 && !test) {
-      var w = CAT_W[id] || {}, order = [], pool = cats.slice();
-      while (pool.length) {
-        var tot = pool.reduce(function (a, c) { return a + (w[c] || 1); }, 0), r = Math.random() * tot, k = 0;
-        for (; k < pool.length - 1; k++) { r -= (w[pool[k]] || 1); if (r <= 0) break; }
-        order.push(pool.splice(k, 1)[0]);
+    for (var t = 0; t < tries.length && !it; t++) {
+      var ok = tries[t];
+      if (cats && cats.length > 1 && !test) {
+        var w = CAT_W[id] || {}, order = [], pool = cats.slice();
+        while (pool.length) {
+          var tot = pool.reduce(function (a, c) { return a + (w[c] || 1); }, 0), r = Math.random() * tot, k = 0;
+          for (; k < pool.length - 1; k++) { r -= (w[pool[k]] || 1); if (r <= 0) break; }
+          order.push(pool.splice(k, 1)[0]);
+        }
+        for (var i = 0; i < order.length && !it; i++) { var cat = order[i]; it = d.take(function (x) { return x.cats.indexOf(cat) >= 0 && ok(x); }); }
       }
-      for (var i = 0; i < order.length && !it; i++) { var cat = order[i]; it = d.take(function (x) { return x.cats.indexOf(cat) >= 0 && ok(x); }); }
+      if (!it) it = d.take(ok);
     }
-    if (!it) it = d.take(ok);
     if (!it) return null;
     return toCard(it, A, ctx, Object.assign({ theme: THEME_OF[id] || ctx.theme || ctx.mode }, meta || {}));
   }
@@ -224,11 +315,12 @@
         return '<button type="button" data-c="' + c[0] + '" aria-pressed="' + (on.indexOf(c[0]) >= 0) + '"' + (hot ? ' class="hotc"' : '') + '>' + esc(c[1]) + '</button>';
       }).join('') + '</div></div>';
     }
+    if (M.styles) html += '<div class="fsec"><span class="fl">Estilo</span><div class="stygrid sm" style="--n:' + (M.styles.length > 4 ? 3 : M.styles.length) + '">' + styleBtns(M.styles, style(mode)) + '</div></div>';
     if (M.levels) html += '<div class="frow"><span class="fl">Nivel</span>' + G.segHTML('level', M.levels, level(mode)) + '</div>';
     if (M.events !== false) html += '<label class="frow tog"><span class="fl">Eventos sorpresa<small>Cada pocas cartas, nunca seguidos</small></span>' + G.swHTML('evs', cfg.events !== false && S.events !== false) + '</label>';
     html += '<div class="frow"><span class="fl">Tragos</span>' + G.segHTML('drink', [['suave', 'Suave'], ['normal', 'Normal'], ['fuerte', 'Fuerte']], S.drink) + '</div>';
     html += '<label class="frow tog"><span class="fl">Sonido</span>' + G.swHTML('snd', S.sound) + '</label>';
-    if (M.hot || mode === 'verdad' || mode === 'botella' || mode === 'ruleta' || mode === 'rusa' || mode === 'oca') html += '<button type="button" class="frow link toys">' + G.ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Nada marcado') + '</small></span>' + G.ic.next + '</button>';
+    if (M.hot || isHot(style(mode))) html += '<button type="button" class="frow link toys">' + G.ic.toy + '<span class="fl">Juguetes y cosas<small>' + (S.toys.length ? S.toys.length + ' marcados' : 'Nada marcado') + '</small></span>' + G.ic.next + '</button>';
     html += '<div class="acts"><button type="button" class="btn pri ok">Listo</button></div>';
     var changed = !!pre;
     var sh = G.sheet(html, { cls: 'tall', onClose: function () { if (changed && onChange) onChange(); } });
@@ -246,6 +338,18 @@
       SFX.tap();
       if (turningOn) { if (i >= 0) off.splice(i, 1); } else off.push(c);
       b.setAttribute('aria-pressed', turningOn); changed = true; G.save();
+    });
+    var sg = $('.stygrid', sh);
+    if (sg) sg.addEventListener('click', async function (e) {
+      var b = e.target.closest('.sty'); if (!b) return;
+      var v = b.dataset.v;
+      if (isHot(v) && (!S.adult || !G.sess('hot'))) {
+        var ok = (await G.adultGate()) && (await G.hotIntro(mode));
+        if (ok) { cfg.style = v; G.sess('st.' + mode, 1); G.save(); }
+        G.modeSettings(mode, onChange, ok || changed); return;
+      }
+      SFX.tap(); cfg.style = v; G.sess('st.' + mode, 1); changed = true; G.save();
+      $$('.sty', sg).forEach(function (x) { x.setAttribute('aria-pressed', x === b); });
     });
     var lv = $('.seg[data-f="level"]', sh);
     if (lv) lv.addEventListener('click', async function (e) {
@@ -273,6 +377,8 @@
     var pa = G.partnerOf(p, list);
     var who = function (q) { return compact ? G.avatar(q, 'xs') : G.pill(q); };
     if (pa) return G.ic.heart + who(pa) + (compact ? '' : ' <em>pareja</em>');
+    var away = G.partnerOf(p);
+    if (away) return '<em>' + (compact ? 'su pareja no está' : 'su pareja (' + esc(away.name) + ') no juega: solo preguntas') + '</em>';
     var ms = G.mates(p, list);
     if (ms.length) return '<span class="arr">↔</span>' + ms.map(who).join(compact ? '' : ' ');
     return '<em>' + (compact ? 'solo preguntas' : 'preguntas, prendas y tragos') + '</em>';
@@ -288,6 +394,8 @@
       if (!go) return false;
       for (var i = 0; i < missing.length; i++) { var r = await G.playerSheet(missing[i], { noFocus: true }); if (!r) break; }
     }
+    /* la hoja de «Antes de empezar» sale una vez por noche; luego se cambia en la rueda de ajustes */
+    if (G.sess('hot') && !opt.force) return true;
     return new Promise(function (res) {
       var list = opt.players || G.act();
       var pairOnly = !!opt.pairOnly;
@@ -307,7 +415,7 @@
         b.setAttribute('aria-pressed', i < 0); G.save();
       });
       $('.ppl', sh).addEventListener('click', function () { SFX.tap(); done = true; G.playersSheet(function () { G.hotIntro(mode, opt).then(res); }); });
-      $('.go', sh).addEventListener('click', function () { SFX.good(); done = true; G.closeLayer(); res(true); });
+      $('.go', sh).addEventListener('click', function () { SFX.good(); done = true; G.sess('hot', 1); G.closeLayer(); res(true); });
     });
   };
 
@@ -322,18 +430,20 @@
   /* ───────── modos de cartas ───────── */
   function cardMode(mode, opt) {
     var M = MODES[mode];
-    var ctx = ctxFor(mode, { theme: M.theme });
+    var ctx = ctxFor(mode, { theme: M.theme, count: 0 });
     var turns = Turns(ctx.players);
-    function refresh() { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); ctx.cats = catsOn(mode); }
+    var sub = function () { return subOf(mode, opt.sub || M.sub); };
+    function refresh() { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); ctx.cats = catsOn(mode); ctx.style = style(mode); }
     refresh();
     var game = G.deckGame({
-      mode: mode, title: M.title, sub: opt.sub || M.sub, theme: M.theme,
+      mode: mode, title: M.title, sub: sub(), theme: M.theme,
       next: function (ctl) {
+        ctx.count++;
         var A = turns.next();
         return opt.next(A, ctx, ctl) || fallbackCard(A, ctx, M.theme);
       },
-      event: M.events === false ? null : function () { return opt.event ? opt.event(ctx) : partyEvent(ctx); },
-      onGear: function () { G.modeSettings(mode, function () { refresh(); if (opt.onSettings) opt.onSettings(ctx); }); },
+      event: M.events === false ? null : function () { return opt.event ? opt.event(ctx) : isHot(ctx.style) ? hotEvent(ctx, [1, 2]) : partyEvent(ctx); },
+      onGear: function () { G.modeSettings(mode, function () { refresh(); game.sh.sub(sub()); if (opt.onSettings) opt.onSettings(ctx); }); },
       onPlayers: function () { refresh(); if (opt.onSettings) opt.onSettings(ctx); }
     });
     G.onPlayersChanged = function () { refresh(); };
@@ -342,11 +452,17 @@
   G.cardMode = cardMode;
 
   var RUN = G.RUN = {};
-  RUN.previa = function () { cardMode('previa', { next: function (A, ctx) { return draw('previa', A, ctx); } }); };
-  RUN.yonunca = function () { cardMode('yonunca', { next: function (A, ctx) { return draw('yonunca', A, ctx); } }); };
-  RUN.probable = function () { cardMode('probable', { next: function (A, ctx) { return draw('probable', A, ctx); } }); };
-  RUN.salseo = function () { cardMode('salseo', { next: function (A, ctx) { return draw('salseo', A, ctx); } }); };
-  RUN.prefieres = function () { cardMode('prefieres', { next: function (A, ctx) { return draw('prefieres', A, ctx); } }); };
+  /* según el estilo: cartas +18 o normales (filtradas por chill, fiesta o salseo) */
+  function styled(id) {
+    return function (A, ctx) {
+      var hot = isHot(ctx.style);
+      return draw(id, A, ctx, function (x) { return hot ? x.cats.indexOf('picante') >= 0 : x.cats.indexOf('picante') < 0; });
+    };
+  }
+  RUN.previa = async function () { if (!(await G.ensureStyle('previa'))) return; cardMode('previa', { next: function (A, ctx) { return draw('previa', A, ctx); } }); };
+  ['yonunca', 'probable', 'salseo', 'prefieres'].forEach(function (m) {
+    RUN[m] = async function () { if (!(await G.ensureStyle(m))) return; cardMode(m, { next: styled(m) }); };
+  });
   RUN.trivial = function () {
     var score = {};
     var game = cardMode('trivial', {
@@ -358,35 +474,34 @@
 
   /* verdad o reto: si eliges verdad, la siguiente vez es reto sí o sí (y al revés) */
   var lastVR = G.lastVR = {};
-  G.vrChoice = function (A, ctx, lv, onPick) {
+  G.vrChoice = function (A, ctx, st, onPick) {
     var last = lastVR[A.id];
     return {
       kind: 'choice', label: 'Verdad o reto', icon: 'Q', theme: 'verdad', A: A,
       html: G.render('{A}, ¿verdad o reto?', { A: A }),
       foot: last ? (last === 'v' ? 'La última vez elegiste verdad: ahora toca reto.' : 'La última vez elegiste reto: ahora toca verdad.') : 'Elige. La próxima vez te tocará lo contrario.',
       choices: [
-        { label: 'Verdad', icon: G.KIC.Q, cls: 'v', disabled: last === 'v', go: function () { lastVR[A.id] = 'v'; onPick(vrCard('v', A, ctx, lv)); } },
-        { label: 'Reto', icon: G.KIC.R, cls: 'r', disabled: last === 'r', go: function () { lastVR[A.id] = 'r'; onPick(vrCard('r', A, ctx, lv)); } }
+        { label: 'Verdad', icon: G.KIC.Q, cls: 'v', disabled: last === 'v', go: function () { lastVR[A.id] = 'v'; onPick(vrCard('v', A, ctx, st)); } },
+        { label: 'Reto', icon: G.KIC.R, cls: 'r', disabled: last === 'r', go: function () { lastVR[A.id] = 'r'; onPick(vrCard('r', A, ctx, st)); } }
       ]
     };
   };
-  function vrCard(k, A, ctx, lv) {
-    var hot = lv === 'picante';
+  function vrCard(k, A, ctx, st) {
+    var hot = isHot(st);
+    var c2 = ctx.style === st ? ctx : Object.assign({}, ctx, { style: st });
     var ids = k === 'v' ? (hot ? ['verdades18', 'verdades'] : ['verdades']) : (hot ? ['retos18', 'retos'] : ['retos']);
     for (var i = 0; i < ids.length; i++) {
-      var c = draw(ids[i], A, ctx, null, { verdad: k === 'v', label: k === 'v' ? 'Verdad' : 'Reto', theme: k === 'v' ? 'verdad' : 'reto' });
+      var c = draw(ids[i], A, c2, null, { verdad: k === 'v', label: k === 'v' ? 'Verdad' : 'Reto', theme: k === 'v' ? 'verdad' : 'reto' });
       if (c) return c;
     }
     return fallbackCard(A, ctx, 'verdad');
   }
   G.vrCard = vrCard;
   RUN.verdad = async function () {
-    var lv = level('verdad');
-    if (lv === 'picante' && !(await G.hotIntro('verdad'))) return;
-    var game = cardMode('verdad', {
-      sub: lv === 'picante' ? 'Nivel +18 · alternando verdad y reto' : 'Alternando verdad y reto',
-      next: function (A, ctx, ctl) { return G.vrChoice(A, ctx, level('verdad'), function (card) { ctl.replace(card); }); },
-      onSettings: function () { game.sh.sub(level('verdad') === 'picante' ? 'Nivel +18 · alternando verdad y reto' : 'Alternando verdad y reto'); }
+    if (!(await G.ensureStyle('verdad'))) return;
+    cardMode('verdad', {
+      sub: 'alternando verdad y reto',
+      next: function (A, ctx, ctl) { return G.vrChoice(A, ctx, ctx.style, function (card) { ctl.replace(card); }); }
     });
   };
 
@@ -469,91 +584,140 @@
     });
   }
 
-  /* ───────── MEZCLA ───────── */
-  var MIX = [
-    { id: 'previa', name: 'La Previa', heat: 0 }, { id: 'yonunca', name: 'Yo nunca', heat: 0, cats: ['normal'] },
-    { id: 'verdad', name: 'Verdad o reto', heat: 0 }, { id: 'probable', name: 'Más probable', heat: 0, cats: ['normal'], min: 3 },
-    { id: 'salseo', name: 'Salseo', heat: 0, cats: ['salseo'], min: 3 }, { id: 'prefieres', name: '¿Qué prefieres?', heat: 0, cats: ['normal'] },
-    { id: 'trivial', name: 'Trivial', heat: 0 },
-    { id: 'yonunca18', src: 'yonunca', name: 'Yo nunca +18', heat: 2, cats: ['picante'], adult: true },
-    { id: 'verdad18', name: 'Verdad o reto +18', heat: 2, adult: true },
-    { id: 'probable18', src: 'probable', name: 'Más probable +18', heat: 2, cats: ['picante'], min: 3, adult: true },
-    { id: 'prefieres18', src: 'prefieres', name: '¿Qué prefieres? +18', heat: 2, cats: ['picante'], adult: true },
-    { id: 'sutil', name: 'Sutil', heat: 1, adult: true, hot: true }, { id: 'guarreo', name: 'Guarreo', heat: 2, adult: true, hot: true },
-    { id: 'xxx', name: 'XXX', heat: 3, adult: true, hot: true }, { id: 'bestia', name: 'Bestia', heat: 4, adult: true, hot: true }
+  /* ───────── G-SHOT CLÁSICO: eliges estilos y qué sale, y se va mezclando (como el original) ───────── */
+  var CLASSIC = [
+    { id: 'yonunca', name: 'Yo nunca', src: [['yonunca']], hot18: true, theme: 'yonunca' },
+    { id: 'verdad', name: 'Verdad', src: [['verdades'], ['previa', 'preguntas']], hot18: 'verdades18', theme: 'verdad', label: 'Verdad', verdad: true },
+    { id: 'reto', name: 'Reto', src: [['retos'], ['previa', 'retos']], hot18: 'retos18', theme: 'reto', label: 'Reto' },
+    { id: 'probable', name: 'Más probable', src: [['probable']], hot18: true, min: 3, theme: 'probable' },
+    { id: 'prefieres', name: '¿Qué prefieres?', src: [['prefieres']], hot18: true, theme: 'prefieres' },
+    { id: 'salseo', name: 'Salseo', src: [['salseo']], hot18: true, min: 3, theme: 'salseo' },
+    { id: 'mimica', name: 'Mímica', src: [['previa', 'mimica']], theme: 'previa' },
+    { id: 'anecdotas', name: 'Anécdotas', src: [['previa', 'anecdotas']], theme: 'previa' },
+    { id: 'duelos', name: 'Duelos', src: [['previa', 'duelos']], theme: 'previa' },
+    { id: 'todos', name: 'Para todos', src: [['previa', 'todos']], min: 3, theme: 'previa' },
+    { id: 'ranking', name: 'Rankings', src: [['previa', 'ranking']], min: 3, theme: 'previa' },
+    { id: 'tragos', name: 'Tragos', src: [['previa', 'tragos']], theme: 'previa' },
+    { id: 'trivial', name: 'Trivial', src: [['trivial']], noVibe: true, theme: 'trivial' },
+    { id: 'sutil', name: 'Sutil', hotOnly: 'sutil', theme: 'sutil' },
+    { id: 'guarreo', name: 'Guarreo', hotOnly: 'guarreo', theme: 'guarreo' },
+    { id: 'xxx', name: 'XXX', hotOnly: 'xxx', theme: 'xxx' },
+    { id: 'bestia', name: 'Bestia', hotOnly: 'bestia', theme: 'bestia' }
   ];
+  var CL_STY = ['chill', 'fiesta', 'salseo', 'x18'], CL_LV = { chill: 0, fiesta: 1, salseo: 2, x18: 3 };
+  var CL_DEF = ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'];
+  G.CLASSIC = CLASSIC;
+  function clById(id) { return CLASSIC.find(function (m) { return m.id === id; }); }
+  function clFits(m, st) { return st === 'x18' ? !!(m.hot18 || m.hotOnly) : !m.hotOnly; }
+  function clOk(m, n, styles) { return !(m.min && n < m.min) && styles.some(function (st) { return clFits(m, st); }); }
+  function mixState() {
+    var mx = S.mix || (S.mix = {});
+    if (!Array.isArray(mx.styles) || !mx.styles.length) mx.styles = ['chill', 'fiesta', 'salseo'];
+    mx.styles = mx.styles.filter(function (st) { return CL_STY.indexOf(st) >= 0; });
+    if (!mx.styles.length) mx.styles = ['chill', 'fiesta', 'salseo'];
+    if (!Array.isArray(mx.subs) || !mx.subs.length) mx.subs = CL_DEF.slice();
+    mx.subs = mx.subs.filter(function (id) { return !!clById(id); });
+    if (mx.ramp == null) mx.ramp = true;
+    return mx;
+  }
   RUN.mezcla = function () {
-    var n = G.act().length;
-    var sel = (S.mix.srcs || []).slice();
+    var mx = mixState(), n = G.act().length;
+    var sty = mx.styles.slice(), sel = mx.subs.slice();
+    if (!S.adult) sty = sty.filter(function (st) { return st !== 'x18'; });
+    if (!sty.length) sty = ['chill', 'fiesta', 'salseo'];
     function draw0() {
-      var html = '<h2 class="stitle">' + G.ic.spark + 'Mezcla a tu gusto</h2><p class="shint">Elige los modos que se van a ir mezclando.</p>' +
-        '<div class="chips mixc">' + MIX.map(function (m) {
-          var dis = m.min && n < m.min;
-          return '<button type="button" data-id="' + m.id + '" aria-pressed="' + (sel.indexOf(m.id) >= 0 && !dis) + '"' + (dis ? ' disabled' : '') + (m.adult ? ' class="hotc"' : '') + '>' + esc(m.name) + (dis ? ' <small>(3+)</small>' : '') + '</button>';
-        }).join('') + '</div>' +
-        '<label class="frow tog"><span class="fl">Subida progresiva<small>Empieza suave y se va calentando</small></span>' + G.swHTML('ramp', S.mix.ramp) + '</label>' +
+      var hot = sty.indexOf('x18') >= 0;
+      var html = '<h2 class="stitle">' + G.ic.spark + 'G-SHOT clásico</h2><p class="shint">Elige el estilo y qué cartas salen. Se van mezclando solas.</p>' +
+        '<div class="fsec"><span class="fl">Estilo</span><div class="stygrid cl">' + CL_STY.map(function (k) { var st = STYLES[k]; return '<button type="button" class="sty sty-' + k + '" data-v="' + k + '" aria-pressed="' + (sty.indexOf(k) >= 0) + '"><span class="syi">' + styleIcon(k) + '</span><b>' + st.n + '</b></button>'; }).join('') + '</div></div>' +
+        '<div class="fsec"><span class="fl">Qué sale</span><div class="chips mixc">' + CLASSIC.filter(function (m) { return !m.hotOnly || hot; }).map(function (m) {
+          var dis = !clOk(m, n, sty);
+          return '<button type="button" data-id="' + m.id + '" aria-pressed="' + (sel.indexOf(m.id) >= 0 && !dis) + '"' + (dis ? ' disabled' : '') + (m.hotOnly ? ' class="hotc"' : '') + '>' + esc(m.name) + (m.min && n < m.min ? ' <small>(3+)</small>' : '') + '</button>';
+        }).join('') + '</div></div>' +
+        (sty.length > 1 ? '<label class="frow tog"><span class="fl">Subida progresiva<small>Empieza tranqui y se va calentando</small></span>' + G.swHTML('ramp', mx.ramp) + '</label>' : '') +
         '<div class="acts"><button type="button" class="btn pri go">Empezar</button></div>';
-      var sh = G.sheet(html, { cls: 'tall' });
-      var box = $('.mixc', sh);
-      box.addEventListener('click', async function (e) {
+      var sh = G.sheet(html, { cls: 'tall clsh' });
+      $('.stygrid', sh).addEventListener('click', async function (e) {
+        var b = e.target.closest('.sty'); if (!b) return;
+        var k = b.dataset.v, i = sty.indexOf(k);
+        if (i >= 0) { if (sty.length <= 1) { G.toast('Deja al menos un estilo'); SFX.bad(); return; } sty.splice(i, 1); SFX.tap(); draw0(); return; }
+        if (k === 'x18' && !S.adult) { if (!(await G.adultGate())) { draw0(); return; } }
+        SFX.tap(); sty.push(k); draw0();
+      });
+      $('.mixc', sh).addEventListener('click', function (e) {
         var b = e.target.closest('button'); if (!b || b.disabled) return;
-        var id = b.dataset.id, m = MIX.find(function (x) { return x.id === id; }), i = sel.indexOf(id);
-        if (i < 0 && m.adult && !S.adult) { var ok = await G.adultGate(); if (!ok) return; sel.push(id); S.mix.srcs = sel; G.save(); draw0(); return; }
+        var id = b.dataset.id, i = sel.indexOf(id);
         SFX.tap();
         if (i >= 0) sel.splice(i, 1); else sel.push(id);
         b.setAttribute('aria-pressed', i < 0);
       });
-      $('.ramp', sh).addEventListener('change', function (e) { S.mix.ramp = e.target.checked; G.save(); SFX.tap(); });
+      if ($('.ramp', sh)) $('.ramp', sh).addEventListener('change', function (e) { mx.ramp = e.target.checked; G.save(); SFX.tap(); });
       $('.go', sh).addEventListener('click', async function () {
-        var chosen = MIX.filter(function (m) { return sel.indexOf(m.id) >= 0 && !(m.min && n < m.min) && (!m.adult || S.adult); });
-        if (!chosen.length) { G.toast('Elige al menos un modo'); SFX.bad(); return; }
-        S.mix.srcs = sel; G.save(); SFX.good(); G.closeLayer(true);
-        var needsHot = chosen.some(function (m) { return m.hot || m.id === 'verdad18'; });
-        if (needsHot && !(await G.hotIntro('mezcla'))) return;
-        playMix(chosen);
+        var subs = CLASSIC.filter(function (m) { return sel.indexOf(m.id) >= 0 && clOk(m, n, sty) && (!m.hotOnly || sty.indexOf('x18') >= 0); });
+        var usable = sty.filter(function (st) { return subs.some(function (m) { return clFits(m, st); }); });
+        if (!subs.length || !usable.length) { G.toast('Elige qué cartas salen'); SFX.bad(); return; }
+        mx.styles = sty.slice(); mx.subs = sel.slice(); G.save(); SFX.good(); G.closeLayer(true);
+        if (usable.indexOf('x18') >= 0 && !(await G.hotIntro('mezcla'))) return;
+        playClassic(usable, subs, mx.ramp && usable.length > 1);
       });
     }
     draw0();
   };
-  function playMix(chosen) {
-    var ctx = ctxFor('mezcla', { theme: 'mezcla' });
+  function playClassic(styles, subs, ramp) {
+    var ctx = ctxFor('mezcla', { theme: 'mezcla', count: 0 });
     var turns = Turns(ctx.players);
-    var count = 0, ramp = S.mix.ramp;
-    var heats = chosen.map(function (m) { return m.heat; });
-    var minH = Math.min.apply(null, heats), maxH = Math.max.apply(null, heats);
-    var lastSrc = null;
-    function allowed() { return ramp ? Math.min(maxH, minH + Math.floor(count / 7)) : maxH; }
-    var NAMES = {}; MIX.forEach(function (m) { NAMES[m.id] = m.name; });
+    var lastSub = null, curSt = styles[0];
+    styles = styles.slice().sort(function (a, b) { return CL_LV[a] - CL_LV[b]; });
+    function names() { return styles.map(function (st) { return STYLES[st].n; }).join(' · '); }
+    function pickSt() {
+      if (styles.length === 1) return styles[0];
+      var top = ramp ? Math.min(styles.length - 1, Math.floor(ctx.count / 7)) : styles.length - 1;
+      var pool = styles.slice(0, top + 1), w = pool.map(function (st, i) { return i === top && ramp ? 2.4 : 1; });
+      var tot = w.reduce(function (a, b) { return a + b; }, 0), r = Math.random() * tot;
+      for (var i = 0; i < pool.length; i++) { r -= w[i]; if (r <= 0) return pool[i]; }
+      return pool[pool.length - 1];
+    }
+    function subCard(m, st, A, strict) {
+      var meta = { theme: m.theme, src: STYLES[st].n };
+      if (m.label) meta.label = m.label;
+      if (m.verdad) meta.verdad = true;
+      if (st === 'x18') {
+        var hc = Object.assign({}, ctx, { style: 'x18', cats: null });
+        if (m.hotOnly) return draw(m.hotOnly, A, hc, null, meta);
+        if (typeof m.hot18 === 'string') return draw(m.hot18, A, hc, null, meta);
+        return draw(m.src[0][0], A, hc, function (x) { return x.cats.indexOf('picante') >= 0; }, meta);
+      }
+      var c2 = Object.assign({}, ctx, { style: m.noVibe ? null : st, cats: null, strict: !!strict && !m.noVibe });
+      var srcs = shuffle(m.src.slice());
+      for (var i = 0; i < srcs.length; i++) {
+        var cat = srcs[i][1];
+        var c = draw(srcs[i][0], A, c2, function (x) { return (!cat || x.cats.indexOf(cat) >= 0) && x.cats.indexOf('picante') < 0; }, meta);
+        if (c) return c;
+      }
+      return null;
+    }
     var game = G.deckGame({
-      mode: 'mezcla', title: 'Mezcla', sub: chosen.map(function (m) { return m.name; }).join(' · '), theme: 'mezcla',
-      next: function (ctl) {
-        count++;
-        var A = turns.next(), h = allowed();
-        var pool = chosen.filter(function (m) { return m.heat <= h; });
-        var tries = shuffle(pool.slice()).sort(function (a, b) { return (b.heat === h) - (a.heat === h); });
-        if (tries.length > 1 && tries[0].id === lastSrc) tries.push(tries.shift());
-        if (ramp && Math.random() < 0.45) tries = shuffle(tries);
-        for (var i = 0; i < tries.length; i++) {
-          var c = mixCard(tries[i], A, ctx, ctl);
-          if (c) { lastSrc = tries[i].id; if (ramp && game) game.sh.sub('Nivel ' + (h + 1) + ' · ' + esc(NAMES[tries[i].id])); return c; }
+      mode: 'mezcla', title: 'G-SHOT clásico', sub: names(), theme: 'mezcla',
+      next: function () {
+        ctx.count++;
+        var A = turns.next(), order = [pickSt()].concat(shuffle(styles.slice()));
+        /* primero solo cartas del estilo elegido; si no queda ninguna que valga, cualquiera del mismo tipo */
+        for (var pass = 0; pass < 2; pass++) {
+          for (var s = 0; s < order.length; s++) {
+            var st = order[s];
+            var cand = shuffle(subs.filter(function (m) { return clFits(m, st) && !(m.min && ctx.players.length < m.min); }));
+            if (cand.length > 1 && cand[0].id === lastSub) cand.push(cand.shift());
+            for (var i = 0; i < cand.length; i++) {
+              var c = subCard(cand[i], st, A, pass === 0);
+              if (c) { lastSub = cand[i].id; curSt = st; if (game) game.sh.sub(ramp ? names() + ' · ahora ' + STYLES[st].n : names()); return c; }
+            }
+          }
         }
         return fallbackCard(A, ctx, 'mezcla');
       },
-      event: function () { var h = allowed(); return h >= 1 ? hotEvent(ctx, [1, Math.min(3, h)]) || partyEvent(ctx) : partyEvent(ctx); },
-      onGear: function () { G.modeSettings('mezcla', function () { ctx.players = G.act(); turns.set(ctx.players); }); },
+      event: function () { return curSt === 'x18' ? hotEvent(ctx, [1, 2]) : partyEvent(ctx); },
+      onGear: function () { G.modeSettings('mezcla', function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); }); },
       onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); }
     });
-  }
-  function mixCard(m, A, ctx, ctl) {
-    var src = m.src || m.id;
-    var c2 = Object.assign({}, ctx, { cats: m.cats || null });
-    if (m.id === 'verdad' || m.id === 'verdad18') {
-      var lv = m.id === 'verdad18' ? 'picante' : 'suave';
-      return G.vrChoice(A, ctx, lv, function (card) { card.src = m.name; ctl.replace(card); });
-    }
-    var theme = { previa: 'previa', yonunca: 'yonunca', probable: 'probable', salseo: 'salseo', prefieres: 'prefieres', trivial: 'trivial', sutil: 'sutil', guarreo: 'guarreo', xxx: 'xxx', bestia: 'bestia' }[src];
-    var c = draw(src, A, c2, null, { theme: theme, src: m.name });
-    return c;
   }
   MODES.mezcla.events = true;
 })();

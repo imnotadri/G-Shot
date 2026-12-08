@@ -72,6 +72,12 @@ b, strong { font-weight: 800; }
 .padd { width: 50px; height: 50px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: #fff; box-shadow: 0 8px 20px -8px rgba(255, 46, 99, .9), inset 0 1px 0 rgba(255, 255, 255, .4); transition: transform .15s var(--ease); }
 .padd svg { width: 24px; height: 24px; stroke-width: 2.8; }
 .padd:active { transform: scale(.9); }
+.prec { flex: none; height: 50px; min-width: 50px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 14px; position: relative; background: rgba(255, 255, 255, .09); border: 1px solid var(--line); color: #fff; font-weight: 800; font-size: 15px; transition: transform .15s var(--ease); }
+.prec svg { width: 22px; height: 22px; flex: none; }
+.prec:not(.big) { width: 50px; padding: 0; }
+.prec i { position: absolute; top: -3px; right: -3px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 99px; background: #fff; color: #16121b; font: 900 11px/20px Figtree, system-ui, sans-serif; font-style: normal; text-align: center; }
+.prec:active { transform: scale(.92); }
+.plsep { grid-column: 1 / -1; display: block; margin: 6px 2px 0; font-size: 12px; font-weight: 900; letter-spacing: .08em; text-transform: uppercase; color: var(--mu); }
 .pscroll { flex: 1; min-width: 0; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
 .pscroll::-webkit-scrollbar { display: none; }
 .pc { flex: none; display: flex; align-items: center; gap: 7px; height: 44px; padding: 0 13px 0 5px; border-radius: 999px; background: rgba(255, 255, 255, .08); border: 1px solid var(--line); font-weight: 800; font-size: 15px; transition: transform .15s var(--ease), opacity .2s; }
@@ -548,6 +554,8 @@ b, strong { font-weight: 800; }
   .brand .logo { font-size: 22px; }
   .pl { min-height: 48px; }
   .padd { width: 46px; height: 46px; }
+  .prec { height: 46px; min-width: 46px; }
+  .prec:not(.big) { width: 46px; }
   .pc { height: 40px; }
   .tabs button { height: 36px; }
   .tiles { gap: 8px; }
@@ -574,3 +582,58 @@ b, strong { font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* ───────── estilos de juego (De todo, Chill, Fiesta, Salseo, +18, XXX) ───────── */
+.stygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sty { --sc: #ff2e63; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px; align-items: center; text-align: left; padding: 11px 12px; min-height: 66px; border-radius: 18px; background: rgba(255, 255, 255, .06); border: 1.5px solid var(--line); color: #fff; transition: transform .15s var(--ease), background .2s, border-color .2s; }
+.sty .syi { grid-row: 1 / 3; width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center; background: var(--sc); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 14px -8px var(--sc); }
+.sty .syi svg { width: 22px; height: 22px; }
+.sty b { font-family: var(--disp); font-size: 15px; font-weight: 700; align-self: end; }
+.sty small { font-size: 11.5px; line-height: 1.25; color: var(--mu); font-weight: 600; align-self: start; }
+.sty[aria-pressed="true"] { background: rgba(255, 255, 255, .13); background: color-mix(in srgb, var(--sc) 24%, transparent); border-color: var(--sc); }
+.sty[aria-pressed="true"] small { color: #e9e2f2; }
+.sty:active { transform: scale(.97); }
+.sty-todo .syi { background: linear-gradient(135deg, #ff2e63, #8b5cf6); }
+.sty-chill { --sc: #14b8a6; } .sty-fiesta { --sc: #ff7a2f; } .sty-salseo { --sc: #8b5cf6; } .sty-x18 { --sc: #ec4899; } .sty-xxx { --sc: #e11d48; }
+.stygrid.sm { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
+.stygrid.cl { grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.stygrid.sm .sty, .stygrid.cl .sty { grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; text-align: center; padding: 9px 4px 8px; min-height: 0; row-gap: 5px; border-radius: 16px; }
+.stygrid.sm .sty .syi, .stygrid.cl .sty .syi { grid-row: auto; width: 32px; height: 32px; border-radius: 11px; }
+.stygrid.sm .sty .syi svg, .stygrid.cl .sty .syi svg { width: 19px; height: 19px; }
+.stygrid.sm .sty b, .stygrid.cl .sty b { font-size: 13px; align-self: center; }
+.stygrid.sm small, .stygrid.cl small { display: none; }
+.ocaset .stygrid.sm { margin: 4px 0 2px; }
+/* en la Oca el estilo va en fila compacta (icono + nombre) para que quepan las fichas */
+.stygrid.inl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.stygrid.inl .sty { grid-template-columns: auto 1fr; grid-template-rows: auto; column-gap: 5px; padding: 4px 4px 4px 4px; min-height: 0; border-radius: 14px; text-align: left; }
+.stygrid.inl .sty .syi { grid-row: auto; width: 25px; height: 25px; border-radius: 8px; }
+.stygrid.inl .sty .syi svg { width: 16px; height: 16px; }
+.stygrid.inl .sty b { font-family: Figtree, system-ui, sans-serif; font-weight: 800; font-size: 13px; letter-spacing: -.01em; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stygrid.inl small { display: none; }
+.ocap.many { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 6px; }
+.ocap.many .opl { padding: 7px 3px; gap: 4px; font-size: 12px; border-radius: 14px; }
+.ocap.many .av.big { --s: 40px; }
+@media (max-height: 700px) {
+  .clsh .shint { display: none; }
+  .sty { min-height: 58px; padding: 8px 10px; }
+  .sty .syi { width: 34px; height: 34px; }
+  .stygrid.sm .sty, .stygrid.cl .sty { padding: 7px 4px 6px; }
+}
+
+/* ───────── ¿quién juega hoy? ───────── */
+.whogrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 8px; }
+.who { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; min-width: 0; padding: 13px 6px 11px; border-radius: 18px; background: rgba(255, 255, 255, .05); border: 1.5px solid var(--line); color: #fff; transition: transform .15s var(--ease), background .2s, border-color .2s; }
+.who .av { transition: filter .2s, opacity .2s; }
+.who b { max-width: 100%; font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.who .ck { position: absolute; top: 6px; right: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--g); color: #fff; opacity: 0; transform: scale(.5); transition: opacity .2s, transform .25s var(--pop); }
+.who .ck svg { width: 14px; height: 14px; stroke-width: 3.2; }
+.who[aria-pressed="true"] { background: rgba(255, 46, 99, .14); border-color: #ff2e63; }
+.who[aria-pressed="true"] .ck { opacity: 1; transform: none; }
+.who[aria-pressed="false"] .av { filter: grayscale(.6); opacity: .7; }
+.who:active { transform: scale(.95); }
+.pempty { cursor: pointer; }
+.whogrid.many { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px; }
+.whogrid.many .who { padding: 9px 4px 8px; gap: 5px; border-radius: 16px; }
+.whogrid.many .who .av.big { --s: 42px; }
+.whogrid.many .who b { font-size: 12.5px; }
+.whos .acts { position: sticky; bottom: 0; z-index: 2; margin-top: -4px; padding-top: 12px; background: linear-gradient(180deg, rgba(23, 18, 30, 0), #17121e 14px); }

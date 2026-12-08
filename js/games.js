@@ -37,6 +37,13 @@
       el: p
     };
   }
+  /* zona libre del 3D por encima de la tarjeta de resultado (para encuadrar los dados) */
+  function freeArea(host, panel) {
+    return function () {
+      var H = host.clientHeight || 1, ph = panel.el.offsetHeight || Math.min(H * 0.58, 340);
+      return { top: 56, bottom: H - ph - 6 };
+    };
+  }
   function textCard(html, o) { return Object.assign({ kind: 'text', label: 'Resultado', icon: 'E', theme: 'mesa', html: html, foot: '' }, o || {}); }
 
   /* ───────── LA BOMBA ───────── */
@@ -173,10 +180,10 @@
 
   /* ───────── LA BOTELLA (3D) ───────── */
   RUN.botella = async function () {
-    if (G.level('botella') === 'picante' && !(await G.hotIntro('botella'))) return;
-    var scene = null, list = G.act(), ctx = G.ctxFor('botella', { theme: 'mesa' }), spinning = false;
-    var sh = G.shell({ mode: 'botella', title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { sh.sub(subLine()); }); }, onPlayers: rebuild });
-    function subLine() { return (G.level('botella') === 'picante' ? 'Nivel +18' : 'Nivel suave') + ' · verdad o reto, alternando'; }
+    if (!(await G.ensureStyle('botella'))) return;
+    var scene = null, list = G.act(), ctx = G.ctxFor('botella', { theme: 'mesa', count: 0, style: G.style('botella') }), spinning = false;
+    var sh = G.shell({ mode: 'botella', title: 'La Botella', sub: subLine(), theme: 'mesa', onGear: function () { G.modeSettings('botella', function () { ctx.style = G.style('botella'); sh.sub(subLine()); }); }, onPlayers: rebuild });
+    function subLine() { return G.subOf('botella', 'verdad o reto, alternando'); }
     sh.stage.innerHTML = '<div class="g3host"></div>';
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.refresh + 'Girar la botella</button>';
     var host = $('.g3host', sh.stage), btn = $('.go', sh.ctrls);
@@ -199,7 +206,7 @@
       if (A) showVR(A);
     });
     function showVR(A) {
-      var lv = G.level('botella');
+      var lv = ctx.style; ctx.count++;
       var sheet = G.sheet('<div class="cardslot"></div><div class="acts"><button type="button" class="btn pri ok">Hecho</button></div>', { cls: 'cards' });
       var slot = $('.cardslot', sheet);
       function put(card) { slot.innerHTML = ''; var el = G.cardEl(card); slot.appendChild(el); G.refit(el); }
@@ -228,16 +235,17 @@
   }
 
   /* ───────── LA RULETA ───────── */
+  var RUL_SET = { todo: 'fiesta', chill: 'chill', fiesta: 'fiesta', salseo: 'salseo', x18: 'picante', xxx: 'xxx' };
   RUN.ruleta = async function () {
-    var lv = G.level('ruleta');
-    if (lv !== 'fiesta' && !(await G.hotIntro('ruleta'))) return;
-    var ctx = G.ctxFor('ruleta', { theme: 'mesa' }), turns = G.Turns(ctx.players), A = turns.next();
+    if (!(await G.ensureStyle('ruleta'))) return;
+    var lv = G.style('ruleta');
+    var ctx = G.ctxFor('ruleta', { theme: 'mesa', count: 0, style: lv }), turns = G.Turns(ctx.players), A = turns.next();
     var sh = G.shell({ mode: 'ruleta', title: 'La Ruleta', sub: '', theme: 'mesa', onGear: function () { G.modeSettings('ruleta', redraw); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); redraw(); } });
     var segs, busy = false, panel;
     function redraw() {
-      lv = G.level('ruleta');
-      segs = GS.ruleta[lv].map(function (s) { return { label: s[0], text: s[1] }; });
-      sh.sub({ fiesta: 'Nivel fiesta', picante: 'Nivel picante', xxx: 'Nivel XXX' }[lv]);
+      lv = G.style('ruleta'); ctx.style = lv;
+      segs = (GS.ruleta[RUL_SET[lv]] || GS.ruleta.fiesta).map(function (s) { return { label: s[0], text: s[1] }; });
+      sh.sub(G.subOf('ruleta', 'gira y cumple'));
       sh.stage.innerHTML = '<div class="rulw"><div class="rturn">Gira ' + G.pill(A) + '</div><div class="wwrap big"><div class="pointer"></div>' + G.wheelSVG(segs) + '</div></div>';
       panel = resultPanel(sh.stage);
     }
@@ -249,18 +257,20 @@
       busy = true; btn.disabled = true; SFX.tap();
       var k = rnd(segs.length);
       await G.spinWheel($('.wwrap', sh.stage), segs.length, k);
+      ctx.count++;
       var out = G.resolveSeg(segs[k].text, A, ctx);
       SFX.chime();
-      panel.show(textCard(out.html, { label: segs[k].label, icon: 'W', timer: out.timer, theme: lv === 'fiesta' ? 'mesa' : lv === 'xxx' ? 'xxx' : 'guarreo' }));
+      panel.show(textCard(out.html, { label: segs[k].label, icon: 'W', timer: out.timer, theme: lv === 'xxx' ? 'xxx' : lv === 'x18' ? 'guarreo' : lv === 'salseo' ? 'salseo' : 'mesa' }));
       busy = false; btn.disabled = false; btn.textContent = 'Siguiente'; btn.dataset.state = 'next';
     });
     redraw();
   };
 
   /* ───────── DADOS LOCOS (3D) ───────── */
-  RUN.dados = function () {
-    var ctx = G.ctxFor('dados', { theme: 'mesa' }), turns = G.Turns(ctx.players), A = turns.next(), tray = null, busy = false;
-    var sh = G.shell({ mode: 'dados', title: 'Dados locos', sub: '', theme: 'mesa', onGear: function () { G.modeSettings('dados'); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
+  RUN.dados = async function () {
+    if (!(await G.ensureStyle('dados'))) return;
+    var ctx = G.ctxFor('dados', { theme: 'mesa', count: 0, style: G.style('dados') }), turns = G.Turns(ctx.players), A = turns.next(), tray = null, busy = false;
+    var sh = G.shell({ mode: 'dados', title: 'Dados locos', sub: G.subOf('dados', 'tira y que decida el dado'), theme: 'mesa', onGear: function () { G.modeSettings('dados', function () { ctx.style = G.style('dados'); sh.sub(G.subOf('dados', 'tira y que decida el dado')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
     sh.stage.innerHTML = '<div class="g3host"></div><div class="dturn"></div>';
     var host = $('.g3host', sh.stage), panel = resultPanel(sh.stage);
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go">' + G.ic.dice + 'Tirar los dados</button>';
@@ -268,7 +278,7 @@
     function turnLine() { $('.dturn', sh.stage).innerHTML = 'Tira ' + G.pill(A); }
     turnLine();
     scene3D(host, function (G3D) {
-      return G3D.createTray(host, { dice: [{ color: '#ffffff', ink: '#16121b' }, { faces: GS.dadosLocos, color: '#ff2e63', ink: '#ffffff' }], onHit: function (k) { SFX.clack(k); } });
+      return G3D.createTray(host, { frame: freeArea(host, panel), dice: [{ color: '#ffffff', ink: '#16121b' }, { faces: GS.dadosLocos, color: '#ff2e63', ink: '#ffffff' }], onHit: function (k) { SFX.clack(k); } });
     }, function () { return flatDice(host, [null, GS.dadosLocos]); }).then(function (t) { tray = t; });
     btn.addEventListener('click', async function () {
       if (busy || !tray) return;
@@ -280,12 +290,13 @@
       var tt = t === 1 ? '1 trago' : t + ' tragos';
       var out;
       var two = ctx.players.length === 2;
-      if (act === 'Bebe') out = textCard(G.render('{A}, bebe <b class="sp">' + tt + '</b>.', { A: A }), { label: 'Bebe ' + t, icon: 'B' });
-      else if (act === 'Reparte') out = textCard(G.render('{A}, reparte <b class="sp">' + tt + '</b> como quieras.', { A: A }), { label: 'Reparte ' + t, icon: 'B' });
-      else if (act === 'Todos') out = textCard((two ? 'Los dos bebéis ' : 'Todos bebéis ') + '<b class="sp">' + tt + '</b>. ¡Salud!', { label: 'Todos', icon: 'T' });
-      else if (act === 'Salvado') out = textCard(G.render('{A}, te libras. Elige quién bebe <b class="sp">' + tt + '</b> por ti.', { A: A }), { label: 'Salvado', icon: 'E' });
-      else if (act === 'Reto') out = G.draw('retos', A, ctx, null, { theme: 'reto', label: 'Reto' }) || textCard('Reto libre', {});
-      else out = G.draw('verdades', A, ctx, null, { theme: 'verdad', label: 'Verdad', verdad: true }) || textCard('Verdad libre', {});
+      var rs = function (tpl) { return G.render(tpl, { A: A }).replace('%T', '<b class="sp">' + tt + '</b>'); };
+      if (act === 'Bebe') out = textCard(rs('{A}, bebe %T.'), { label: 'Bebe ' + t, icon: 'B' });
+      else if (act === 'Reparte') out = textCard(rs('{A}, reparte %T como quieras.'), { label: 'Reparte ' + t, icon: 'B' });
+      else if (act === 'Todos') out = textCard(rs((two ? 'Los dos bebéis' : 'Todos bebéis') + ' %T. ¡Salud!'), { label: 'Todos', icon: 'T' });
+      else if (act === 'Salvado') out = textCard(rs('{A}, te libras. Elige quién bebe %T por ti.'), { label: 'Salvado', icon: 'E' });
+      else if (act === 'Reto') { ctx.count++; out = G.vrCard('r', A, ctx, ctx.style); }
+      else { ctx.count++; out = G.vrCard('v', A, ctx, ctx.style); }
       SFX.pop();
       panel.show(out);
       busy = false; btn.disabled = false; btn.innerHTML = 'Siguiente turno' + G.ic.next; btn.dataset.state = 'next';
@@ -324,9 +335,9 @@
       '<path d="M-14 -112 L14 -112 L0 -92 Z" fill="#ff2e63"/></svg>';
   }
   RUN.rusa = async function () {
-    if (G.level('rusa') === 'picante' && !(await G.hotIntro('rusa'))) return;
-    var ctx = G.ctxFor('rusa', { theme: 'rusa' }), turns = G.Turns(ctx.players), A = turns.next();
-    var sh = G.shell({ mode: 'rusa', title: 'Ruleta rusa', sub: 'Una bala, seis huecos', theme: 'rusa', onGear: function () { G.modeSettings('rusa'); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
+    if (!(await G.ensureStyle('rusa'))) return;
+    var ctx = G.ctxFor('rusa', { theme: 'rusa', count: 0 }), turns = G.Turns(ctx.players), A = turns.next();
+    var sh = G.shell({ mode: 'rusa', title: 'Ruleta rusa', sub: G.subOf('rusa', 'una bala, seis huecos'), theme: 'rusa', onGear: function () { G.modeSettings('rusa', function () { sh.sub(G.subOf('rusa', 'una bala, seis huecos')); }); }, onPlayers: function () { ctx.players = G.act(); ctx.memo = {}; turns.set(ctx.players); } });
     sh.stage.innerHTML = '<div class="rusaw"><div class="rturn"></div><div class="odds"></div><div class="cylw">' + cylinderSVG() + '</div></div>';
     var panel = resultPanel(sh.stage);
     sh.ctrls.innerHTML = '<button type="button" class="btn pri wide go"></button>';
@@ -360,8 +371,9 @@
           sh.root.classList.add('shake'); setTimeout(function () { sh.root.classList.remove('shake'); }, 600);
           var top = (((-rot / 60) % 6) + 6) % 6;
           $$('.bul', cyl)[Math.round(top) % 6].setAttribute('opacity', 1);
-          var lv = G.level('rusa');
-          var list = GS.rusa[lv === 'picante' ? 'picante' : 'fiesta'].map(function (r) { return G.parse(r); });
+          var lv = G.style('rusa');
+          var set = lv === 'x18' ? 'picante' : lv === 'todo' ? pick(['chill', 'fiesta', 'fiesta', 'salseo']) : lv;
+          var list = (GS.rusa[set] || GS.rusa.fiesta).map(function (r) { return G.parse(r); });
           var ok = shuffle(list).find(function (it) { return G.okFor(it, A, ctx); }) || G.parse('{A}, bebe {S2}.');
           var f = G.fill(ok, A, ctx) || G.fill(G.parse('{A}, bebe {S2}.'), A, ctx);
           panel.show(textCard(f.html, { label: '¡BANG!', icon: 'K', theme: 'rusa', timer: f.timer }));
@@ -409,7 +421,7 @@
       host.innerHTML = '';
       var d = GS.dadoPicante[lv], c = COLS[lv];
       var specs = d.faces.map(function (f, i) { return { faces: f, color: i === 1 ? '#ffffff' : c[0], ink: i === 1 ? '#16121b' : c[1], heart: false }; });
-      scene3D(host, function (G3D) { return G3D.createTray(host, { dice: specs, felt: '#5b1030', rim: '#3a1d12', size: specs.length > 2 ? 1.35 : 1.5, onHit: function (k) { SFX.clack(k); } }); }, function () { return flatDice(host, d.faces); }).then(function (t) { tray = t; });
+      scene3D(host, function (G3D) { return G3D.createTray(host, { frame: freeArea(host, panel), dice: specs, felt: '#5b1030', rim: '#3a1d12', size: specs.length > 2 ? 1.35 : 1.5, onHit: function (k) { SFX.clack(k); } }); }, function () { return flatDice(host, d.faces); }).then(function (t) { tray = t; });
       line();
     }
     btn.addEventListener('click', async function () {

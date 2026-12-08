@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { createStage, createRig, fitDistance, tween, easeInOut } from './stage.js';
 import { createWorld, addFloor, addBox, makeDie, throwDice, settle, physicsLoop } from './dice.js';
-import { wood, badge, toTexture, canvas, svgImage, shade, roundRect } from './textures.js';
+import { wood, toTexture, canvas, svgImage, shade, roundRect } from './textures.js';
+import { makeToken } from './tokens.js';
 
 const B = 10, CELL = B / 8, TOP = 0.25;
 function spiral(n) {
@@ -18,7 +19,16 @@ function spiral(n) {
 }
 export const COORD = spiral(8);
 export function cellPos(i) { const { r, c } = COORD[i]; return new THREE.Vector3(-B / 2 + (c + 0.5) * CELL, TOP, -B / 2 + (r + 0.5) * CELL); }
-const SLOTS = [[-0.24, 0.16], [0.24, 0.16], [-0.24, -0.2], [0.24, -0.2], [0, -0.02], [0, 0.34], [-0.36, -0.02], [0.36, -0.02]];
+/* sitio de cada ficha dentro de la casilla, según cuántos jugáis */
+function slotGrid(n) {
+  const cols = n <= 1 ? 1 : n <= 4 ? 2 : n <= 9 ? 3 : 4, rows = Math.ceil(n / cols), sp = 0.78 / cols;
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const c = i % cols, r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols);
+    out.push([(c - (inRow - 1) / 2) * sp, (r - (rows - 1) / 2) * sp * 0.92]);
+  }
+  return out;
+}
 
 export function createOcaBoard(host, opt = {}) {
   const stage = createStage(host, { fov: 36, shadowSize: 8.5, fog: '#0a120e', fogNear: 28, fogFar: 70, envIntensity: 0.6 });
@@ -90,47 +100,74 @@ export function createOcaBoard(host, opt = {}) {
     sheet2.material.opacity = 0; stage.invalidate();
   }
 
-  // fichas
+  // fichas: la que eligió cada uno, en 3D. Solas en su casilla se ven grandes; si coinciden varias, se apiñan.
   const pawns = {};
-  const lathe = new THREE.LatheGeometry([[0, 0], [0.3, 0], [0.31, 0.05], [0.27, 0.1], [0.19, 0.15], [0.13, 0.32], [0.11, 0.46], [0.18, 0.5], [0.18, 0.54], [0.1, 0.57], [0, 0.57]].map((p) => new THREE.Vector2(p[0], p[1])), 40);
-  const headGeo = new THREE.SphereGeometry(0.155, 32, 20);
+  const scaleFor = (k) => (k <= 1 ? 1 : k === 2 ? 0.82 : k <= 4 ? 0.68 : k <= 6 ? 0.58 : k <= 9 ? 0.5 : 0.42);
+  // flecha que marca a quien le toca
+  const marker = new THREE.Mesh(new THREE.ConeGeometry(0.1, 0.2, 24), new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffffff', emissiveIntensity: 0.35, roughness: 0.3 }));
+  marker.rotation.x = Math.PI; marker.visible = false; marker.castShadow = false; scene.add(marker);
   async function addPawn(p, slot) {
-    const mat = new THREE.MeshPhysicalMaterial({ color: p.color, roughness: 0.22, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12 });
+    const t = makeToken(p.token || 'peon', p.tokenSVG || '', p.color);
     const g = new THREE.Group();
-    const b = new THREE.Mesh(lathe, mat), h = new THREE.Mesh(headGeo, mat);
-    h.position.y = 0.7; b.castShadow = h.castShadow = true;
-    const fig = new THREE.Group(); fig.add(b, h); g.add(fig);
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: await badge(p), transparent: true, depthWrite: false }));
-    sp.scale.set(0.62, 0.62, 1); sp.position.y = 1.32; g.add(sp);
-    const body = addBox(w, [0, TOP + 0.45, 0], [0.24, 0.45, 0.24]);
+    g.add(t.group);
+    const body = addBox(w, [0, -5, 0], [0.2, 0.3, 0.2]);
     scene.add(g);
-    pawns[p.id] = { g, fig, sp, body, slot, pos: 0, p };
+    pawns[p.id] = { g, fig: t.fig, flat: t.flat, top: t.top, body, slot, pos: 0, s: 1, p };
     place(p.id, 0, true);
     stage.invalidate();
   }
-  function slotOf(id) { return SLOTS[pawns[id].slot % SLOTS.length]; }
-  function spot(id, i) { const v = cellPos(i), s = slotOf(id); v.x += s[0] * CELL; v.z += s[1] * CELL; return v; }
+  function idsAt(i, add, skip) {
+    return Object.values(pawns).filter((pw) => (pw.pos === i && pw.p.id !== skip) || pw.p.id === add)
+      .sort((a, b) => a.slot - b.slot).map((pw) => pw.p.id);
+  }
+  function layoutOf(i, ids) {
+    const grid = slotGrid(ids.length), sc = scaleFor(ids.length), c = cellPos(i), out = {};
+    ids.forEach((id, j) => { out[id] = { v: new THREE.Vector3(c.x + grid[j][0] * CELL, TOP, c.z + grid[j][1] * CELL), s: sc }; });
+    return out;
+  }
+  function setBody(pw, v, sc) { pw.body.position.set(v.x, TOP + 0.3 * sc, v.z); }
+  function applyScale(pw, sc) { pw.s = sc; pw.g.scale.setScalar(sc); }
+  /* recoloca las fichas de una casilla (las demás se apartan con un pequeño deslizamiento) */
+  function relayout(i, ms, skip, add) {
+    const ids = idsAt(i, add, skip), L = layoutOf(i, ids);
+    ids.forEach((id) => {
+      if (id === add || pawns[id].moving) return;
+      const pw = pawns[id], a = pw.g.position.clone(), b = L[id].v, s0 = pw.s, s1 = L[id].s;
+      setBody(pw, b, s1);
+      if (!ms) { pw.g.position.copy(b); applyScale(pw, s1); return; }
+      tween(stage, ms, (k) => { const e = easeInOut(k); pw.g.position.lerpVectors(a, b, e); applyScale(pw, s0 + (s1 - s0) * e); });
+    });
+    return L;
+  }
   function place(id, i, instant) {
-    const pw = pawns[id]; pw.pos = i; const v = spot(id, i);
-    if (instant) pw.g.position.copy(v);
-    pw.body.position.set(v.x, TOP + 0.45, v.z);
+    const pw = pawns[id], from = pw.pos; pw.pos = i;
+    relayout(i, instant ? 0 : 260);
+    if (from !== i) relayout(from, instant ? 0 : 260);
     stage.invalidate();
   }
+  function spot(id, i) { return layoutOf(i, idsAt(i, id))[id].v.clone(); }
   async function hop(id, i, ms, height) {
-    const pw = pawns[id], a = pw.g.position.clone(), b = spot(id, i);
-    pw.pos = i; pw.body.position.set(b.x, TOP + 0.45, b.z);
+    const pw = pawns[id], from = pw.pos, a = pw.g.position.clone();
+    const L = relayout(i, ms || 240, null, id);
+    pw.pos = i;
+    if (from !== i) relayout(from, ms || 240);
+    const b = L[id].v, s0 = pw.s, s1 = L[id].s;
+    setBody(pw, b, s1);
     if (follow === id) focusPoint(b, zoomNear, 5.5);
+    pw.moving = true;
     await tween(stage, ms || 240, (k) => {
       const e = easeInOut(k);
       pw.g.position.lerpVectors(a, b, e);
       pw.g.position.y = TOP + Math.sin(Math.PI * k) * (height || 0.55);
+      applyScale(pw, s0 + (s1 - s0) * e);
       pw.fig.scale.y = 1 - Math.sin(Math.PI * k) * 0.06;
     });
+    pw.moving = false;
   }
 
   // cámara
   const dir = new THREE.Vector3(0, 1.28, 1).normalize();
-  let farD = 20, zoomNear = 0.42, follow = null;
+  let farD = 20, zoomNear = 0.32, follow = null;
   stage.onResize(() => { farD = fitDistance(camera, B / 2 + 0.9, (B / 2 + 0.9) * 0.86) + 1.5; if (!follow) overview(true); else focusPoint(pawns[follow].g.position, zoomNear); });
   function focusPoint(v, zoom, speed, instant) {
     const t = new THREE.Vector3(v.x * 0.97, TOP, v.z * 0.97 - 0.15);
@@ -141,7 +178,16 @@ export function createOcaBoard(host, opt = {}) {
   stage.onFrame((dt, t) => {
     const moving = rig.update(dt);
     let idle = false;
-    Object.values(pawns).forEach((pw) => { if (pw.cur) { pw.sp.position.y = 1.32 + Math.sin(t * 2.6) * 0.06; idle = true; } else pw.sp.position.y = 1.32; });
+    Object.values(pawns).forEach((pw) => {
+      // las fichas planas siempre miran a la cámara para que se vea bien la figura
+      if (pw.flat) pw.fig.rotation.y = Math.atan2(camera.position.x - pw.g.position.x, camera.position.z - pw.g.position.z);
+      if (pw.cur) {
+        marker.visible = true;
+        marker.position.set(pw.g.position.x, pw.g.position.y + pw.top * pw.s + 0.26 + Math.sin(t * 3) * 0.05, pw.g.position.z);
+        marker.rotation.y = t * 1.6;
+        idle = true;
+      }
+    });
     if (hl.material.opacity > 0) { hl.material.opacity = 0.55 + Math.sin(t * 5) * 0.3; idle = true; }
     return moving ? true : (idle ? 'idle' : false);
   });
@@ -168,7 +214,13 @@ export function createOcaBoard(host, opt = {}) {
     if (i == null) { hl.material.opacity = 0; return; }
     const v = cellPos(i); hl.position.set(v.x, TOP + 0.012, v.z); hl.material.opacity = 0.6;
   }
-  function setCurrent(id) { Object.values(pawns).forEach((pw) => { pw.cur = pw.p.id === id; pw.sp.scale.setScalar(pw.cur ? 0.78 : 0.56); }); stage.invalidate(); }
+  function setCurrent(id) {
+    Object.values(pawns).forEach((pw) => { pw.cur = pw.p.id === id; });
+    const pw = pawns[id];
+    if (pw) marker.material.color.set(pw.p.color), marker.material.emissive.set(pw.p.color);
+    marker.visible = !!pw;
+    stage.invalidate();
+  }
   async function celebrate(i) {
     const v = cellPos(i);
     follow = null;

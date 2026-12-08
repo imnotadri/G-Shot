@@ -29,7 +29,8 @@
     toy: I('<rect x="8.5" y="2.5" width="7" height="14" rx="3.5"/><path d="M12 16.5v5M9 21.5h6M10.5 6.5h3"/>'),
     map: I('<path d="M3.5 6.5l5-2.5 7 2.5 5-2.5v13.5l-5 2.5-7-2.5-5 2.5Z"/><path d="M8.5 4v13.5M15.5 6.5V20"/>'),
     flag: I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
-    home: I('<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/>')
+    home: I('<path d="M3.5 11 12 4l8.5 7M6 9.5V20h12V9.5"/>'),
+    clock: I('<path d="M4 12.5a8 8 0 1 0 2.4-5.7"/><path d="M4 4.5v4h4"/><path d="M12 8v4.5l3 2"/>')
   };
 
   /* iconos de cada tipo de carta */
@@ -464,25 +465,82 @@
     });
   };
 
-  /* ───────── jugadores: lista rápida (quién juega hoy) ───────── */
-  G.playersSheet = function (onChange) {
+  /* ───────── jugadores: los que juegan hoy y los recientes (guardados de otras noches) ───────── */
+  G.playersSheet = function (onChange, opt) {
+    opt = opt || {};
+    var onlyRec = !!opt.recents;
+    function row(p) {
+      var pa = G.partnerOf(p);
+      return '<div class="prow' + (p.on === false ? ' off' : '') + '" data-id="' + p.id + '"><button type="button" class="pedit">' + G.avatar(p) + '<span><b>' + esc(p.name) + '</b><small>' + profileLine(p, pa) + '</small></span></button>' +
+        '<label class="sw"><input type="checkbox"' + (p.on !== false ? ' checked' : '') + '><i></i></label></div>';
+    }
     function draw() {
-      var html = '<h2 class="stitle">' + ic.users + 'Jugadores</h2><p class="shint">Toca para editar el perfil. El interruptor dice quién juega hoy.</p><div class="plist' + (S.players.length > 7 ? ' two' : '') + '">' +
-        S.players.map(function (p) {
-          var pa = G.partnerOf(p);
-          return '<div class="prow' + (p.on === false ? ' off' : '') + '" data-id="' + p.id + '"><button type="button" class="pedit">' + G.avatar(p) + '<span><b>' + esc(p.name) + '</b><small>' + profileLine(p, pa) + '</small></span></button>' +
-            '<label class="sw"><input type="checkbox"' + (p.on !== false ? ' checked' : '') + '><i></i></label></div>';
-        }).join('') + '</div><div class="acts"><button type="button" class="btn ghostb add">' + ic.plus + 'Añadir</button><button type="button" class="btn pri ok">Listo</button></div>';
+      var on = G.act(), rec = S.players.filter(function (p) { return p.on === false; }).sort(function (a, b) { return (b.seen || 0) - (a.seen || 0); });
+      var shown = onlyRec ? rec : on.concat(rec);
+      var html = '<h2 class="stitle">' + (onlyRec ? ic.clock + 'Recientes' : ic.users + 'Jugadores') + '</h2>' +
+        '<p class="shint">' + (onlyRec ? 'Activa a los que juegan hoy. Entran con su perfil guardado.' : 'Toca para editar el perfil. El interruptor dice quién juega hoy.') + '</p>' +
+        (shown.length ? '<div class="plist' + (shown.length > 7 ? ' two' : '') + '">' +
+          (onlyRec ? rec.map(row).join('') : on.map(row).join('') + (rec.length ? '<span class="plsep">Recientes</span>' + rec.map(row).join('') : '')) + '</div>' : '<p class="pempty">No hay nadie guardado todavía.</p>') +
+        '<div class="acts"><button type="button" class="btn ghostb add">' + ic.plus + 'Nuevo</button><button type="button" class="btn pri ok">Listo</button></div>';
       var sh = G.sheet(html, { cls: 'tall', onClose: function () { if (onChange) onChange(); } });
       $$('.prow', sh).forEach(function (r) {
-        var p = G.byId(r.dataset.id);
-        $('input', r).addEventListener('change', function (e) { p.on = e.target.checked; r.classList.toggle('off', !p.on); G.save(); SFX.tap(); });
+        var p = G.byId(r.dataset.id), inp = $('input', r);
+        inp.addEventListener('change', function (e) {
+          if (e.target.checked) {
+            if (!G.activate(p)) { e.target.checked = false; G.toast('Máximo ' + G.MAXP + ' jugadores a la vez'); SFX.bad(); return; }
+            r.querySelector('.av').outerHTML = G.avatar(p);
+          } else p.on = false;
+          r.classList.toggle('off', p.on === false); G.save(); SFX.tap();
+          if (G.onPlayersChanged) G.onPlayersChanged();
+        });
         $('.pedit', r).addEventListener('click', function () { SFX.tap(); G.playerSheet(p).then(draw); });
       });
-      $('.add', sh).addEventListener('click', function () { SFX.tap(); if (S.players.length >= G.MAXP) { G.toast('Máximo ' + G.MAXP + ' jugadores'); return; } G.playerSheet(null).then(draw); });
+      $('.add', sh).addEventListener('click', function () { SFX.tap(); if (G.act().length >= G.MAXP) { G.toast('Máximo ' + G.MAXP + ' jugadores a la vez'); return; } G.playerSheet(null).then(draw); });
       $('.ok', sh).addEventListener('click', function () { SFX.tap(); G.closeLayer(); });
     }
     draw();
+  };
+  /* ───────── ¿quién juega hoy? (sale al abrir la app y con el botón de recientes) ───────── */
+  G.whoPlays = function (onDone) {
+    var sel = {};
+    G.act().forEach(function (p) { sel[p.id] = 1; });
+    function count() { return Object.keys(sel).length; }
+    function finish() {
+      S.players.forEach(function (p) { if (!sel[p.id]) p.on = false; });
+      var order = S.players.filter(function (p) { return sel[p.id]; }).sort(function (a, b) { return (a.on === false) - (b.on === false); });
+      order.forEach(function (p) { G.activate(p); });
+      G.save();
+      if (G.onPlayersChanged) G.onPlayersChanged();
+      if (onDone) onDone();
+    }
+    function draw() {
+      var list = S.players.slice().sort(function (a, b) { return (!!sel[b.id] - !!sel[a.id]) || ((b.seen || 0) - (a.seen || 0)); });
+      var n = count();
+      var html = '<h2 class="stitle">' + ic.users + '¿Quién juega hoy?</h2>' +
+        (list.length ? '<p class="shint">Toca a los que estáis hoy. Entran con su perfil guardado.</p><div class="whogrid' + (list.length > 9 ? ' many' : '') + '">' + list.map(function (p) {
+          return '<button type="button" class="who" data-id="' + p.id + '" aria-pressed="' + !!sel[p.id] + '">' + G.avatar(p, 'big') + '<b>' + esc(p.name) + '</b><i class="ck">' + ic.check + '</i></button>';
+        }).join('') + '</div>' : '<p class="shint">Todavía no hay nadie guardado. Crea a cada jugador con su nombre, si es chico o chica, qué le gusta y su ficha.</p>') +
+        '<div class="acts"><button type="button" class="btn ghostb add">' + ic.plus + 'Nuevo</button><button type="button" class="btn pri go"' + (n ? '' : ' disabled') + '>' + (n ? 'Jugar ' + n : 'Elige jugadores') + '</button></div>';
+      var sh = G.sheet(html, { cls: 'tall whos', onClose: function () { finish(); } });
+      var go = $('.go', sh);
+      if ($('.whogrid', sh)) $('.whogrid', sh).addEventListener('click', function (e) {
+        var b = e.target.closest('.who'); if (!b) return;
+        var id = b.dataset.id;
+        if (sel[id]) delete sel[id];
+        else { if (count() >= G.MAXP) { G.toast('Máximo ' + G.MAXP + ' jugadores a la vez'); SFX.bad(); return; } sel[id] = 1; }
+        SFX.tap();
+        b.setAttribute('aria-pressed', !!sel[id]);
+        var k = count(); go.disabled = !k; go.textContent = k ? 'Jugar ' + k : 'Elige jugadores';
+      });
+      $('.add', sh).addEventListener('click', function () {
+        SFX.tap();
+        if (count() >= G.MAXP) { G.toast('Máximo ' + G.MAXP + ' jugadores a la vez'); return; }
+        G.playerSheet(null).then(function (p) { if (p) sel[p.id] = 1; draw(); });
+      });
+      go.addEventListener('click', function () { SFX.good(); G.closeLayer(); });
+    }
+    if (!S.players.length) G.playerSheet(null).then(function (p) { if (p) sel[p.id] = 1; draw(); });
+    else draw();
   };
   function profileLine(p, pa) {
     var g = { h: 'Chico', m: 'Chica', x: 'Otro' }[p.g] || '¿?';
@@ -496,10 +554,12 @@
     opt = opt || {};
     return new Promise(function (res) {
       var isNew = !p0;
-      var d = p0 ? Object.assign({}, p0) : { id: G.uid(), name: '', color: G.freeColor(), token: G.freeToken(null), g: null, likes: null, partner: null, sub: false, on: true };
+      var d = p0 ? Object.assign({}, p0) : { id: G.uid(), name: '', color: G.freeColor(null), token: G.freeToken(null), g: null, likes: null, partner: null, sub: false, on: true, seen: Date.now() };
       if (isNew) d.token = G.freeToken(null);
       var curPartner = p0 ? (G.partnerOf(p0) || {}).id || null : null;
-      var others = S.players.filter(function (o) { return o.id !== d.id; });
+      var others = G.act().filter(function (o) { return o.id !== d.id; });
+      if (curPartner && !others.some(function (o) { return o.id === curPartner; })) { var cp = G.byId(curPartner); if (cp) others.push(cp); }
+      var rivals = d.on === false ? [] : G.act().filter(function (o) { return o.id !== d.id; });
       function seg(name, opts, val) { return '<div class="seg" data-f="' + name + '">' + opts.map(function (o) { return '<button type="button" data-v="' + o[0] + '" aria-pressed="' + (val === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div>'; }
       var html =
         '<div class="pform">' +
@@ -509,7 +569,7 @@
         (others.length ? '<div class="frow"><span class="fl">Pareja</span><div class="chips pchips"><button type="button" data-v="" aria-pressed="' + !curPartner + '">Nadie</button>' + others.map(function (o) { return '<button type="button" data-v="' + o.id + '" aria-pressed="' + (curPartner === o.id) + '" style="--pc:' + o.color + '">' + G.avatar(o, 'xs') + esc(o.name) + '</button>'; }).join('') + '</div></div>' : '') +
         '<label class="frow tog"><span class="fl">Le va que le dominen<small>Solo así le saldrán cartas en las que le mandan</small></span><span class="sw"><input type="checkbox" class="subin"' + (d.sub ? ' checked' : '') + '><i></i></span></label>' +
         '<div class="fsec"><span class="fl">Ficha</span><div class="toks">' + G.TOKEN_IDS.map(function (t) {
-          var owner = others.find(function (o) { return o.token === t; });
+          var owner = rivals.find(function (o) { return o.token === t; });
           return '<button type="button" class="tk' + (owner ? ' taken' : '') + '" data-tk="' + t + '" aria-pressed="' + (d.token === t) + '" aria-label="' + G.TOKENS[t].n + '">' + G.avatar({ color: owner ? owner.color : d.color, token: t }) + (owner ? '<i class="own">' + esc(owner.name.slice(0, 1)) + '</i>' : '') + '</button>';
         }).join('') + '</div></div>' +
         '<div class="fsec"><span class="fl">Color</span><div class="cols">' + G.COLORS.map(function (c) { return '<button type="button" data-c="' + c + '" style="--c:' + c + '" aria-pressed="' + (d.color === c) + '" aria-label="Color"></button>'; }).join('') + '</div></div>' +
@@ -529,8 +589,8 @@
       if (pc) pc.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; SFX.tap(); curPartner = b.dataset.v || null; $$('button', pc).forEach(function (x) { x.setAttribute('aria-pressed', x === b); }); });
       $('.subin', sh).addEventListener('change', function (e) { d.sub = e.target.checked; SFX.tap(); });
       /* fichas: si eliges una que ya tiene otro, os las cambiáis (solo al guardar) */
-      var tokOf = {}; others.forEach(function (o) { tokOf[o.id] = o.token; });
-      function ownerOf(t) { return others.find(function (o) { return tokOf[o.id] === t; }); }
+      var tokOf = {}; rivals.forEach(function (o) { tokOf[o.id] = o.token; });
+      function ownerOf(t) { return rivals.find(function (o) { return tokOf[o.id] === t; }); }
       function drawToks() {
         $$('.tk', sh).forEach(function (x) {
           var t = x.dataset.tk, ow = ownerOf(t);
@@ -553,21 +613,33 @@
       if ($('.cancel', sh)) $('.cancel', sh).addEventListener('click', function () { SFX.tap(); close(null); });
       if ($('.del', sh)) $('.del', sh).addEventListener('click', function () {
         SFX.tap();
-        G.setPartner(p0, null);
-        S.players = S.players.filter(function (x) { return x.id !== p0.id; });
-        G.S.players = S.players; G.save(); close(null); G.toast(p0.name + ' borrado');
+        G.forget(p0);
+        G.save(); close(null); G.toast(p0.name + ' borrado');
         if (G.onPlayersChanged) G.onPlayersChanged();
       });
       $('.save', sh).addEventListener('click', function () {
         var name = nin.value.trim().replace(/\s+/g, ' ');
         if (!name) { nin.classList.add('need'); nin.focus(); G.toast('Ponle nombre'); SFX.bad(); return; }
-        if (S.players.some(function (o) { return o.id !== d.id && o.name.toLowerCase() === name.toLowerCase(); })) { nin.classList.add('need'); G.toast('Ya hay alguien con ese nombre'); SFX.bad(); return; }
+        var twin = S.players.find(function (o) { return o.id !== d.id && o.name.toLowerCase() === name.toLowerCase(); });
+        if (twin && isNew && twin.on === false) {
+          if (!G.activate(twin)) { G.toast('Máximo ' + G.MAXP + ' jugadores a la vez'); SFX.bad(); return; }
+          G.save(); SFX.good(); G.toast(twin.name + ' estaba en recientes: ya juega');
+          close(twin); if (G.onPlayersChanged) G.onPlayersChanged(); return;
+        }
+        if (twin) { nin.classList.add('need'); G.toast('Ya hay alguien con ese nombre'); SFX.bad(); return; }
         if (!d.g) { $('.seg[data-f="g"]', sh).classList.add('need'); G.toast('Elige si es chico, chica u otro'); SFX.bad(); return; }
         if (!d.likes) { $('.seg[data-f="likes"]', sh).classList.add('need'); G.toast('Elige qué le gusta'); SFX.bad(); return; }
         d.name = name;
-        others.forEach(function (o) { if (tokOf[o.id] !== o.token) o.token = tokOf[o.id]; });
+        rivals.forEach(function (o) { if (tokOf[o.id] !== o.token) o.token = tokOf[o.id]; });
         var p = p0;
-        if (isNew) { p = d; S.players.push(p); } else Object.assign(p, d);
+        if (isNew) {
+          p = d;
+          if (S.players.length >= G.MAXSAVED) {
+            var old = S.players.filter(function (o) { return o.on === false; }).sort(function (a, b) { return (a.seen || 0) - (b.seen || 0); })[0];
+            if (old) G.forget(old);
+          }
+          S.players.push(p);
+        } else Object.assign(p, d);
         if ((G.partnerOf(p) || {}).id !== (curPartner || undefined)) G.setPartner(p, curPartner);
         G.save(); SFX.good();
         close(p);

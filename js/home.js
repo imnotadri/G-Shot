@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.0.1';
+  G.VERSION = '3.1.0';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -44,12 +44,14 @@
     if (G.onLeave) { var f = G.onLeave; G.onLeave = null; try { f(); } catch (e) {} }
     G.wake(false);
     G.setTheme(S.tab === 'hot' ? 'hot' : 'home');
-    var list = S.players;
+    var list = G.act(), rec = S.players.filter(function (p) { return p.on === false; });
     G.app.innerHTML = '<div class="screen home">' +
       '<header class="hdr"><div class="brand">' + LOGO + '<div><span class="logo">G-SHOT</span><small>Juegos para la previa y lo que venga</small></div></div>' +
       '<button type="button" class="ib sets" aria-label="Ajustes">' + G.ic.gear + '</button></header>' +
-      '<section class="pl"><button type="button" class="padd" aria-label="Añadir jugador">' + G.ic.plus + '</button><div class="pscroll">' +
-      (list.length ? list.map(function (p) { return '<button type="button" class="pc' + (p.on === false ? ' off' : '') + '" data-id="' + p.id + '">' + G.avatar(p) + '<span>' + esc(p.name) + '</span></button>'; }).join('') : '<p class="pempty">Añade a la gente que juega: toca <b>+</b></p>') +
+      '<section class="pl"><button type="button" class="padd" aria-label="Añadir jugador">' + G.ic.plus + '</button>' +
+      (rec.length ? '<button type="button" class="prec' + (list.length ? '' : ' big') + '" aria-label="Jugadores recientes">' + G.ic.clock + (list.length ? '<i>' + rec.length + '</i>' : '<span>Recientes</span>') + '</button>' : '') +
+      '<div class="pscroll">' +
+      (list.length ? list.map(function (p) { return '<button type="button" class="pc" data-id="' + p.id + '">' + G.avatar(p) + '<span>' + esc(p.name) + '</span></button>'; }).join('') : '<p class="pempty">' + (rec.length ? '¿Quién juega hoy?' : 'Añade a la gente que juega: toca <b>+</b>') + '</p>') +
       '</div></section>' +
       '<nav class="tabs" role="tablist">' + [['fiesta', 'Fiesta'], ['mesa', 'Mesa'], ['hot', '+18']].map(function (t) { return '<button type="button" role="tab" data-t="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '<i class="tabind"></i></nav>' +
       '<main class="tiles"></main></div>';
@@ -58,9 +60,12 @@
     G.onSettingsClosed = function () { if ($('.home', G.app)) G.home(); };
     $('.padd', root).addEventListener('click', function () {
       SFX.pop();
-      if (S.players.length >= G.MAXP) { G.toast('Máximo ' + G.MAXP + ' jugadores'); return; }
+      if (G.act().length >= G.MAXP) { G.toast('Máximo ' + G.MAXP + ' jugadores a la vez'); return; }
       G.playerSheet(null).then(function (p) { if (p) G.home(); });
     });
+    var who = function () { SFX.tap(); G.whoPlays(function () { if ($('.home', G.app)) G.home(); }); };
+    if ($('.prec', root)) $('.prec', root).addEventListener('click', who);
+    if ($('.pempty', root)) $('.pempty', root).addEventListener('click', who);
     $$('.pc', root).forEach(function (b) {
       b.addEventListener('click', function () { SFX.tap(); G.playerSheet(G.byId(b.dataset.id)).then(G.home); });
     });
@@ -121,6 +126,8 @@
   /* ───────── arranque ───────── */
   SFX.set(S.sound);
   G.home();
+  /* al abrir la app (o si no juega nadie), lo primero: ¿quién juega hoy? */
+  if (!G.act().length && !G.sess('who')) { G.sess('who', 1); setTimeout(function () { if ($('.home', G.app) && !G.layer.classList.contains('on')) G.whoPlays(function () { if ($('.home', G.app)) G.home(); }); }, 350); }
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
   }
