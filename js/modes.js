@@ -64,7 +64,7 @@
   /* ───────── modos ───────── */
   var ST4 = ['chill', 'fiesta', 'salseo'], ST5 = ST4.concat(['x18']), ST6 = ST5.concat(['xxx']);
   var MODES = G.MODES = {
-    mezcla: { tab: 'fiesta', title: 'G-SHOT clásico', sub: 'Eliges estilo y qué sale', theme: 'mezcla', min: 2, banner: true },
+    mezcla: { tab: 'fiesta', title: 'G-SHOT clásico', sub: 'Eliges estilo y qué sale', theme: 'mezcla', min: 2, wide: true },
     previa: { tab: 'fiesta', title: 'La Previa', sub: 'Retos, duelos, mímica y más', theme: 'previa', min: 2, cats: GS.catsFiesta.previa, styles: ST4 },
     yonunca: { tab: 'fiesta', title: 'Yo nunca', sub: 'Quien lo haya hecho, bebe', theme: 'yonunca', min: 2, styles: ST5 },
     verdad: { tab: 'fiesta', title: 'Verdad o reto', sub: 'Si eliges verdad, luego toca reto', theme: 'verdad', min: 2, styles: ST5 },
@@ -511,6 +511,7 @@
     return game;
   }
   G.cardMode = cardMode;
+  G.styledDraw = function (id) { return styled(id); };
 
   var RUN = G.RUN = {};
   /* según el estilo que toque: cartas +18 o normales (filtradas por chill, fiesta o salseo) */

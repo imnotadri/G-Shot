@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc;
-  G.VERSION = '3.3.1';
+  G.VERSION = '3.4.0';
 
   /* ───────── alto real de la pantalla (evita la franja negra en la app de inicio) ───────── */
   function setH() {
@@ -35,7 +35,7 @@
   G.shell = function (o) { G.wake(true); return _shell(o); };
 
   /* ───────── inicio ───────── */
-  var TABS = { fiesta: ['mezcla', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'encaso'], mesa: ['oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa'], hot: ['pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces'] };
+  var TABS = { fiesta: ['mezcla', 'auto', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'encaso'], mesa: ['oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa'], hot: ['pareja', 'conoces', 'cuerpo', 'vapareja', 'contrarreloj', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante'] };
   var LOGO = '<svg viewBox="0 0 40 40" class="lgi" aria-hidden="true"><defs><linearGradient id="lgg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2e63"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#lgg)"/><path d="M11 9h18l-2.6 23H13.6Z" fill="#fff"/><path d="M12.4 18h15.2l-1.6 12.2H14Z" fill="#ffc93c"/><path d="M12 13.5h16" stroke="#ff2e63" stroke-width="1.2" opacity=".35"/></svg>';
 
   G.home = function () {
@@ -107,7 +107,7 @@
     var n = G.act().length;
     box.innerHTML = ids.map(function (id) {
       var M = G.MODES[id], need = M.min > 1 && n < M.min;
-      var cls = 'tile m-' + id + (M.banner ? ' banner' : '') + (id === 'dadopicante' || M.wide ? ' wide' : '') + (need ? ' need' : '') + (M.title.length > 11 ? ' long' : '');
+      var cls = 'tile m-' + id + (M.banner ? ' banner' : '') + (M.wide ? ' wide' : '') + (need ? ' need' : '') + (M.title.length > 11 ? ' long' : '');
       return '<button type="button" class="' + cls + '" data-m="' + id + '"><span class="art">' + GA.get(id) + '</span><span class="tt"><b>' + esc(M.title) + '</b><small>' + esc(M.sub) + '</small></span>' + (M.min > 2 ? '<i class="badge">' + M.min + '+</i>' : '') + '</button>';
     }).join('') + (S.tab === 'hot' && !S.adult ? '<div class="lock"><div>' + G.ic.bolt + '<b>Solo +18</b><small>Cartas sexuales y lenguaje fuerte. Toca para desbloquear.</small></div></div>' : '');
     if (dir) box.animate([{ transform: 'translateX(' + dir * 40 + 'px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.8,.3,1)' });

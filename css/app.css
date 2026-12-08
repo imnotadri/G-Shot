@@ -1040,3 +1040,30 @@ b, strong { font-weight: 800; }
 .cnbox .tres { width: 100%; }
 .game .top:has(.fin) .ttl b { font-size: 16.5px; }
 .game .top:has(.fin) .ttl small { font-size: 11.5px; }
+.tvwrap { position: relative; }
+
+/* juegos de pareja */
+.m-cuerpo { --tg: linear-gradient(150deg, #ec4899, #7e22ce); }
+.m-contrarreloj { --tg: linear-gradient(150deg, #ff4d4d, #7f1d1d); }
+.m-vapareja { --tg: linear-gradient(150deg, #3b82f6, #be185d); }
+.m-conoces { --tg: linear-gradient(150deg, #f472b6, #6d28d9); }
+.m-auto { --tg: linear-gradient(150deg, #f59e0b, #db2777 60%, #7c3aed); }
+.cwturn { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 800; font-size: 17px; }
+.cwturn small { color: var(--mu); font-weight: 700; }
+.cwwrap { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
+.cwsvg { width: min(100cqw, 100cqh); height: min(100cqw, 100cqh); filter: drop-shadow(0 16px 26px rgba(0, 0, 0, .5)); }
+.cwsvg text { font-family: var(--disp); }
+.cw { transform-origin: 200px 200px; }
+.cwptr { position: absolute; top: calc(50% - min(50cqw, 50cqh) - 4px); left: 50%; width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 24px solid #fff; transform: translateX(-50%); filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .5)); }
+.cwres { flex: none; height: 0; transition: height .3s; }
+.cwres.on { height: 44%; }
+.cwbig { font-family: var(--disp); color: #ffe7a3; }
+.crlv { flex: none; display: flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 16px; background: rgba(255, 255, 255, .07); font-weight: 800; font-size: 14px; flex-wrap: wrap; }
+.crlv i { width: 22px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .15); }
+.crlv i.on { background: linear-gradient(90deg, #ffc93c, #ff2e63); }
+.crlv b { color: #ffd76a; }
+.crlv em { margin-left: auto; font-style: normal; color: var(--mu); font-size: 13px; }
+/* fiesta automática */
+.aukick { display: block; font-size: .5em; letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.aubig { display: block; font-family: var(--disp); font-size: 1.35em; line-height: 1.1; margin: .2em 0; }
+.audesc { display: block; font-size: .62em; opacity: .9; }

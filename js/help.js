@@ -116,6 +116,26 @@
     steps: ['Pasa el móvil a quien contesta: elige su respuesta sin que el otro mire.', 'Pasa el móvil a quien adivina: elige lo que cree que ha contestado.', 'Si acierta, se lleva el punto y un premio (beso o lo que toque). Si falla, bebe… o en las picantes, se quita una prenda.', 'Al final, Finalizar dice quién conoce más al otro.'],
     tips: ['En la rueda eliges preguntas románticas, picantes o de todo.']
   };
+  HELP.cuerpo = {
+    p: 'Para parejas: gira la ruleta y sale qué hacer y en qué parte del cuerpo de tu pareja. Por turnos.',
+    steps: ['Toca «Girar la ruleta»: el aro de fuera dice dónde y el de dentro, qué.', 'Toca el reloj de la carta y a cumplirlo el tiempo que diga.', 'Luego gira tu pareja.'],
+    tips: ['En la rueda eliges el nivel: suave, picante o fuego.', 'Si alguien se raja, bebe o se quita una prenda.']
+  };
+  HELP.contrarreloj = {
+    p: 'Retos para los dos con tiempo límite. Cada pocos retos sube el nivel: de calentando a sin frenos.',
+    steps: ['Sale un reto para uno de los dos con su tiempo.', 'Toca el reloj y a por ello.', 'Si lo consigue, punto; si no, bebe (o prenda fuera en los niveles altos).'],
+    tips: ['En la rueda eliges cada cuántos retos sube el nivel.']
+  };
+  HELP.vapareja = {
+    p: 'El clásico verdad o atrevimiento, pero solo para vosotros dos: preguntas de la relación y atrevimientos con chispa.',
+    steps: ['Le toca a uno: elige verdad o atrevimiento (la siguiente vez, lo contrario).', 'Contesta o cumple. Si no, bebe o prenda fuera.', 'Turno de la pareja.'],
+    tips: ['En la rueda eliges el nivel: suave, picante o fuego.']
+  };
+  HELP.auto = {
+    p: 'Para no tener que elegir: la app va cambiando de juego sola. Unas cuantas cartas de Yo nunca, luego Más probable, luego Cultura chupística, normas de la copa…',
+    steps: ['Elige los estilos que queráis (y si va subiendo).', 'Pasa cartas como siempre. Cuando cambia de juego, sale un cartel avisando.', 'Finalizar cuando queráis para los premios.'],
+    tips: ['Si no marcáis Salseo, no salen rondas de salseo.']
+  };
   HELP.piramide = {
     p: 'Con baraja española. Cada uno memoriza sus cartas y luego se levanta la pirámide: cuando sale un número que tienes (o eso dices), mandas tragos.',
     steps: ['Pasad el móvil: cada uno ve sus cartas unos segundos y se las aprende.', 'Se levantan las cartas de abajo arriba. La fila 1 vale 1 trago, la fila 5 vale 5.', 'Si sale un número que tienes, toca «Mandar tragos» y elige a quién. Puedes ir de farol.', 'Si te dicen «¡mentira!», la app mira tus cartas: si la tenías, bebe el doble quien dudó; si no, bebes tú el doble.', 'Al final, cada uno dice sus cartas de memoria: por cada fallo, bebe.'],
@@ -154,7 +174,7 @@
     ['home', 'Instalarla', ['En iPhone: Safari → Compartir → «Añadir a pantalla de inicio». Funciona sin conexión.', 'Suena aunque el móvil esté en silencio y la pantalla no se apaga mientras jugáis.']],
     ['info', 'Con cabeza', ['Nadie está obligado a nada: todo se puede pasar bebiendo… o con agua.', 'Bebed agua entre ronda y ronda y que nadie conduzca después.']]
   ];
-  var GAMES = ['mezcla', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces'];
+  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'piramide', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
   G.guide = function () {
     var secs = GUIDE.concat([['play', 'Reglas de cada juego', null]]);
     var html = '<h2 class="stitle">' + G.ic.help + 'Cómo se juega</h2>' +

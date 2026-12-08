@@ -26,7 +26,7 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 - **Más probable:** a la de tres, todos señalan.
 - **Salseo:** preguntas que lían, con todos los estilos.
 - **¿Qué prefieres?:** votáis a la vez y bebe la minoría (con dos, si no coincidís).
-- **Trivial:** tablero redondo con seis radios y seis temas (Geografía, Historia, Ciencia, Deportes, Cine y series, Música). Tiras el dado, eliges casilla, contestas; en las casillas grandes ganas quesitos y con los necesarios (3, 4 o 6) vas al centro a por la pregunta final. Si aciertas sigues; si fallas, bebes.
+- **Trivial:** tablero redondo en 3D (como la Oca, con las fichas de cada uno y dado de verdad) con seis radios y seis temas (Geografía, Historia, Ciencia, Deportes, Cine y series, Música). Tiras el dado, eliges casilla, contestas; en las casillas grandes ganas quesitos y con los necesarios (3, 4 o 6) vas al centro a por la pregunta final. Si aciertas sigues; si fallas, bebes.
 - **La Bomba:** tema, mecha encendida, tic-tac que se acelera y ¡boom!
 - **Impostor:** se pasa el móvil, todos ven la palabra menos uno (o dos).
 - **Cultura chupística:** sale una categoría y, por turnos y a contrarreloj, cada uno dice algo. Quien se queda en blanco o repite, bebe.
@@ -47,6 +47,14 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 - **Dado picante (3D):** acción + zona (+ cómo) con cronómetro.
 
 **Eventos sorpresa:** cada 7-13 cartas (nunca dos seguidos) salta un evento a pantalla completa o una ruleta. En los modos +18 solo salen eventos +18.
+
+## Juegos para parejas
+- **Ruleta del cuerpo:** dos aros que giran: qué hacer y dónde. Suave, picante o fuego.
+- **Reto contrarreloj:** retos con tiempo para los dos; cada pocos retos sube el nivel (de calentando a sin frenos).
+- **Verdad o atrevimiento en pareja:** preguntas de la relación y atrevimientos con chispa, por turnos.
+
+## Fiesta automática
+- La app va cambiando de juego sola: unas cartas de Yo nunca, luego Más probable, Cultura chupística, normas de la copa, Salseo… con un cartel cada vez que cambia.
 
 ## En pareja: ¿Cuánto me conoces?
 - Uno contesta en secreto sobre sí mismo y el otro adivina. Preguntas románticas, picantes o de todo. Si aciertas, premio; si fallas, bebes o te quitas una prenda.

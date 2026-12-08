@@ -41,7 +41,7 @@
     ['¿Quién empieza normalmente?', 'Según {A}, ¿quién empieza normalmente?', ['Yo', '{P}', 'A medias', 'Depende del día'], 'p'],
     ['¿Qué parte de tu cuerpo te gusta más?', '¿Qué parte de su cuerpo le gusta más a {A}?', ['Los ojos', 'La boca', 'El culo', 'Las manos'], 'p']
   ];
-  G.MODES.conoces = { tab: 'hot', banner: true, title: '¿Cuánto me conoces?', sub: 'Uno contesta en secreto y el otro adivina', theme: 'pareja', min: 2, hot: true, events: false,
+  G.MODES.conoces = { tab: 'hot', title: '¿Cuánto me conoces?', sub: 'Uno contesta en secreto y el otro adivina', theme: 'pareja', min: 2, hot: true, events: false,
     opts: [{ k: 'nivel', l: 'Preguntas', v: [['r', 'Románticas'], ['mix', 'De todo'], ['p', 'Picantes']], d: 'mix' }] };
 
   function pair() {
@@ -56,6 +56,7 @@
     });
   }
 
+  G.pickPair = pair;
   RUN.conoces = async function () {
     var two = await pair(); if (!two) return;
     var lv = G.cfg('conoces').nivel || 'mix', used = {}, pts = {}, round = 0, t0 = Date.now();

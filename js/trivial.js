@@ -59,7 +59,7 @@
   }
   G.wedgeSVG = wedgeSVG;
 
-  function boardSVG(N) {
+  function boardSVG(N, tex) {
     var step = 360 / RING, g = '';
     g += '<defs><radialGradient id="tvbg" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#2b2140"/><stop offset="1" stop-color="#120d1a"/></radialGradient>' +
       '<radialGradient id="tvsh" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
@@ -92,10 +92,10 @@
     /* centro */
     g += '<g class="tvn" data-id="h"><circle cx="500" cy="500" r="104" fill="#0d0a10"/>';
     for (var k = 0; k < 6; k++) g += '<path d="' + sector(40, 98, k * 60 - 30 + 1.5, k * 60 + 30 - 1.5) + '" fill="url(#tvc' + k + ')"/>';
-    g += '<circle cx="500" cy="500" r="38" fill="#16121b" stroke="rgba(255,255,255,.25)" stroke-width="2"/><text x="500" y="514" text-anchor="middle" font-size="40" font-weight="900" fill="#fff" class="tvg">G</text></g>';
+    g += '<circle cx="500" cy="500" r="38" fill="#16121b" stroke="rgba(255,255,255,.25)" stroke-width="2"/><text x="500" y="514" text-anchor="middle" font-size="40" font-weight="900" fill="#fff" font-family="Arial, Helvetica, sans-serif" class="tvg">G</text></g>';
     g += '<circle cx="500" cy="500" r="498" fill="url(#tvsh)" pointer-events="none" opacity=".35"/>';
-    g += '<g class="tvtg"></g><g class="tvtok"></g>';
-    return '<svg viewBox="0 0 1000 1000" class="tvb" aria-label="Tablero de Trivial">' + g + '</svg>';
+    if (!tex) g += '<g class="tvtg"></g><g class="tvtok"></g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"' + (tex ? ' width="2048" height="2048"' : ' class="tvb" aria-label="Tablero de Trivial"') + '>' + g + '</svg>';
   }
 
   var PIPS = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] };
@@ -110,14 +110,38 @@
       onFinish: function () { end(null); },
       onGear: function () { G.modeSettings('trivial', function () { meta = +(G.cfg('trivial').meta || 4); sh.sub('Gana quien consiga ' + meta + ' quesitos y acierte en el centro'); strip(); }); } });
     sh.stage.classList.add('col');
-    sh.stage.innerHTML = '<div class="tvwrap">' + boardSVG(N) + '</div><div class="tvpanel"><div class="tvturn"></div><div class="tvdie">' + dieSVG(5) + '</div></div><div class="tvstrip"></div>';
-    var svg = $('.tvb', sh.stage), tokG = $('.tvtok', svg), tgG = $('.tvtg', svg), turnEl = $('.tvturn', sh.stage), dieEl = $('.tvdie', sh.stage), stripEl = $('.tvstrip', sh.stage);
+    sh.stage.innerHTML = '<div class="tvwrap"></div><div class="tvpanel"><div class="tvturn"></div><div class="tvdie">' + dieSVG(5) + '</div></div><div class="tvstrip"></div>';
+    var wrapEl = $('.tvwrap', sh.stage), turnEl = $('.tvturn', sh.stage), dieEl = $('.tvdie', sh.stage), stripEl = $('.tvstrip', sh.stage);
+    var svg = null, tokG = null, tgG = null, b3 = null;
+    /* tablero en 3D (como la Oca); si el móvil no puede, en plano */
+    var ld = G.loader(wrapEl, 'Montando el tablero…');
+    try {
+      var G3D = await G.load3D();
+      if (!G3D.supported() || !G3D.createTrivialBoard) throw new Error('sin 3D');
+      var nodes = {}; Object.keys(N).forEach(function (k) { nodes[k] = N[k].xy; });
+      b3 = G3D.createTrivialBoard(wrapEl, { nodes: nodes, onHit: function (k) { SFX.clack && SFX.clack(k); } });
+      await b3.setSVG(boardSVG(N, true));
+      players.forEach(function (p) { b3.addPawn(p, pos[p.id]); });
+      wrapEl.classList.add('is3d'); $('.tvdie', sh.stage).style.display = 'none'; G.trivialBoard = b3; G.trivialNodes = N;
+      G.onLeave = function () { try { b3.dispose(); } catch (e) {} };
+    } catch (e) {
+      b3 = null;
+      wrapEl.insertAdjacentHTML('beforeend', boardSVG(N));
+      svg = $('.tvb', wrapEl); tokG = $('.tvtok', svg); tgG = $('.tvtg', svg);
+      svg.addEventListener('click', function (ev) {
+        if (state !== 'move') return;
+        var g = ev.target.closest('.tvh, .tvn'); if (!g) return;
+        if (opts && opts[g.dataset.id]) move(g.dataset.id);
+      });
+    }
+    ld.done();
     var state = 'roll', busy = false, opts = null;
 
     function strip() {
       stripEl.innerHTML = players.map(function (p) { return '<span class="tvp' + (p === A ? ' on' : '') + '">' + wedgeSVG(wedges[p.id], 26) + '<b>' + esc(p.name) + '</b><i>' + wedges[p.id].length + '/' + meta + '</i></span>'; }).join('');
     }
     function tokens() {
+      if (b3) { b3.setCurrent(A.id); return; }
       var at = {};
       players.forEach(function (p) { (at[pos[p.id]] = at[pos[p.id]] || []).push(p); });
       players.forEach(function (p) {
@@ -147,30 +171,29 @@
       if (busy || state !== 'roll') return;
       busy = true; ctrls(G.ic.dice + 'Tirando…', null, true);
       if (G.room) G.room.turn(null);
-      SFX.rattle && SFX.rattle();
       var n = 1;
-      for (var i = 0; i < 9; i++) { n = 1 + Math.floor(Math.random() * 6); dieEl.innerHTML = dieSVG(n); dieEl.firstChild.style.transform = 'rotate(' + (i * 37 % 90 - 45) + 'deg) scale(.92)'; await G.wait(55 + i * 12); }
-      dieEl.firstChild.style.transform = 'none';
-      SFX.clack && SFX.clack(1);
+      if (b3) { SFX.rattle && SFX.rattle(); n = +(await b3.roll(A.id)) || 1; }
+      else {
+        SFX.rattle && SFX.rattle();
+        for (var i = 0; i < 9; i++) { n = 1 + Math.floor(Math.random() * 6); dieEl.innerHTML = dieSVG(n); dieEl.firstChild.style.transform = 'rotate(' + (i * 37 % 90 - 45) + 'deg) scale(.92)'; await G.wait(55 + i * 12); }
+        dieEl.firstChild.style.transform = 'none';
+        SFX.clack && SFX.clack(1);
+      }
       var T = targets(N, pos[A.id], n), ids = Object.keys(T);
       busy = false;
       if (!ids.length) { turnUI('No hay casilla a ' + n + '. Pasa el turno.'); return next(); }
       state = 'move'; opts = T;
       turnEl.querySelector('small').textContent = 'Ha sacado un ' + n + ': toca la casilla brillante a la que vas.';
       ctrls('Elige casilla en el tablero', null, true);
-      tgG.innerHTML = ids.map(function (id) { var xy = N[id].xy; return '<circle class="tvh" data-id="' + id + '" cx="' + f1(xy[0]) + '" cy="' + f1(xy[1]) + '" r="34"/>'; }).join('');
+      if (b3) b3.setTargets(ids.map(function (id) { return { id: id, xy: N[id].xy }; }), function (id) { move(id); });
+      else tgG.innerHTML = ids.map(function (id) { var xy = N[id].xy; return '<circle class="tvh" data-id="' + id + '" cx="' + f1(xy[0]) + '" cy="' + f1(xy[1]) + '" r="34"/>'; }).join('');
       if (ids.length === 1) setTimeout(function () { move(ids[0]); }, 600);
     }
-    svg.addEventListener('click', function (e) {
-      if (state !== 'move') return;
-      var g = e.target.closest('.tvh, .tvn'); if (!g) return;
-      var id = g.dataset.id;
-      if (opts && opts[id]) move(id);
-    });
     async function move(id) {
       if (state !== 'move') return;
-      state = 'busy'; var path = opts[id]; tgG.innerHTML = '';
-      for (var i = 1; i < path.length; i++) { pos[A.id] = path[i]; tokens(); SFX.hop && SFX.hop(i); await G.wait(210); }
+      state = 'busy'; var path = opts[id];
+      if (b3) { b3.setTargets([]); b3.focus(A.id); for (var j = 1; j < path.length; j++) { pos[A.id] = path[j]; SFX.hop && SFX.hop(j); await b3.hop(A.id, path[j], 230); } setTimeout(function () { b3.overview(); }, 500); }
+      else { tgG.innerHTML = ''; for (var i = 1; i < path.length; i++) { pos[A.id] = path[i]; tokens(); SFX.hop && SFX.hop(i); await G.wait(210); } }
       land(N[id]);
     }
     function land(n) {
@@ -220,7 +243,7 @@
       G.finishNight({ mode: 'trivial', title: 'Trivial', players: players, awards: aw,
         winner: w ? { p: w, t: ['Gana el Trivial', 'Gana el Trivial', 'Gana el Trivial'], line: wedges[w.id].length + ' quesitos' + (best >= meta ? ' y la pregunta final' : '') } : null,
         nums: [[Object.keys(stats.ok).reduce(function (a, k) { return a + stats.ok[k]; }, 0), 'aciertos'], [Object.keys(stats.ko).reduce(function (a, k) { return a + stats.ko[k]; }, 0), 'fallos'], [players.reduce(function (a, p) { return a + wedges[p.id].length; }, 0), 'quesitos'], [Math.max(1, Math.round((Date.now() - t0) / 60000)) + ' min', 'jugando']]
-      }).then(function (v) { if (v === 'more' && w) { players.forEach(function (p) { pos[p.id] = 'h'; wedges[p.id] = []; }); G.toast('Partida nueva: todos al centro'); turnUI(); } });
+      }).then(function (v) { if (v === 'more' && w) { players.forEach(function (p) { pos[p.id] = 'h'; wedges[p.id] = []; if (b3) b3.place(p.id, 'h'); }); G.toast('Partida nueva: todos al centro'); turnUI(); } });
     }
     turnUI();
   };

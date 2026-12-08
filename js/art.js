@@ -231,6 +231,31 @@
         '<path d="M58 46a10 10 0 0 1 9-6" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".6" fill="none" transform="rotate(10 76 64)"/>' +
         '<circle cx="78" cy="30" r="15" fill="#fff"/><text x="78" y="37" text-anchor="middle" font-size="21" font-weight="900" fill="#c2185b" font-family="Arial, sans-serif">?</text>');
     },
+    cuerpo: function () {
+      var seg = '', cols = ['#ff2e63', '#a855f7', '#ff8a00', '#3d7bff', '#22c55e', '#ffc93c', '#ec4899', '#14b8a6'];
+      for (var i = 0; i < 8; i++) { var a0 = (i * 45 - 90) * Math.PI / 180, a1 = ((i + 1) * 45 - 90) * Math.PI / 180; seg += '<path d="M60 58L' + (60 + 44 * Math.cos(a0)).toFixed(1) + ' ' + (58 + 44 * Math.sin(a0)).toFixed(1) + 'A44 44 0 0 1 ' + (60 + 44 * Math.cos(a1)).toFixed(1) + ' ' + (58 + 44 * Math.sin(a1)).toFixed(1) + 'Z" fill="' + cols[i] + '" stroke="#16121b" stroke-width="2"/>'; }
+      return wrap('', shadow(60, 110, 40, 6) + '<circle cx="60" cy="58" r="48" fill="#16121b"/>' + seg + '<circle cx="60" cy="58" r="15" fill="#fff"/><path d="M60 68s-9-5.5-9-11a5 5 0 0 1 9-2.6 5 5 0 0 1 9 2.6c0 5.5-9 11-9 11Z" fill="#ff2e63"/><path d="M60 4l7 12H53Z" fill="#fff"/><rect x="54" y="102" width="12" height="8" rx="2" fill="#fff" opacity=".8"/>');
+    },
+    contrarreloj: function () {
+      return wrap(lg('cr', 0, 20, 0, 110, [[0, '#ff6b6b'], [1, '#b3122a']]),
+        shadow(60, 110, 38, 6) + '<rect x="52" y="8" width="16" height="10" rx="3" fill="#ffc93c"/><circle cx="60" cy="64" r="42" fill="url(#cr)"/><circle cx="60" cy="64" r="33" fill="#fff"/>' +
+        '<path d="M60 64V40M60 64l16 10" stroke="#16121b" stroke-width="6" stroke-linecap="round"/><circle cx="60" cy="64" r="5" fill="#16121b"/>' +
+        '<path d="M92 30c8 6 10 16 6 24-2-6-7-8-10-8 3-6 3-11 4-16Z" fill="#ffb703"/><path d="M97 38c3 3 4 8 1 12-1-3-3-4-5-4 2-3 3-5 4-8Z" fill="#fff3b0"/>');
+    },
+    vapareja: function () {
+      return wrap(lg('v1', 0, 10, 0, 80, [[0, '#60a5fa'], [1, '#2563eb']]) + lg('v2', 0, 40, 0, 110, [[0, '#ff6b9a'], [1, '#c2185b']]),
+        shadow(60, 110, 42, 6) + '<path d="M12 22a12 12 0 0 1 12-12h40a12 12 0 0 1 12 12v24a12 12 0 0 1-12 12H36l-14 12v-12h0a12 12 0 0 1-10-12Z" fill="url(#v1)"/>' +
+        '<text x="44" y="44" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Arial, sans-serif">V</text>' +
+        '<path d="M108 56a12 12 0 0 0-12-12H56a12 12 0 0 0-12 12v24a12 12 0 0 0 12 12h28l14 12V92a12 12 0 0 0 10-12Z" fill="url(#v2)"/>' +
+        '<text x="76" y="78" text-anchor="middle" font-size="26" font-weight="900" fill="#fff" font-family="Arial, sans-serif">A</text>');
+    },
+    auto: function () {
+      return wrap(lg('au', 0, 10, 0, 110, [[0, '#ffe08a'], [1, '#f59e0b']]),
+        shadow(60, 110, 42, 6) + '<circle cx="60" cy="58" r="44" fill="url(#au)"/><circle cx="60" cy="58" r="44" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="3"/>' +
+        '<path d="M38 46a24 24 0 0 1 40-8" stroke="#3b2300" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M80 26l2 16-15-4Z" fill="#3b2300"/>' +
+        '<path d="M82 70a24 24 0 0 1-40 8" stroke="#3b2300" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M40 90l-2-16 15 4Z" fill="#3b2300"/>' +
+        '<path d="M60 48l3.2 6.6 7.2 1-5.2 5 1.3 7.2L60 64.4l-6.5 3.4 1.3-7.2-5.2-5 7.2-1Z" fill="#fff"/>');
+    },
     dadopicante: function () {
       return wrap('', shadow(60, 106, 40, 6) + cube(60, 24, 32, ['#ff8fb1', '#ec4899', '#9d174d', '#ffffff'], [1, 3, 2], true) +
         '<path d="M98 16l2.4 6 6 2.4-6 2.4L98 33l-2.4-6-6-2.4 6-2.4z" fill="#ffd1e0"/><path d="M20 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".8"/>');
