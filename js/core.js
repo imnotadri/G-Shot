@@ -53,7 +53,7 @@
   var MAXSAVED = 40;
   var KEY = 'gshot.v3';
   function defaults() {
-    return { v: 3, players: [], drink: 'suave', drinkV: 2, sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { styles: ['chill', 'fiesta', 'salseo'], subs: ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'], ramp: true }, seen: {} };
+    return { v: 3, players: [], drink: 'suave', drinkV: 2, sound: true, adult: false, events: true, tab: 'fiesta', toys: [], cfg: {}, mix: { styles: ['fiesta', 'salseo'], subs: ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'], ramp: true }, seen: {} };
   }
   var S = (function () {
     var d = null;
@@ -68,6 +68,13 @@
     if (['suave', 'normal', 'fuerte'].indexOf(s.drink) < 0) s.drink = 'suave';
     /* tragos nuevos (1-2 · 3-4 · 5-6): todos empiezan en lo normal, 1-2 */
     if (!d || d.drinkV !== 2) { s.drinkV = 2; s.drink = 'suave'; }
+    /* estilos por defecto: fiesta y salseo (lo chill se marca a mano si se quiere) */
+    if (!d || d.stV !== 2) {
+      s.stV = 2;
+      var old3 = function (a) { return Array.isArray(a) && a.length === 3 && a.indexOf('chill') >= 0 && a.indexOf('fiesta') >= 0 && a.indexOf('salseo') >= 0; };
+      if (s.mix && old3(s.mix.styles)) s.mix.styles = ['fiesta', 'salseo'];
+      Object.keys(s.cfg || {}).forEach(function (k) { var c = s.cfg[k]; if (c && old3(c.styles)) c.styles = ['fiesta', 'salseo']; });
+    }
     if (['fiesta', 'mesa', 'hot'].indexOf(s.tab) < 0) s.tab = 'fiesta';
     s.players = (s.players || []).filter(function (p) { return p && p.name; }).slice(0, MAXSAVED).map(function (p) {
       return { id: p.id || uid(), name: String(p.name).slice(0, 16), color: p.color || COLORS[0], token: TOKENS[p.token] ? p.token : null, g: ['h', 'm', 'x'].indexOf(p.g) >= 0 ? p.g : null, likes: ['h', 'm', 't'].indexOf(p.likes) >= 0 ? p.likes : null, partner: p.partner || null, sub: !!p.sub, noAlc: !!p.noAlc, on: p.on !== false, seen: +p.seen || 0 };

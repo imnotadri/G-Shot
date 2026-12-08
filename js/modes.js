@@ -43,10 +43,14 @@
     bestia: function () { return GS.bestia.map(function (r) { return P(r, { heat: 4 }); }); },
     pareja: function () {
       var out = [];
-      [['romantico', 1], ['picante', 2], ['fuego', 3]].forEach(function (lv) {
-        GS.pareja[lv[0]].forEach(function (r) {
+      /* romántico → calentón (por encima de la ropa) → picante (manos, dedos y oral) → fuego (todo) */
+      var ORALDEDOS = /(dedo|chúp|chup|cóme|come el|coma el|paja|pajé|tócate|toca[ld]|lengua|cubana|vibrador|succionador|lubricante)/i, FOLLAR = /(f[oó]ll|polvo|postura|69|encima de)/i;
+      [['romantico', 1], ['calenton', 2], ['picante', 3], ['fuego', 4]].forEach(function (lv) {
+        (GS.pareja[lv[0]] || []).forEach(function (r) {
           var it = P(r);
-          it.level = lv[0]; it.heat = lv[1];
+          var L = lv[0];
+          if (L === 'fuego' && it.type !== 'Q' && ORALDEDOS.test(r) && !FOLLAR.test(r)) L = 'picante';
+          it.level = L; it.heat = { romantico: 1, calenton: 2, picante: 3, fuego: 4 }[L];
           it.cats = [{ Q: 'preguntas', J: 'juntos' }[it.type] || 'retos'];
           out.push(it);
         });
@@ -84,9 +88,9 @@
     pareja: { tab: 'hot', title: 'En pareja', sub: 'Para los dos solos', theme: 'pareja', min: 2, banner: true, hot: true, cats: GS.cats.pareja },
     sutil: { tab: 'hot', title: 'Sutil', sub: 'Tensión y caricias', theme: 'sutil', min: 2, hot: true, cats: GS.cats.sutil, heat: [1, 1] },
     guarreo: { tab: 'hot', title: 'Guarreo', sub: 'Besos, roces y prendas', theme: 'guarreo', min: 2, hot: true, cats: GS.cats.guarreo, heat: [1, 2] },
-    xxx: { tab: 'hot', title: 'XXX', sub: 'Preliminares y lo que venga', theme: 'xxx', min: 2, hot: true, cats: GS.cats.xxx, heat: [2, 3] },
+    xxx: { tab: 'hot', title: 'XXX', sub: 'Manos, oral y follar', theme: 'xxx', min: 2, hot: true, cats: GS.cats.xxx, heat: [2, 3] },
     bestia: { tab: 'hot', title: 'Bestia', sub: 'Sin frenos', theme: 'bestia', min: 2, hot: true, cats: GS.cats.bestia, heat: [3, 3] },
-    dadopicante: { tab: 'hot', wide: true, title: 'Dado picante', sub: 'Acción, zona y cómo', theme: 'hot', min: 2, hot: true, levels: [['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']], events: false }
+    dadopicante: { tab: 'hot', title: 'Dado picante', sub: 'Acción, zona y cómo', theme: 'hot', min: 2, hot: true, levels: [['sutil', 'Sutil'], ['guarreo', 'Guarreo'], ['xxx', 'XXX'], ['bestia', 'Bestia']], events: false }
   };
 
   /* categorías activas de un modo (las +18 apagadas por defecto) */
@@ -107,7 +111,7 @@
     todo: { n: 'De todo', d: 'Un poco de cada y va subiendo' },
     chill: { n: 'Chill', d: 'Tranqui, para empezar o con gente nueva' },
     fiesta: { n: 'Fiesta', d: 'Desfase, alcohol y locuras' },
-    salseo: { n: 'Salseo', d: 'Chisme, secretos y mierda, sin ser +18' },
+    salseo: { n: 'Salseo', d: 'Chisme, mierda y confesiones picantes' },
     x18: { n: '+18', d: 'Picante de verdad', hot: true },
     xxx: { n: 'XXX', d: 'Lo más fuerte, sin cortarse', hot: true }
   };
@@ -119,7 +123,7 @@
     var M = MODES[mode], cfg = G.cfg(mode);
     if (!M || !M.styles) return null;
     var list = Array.isArray(cfg.styles) ? cfg.styles.slice() : cfg.style && cfg.style !== 'todo' ? [cfg.style] : null;
-    if (!list) list = ['chill', 'fiesta', 'salseo'];
+    if (!list) list = ['fiesta', 'salseo'];
     list = list.filter(function (k, i) { return M.styles.indexOf(k) >= 0 && list.indexOf(k) === i && (!isHot(k) || S.adult); });
     if (!list.length) list = M.styles.filter(function (k) { return !isHot(k); });
     return sortSt(list);
@@ -519,10 +523,13 @@
 
   var RUN = G.RUN = {};
   /* según el estilo que toque: cartas +18 o normales (filtradas por chill, fiesta o salseo) */
+  var SALSEO_HOT = 0.45;
   function styled(id) {
     return function (A, ctx) {
       return withStyles(ctx, function (st, strict) {
         var hot = isHot(st);
+        /* en salseo también salen confesiones picantes (tríos, rollos, nudes…): se cuentan, no se hacen */
+        if (st === 'salseo' && Math.random() < SALSEO_HOT) { var cs = draw(id, A, Object.assign({}, ctx, { style: null, cats: null }), function (x) { return x.cats.indexOf('picante') >= 0; }); if (cs) return cs; }
         var c2 = Object.assign({}, ctx, { style: hot ? null : st, strict: strict });
         return draw(id, A, c2, function (x) { return hot ? x.cats.indexOf('picante') >= 0 : x.cats.indexOf('picante') < 0; });
       });
@@ -561,6 +568,7 @@
   function vrCard(k, A, ctx) {
     var meta = { verdad: k === 'v', label: k === 'v' ? 'Verdad' : 'Reto', theme: k === 'v' ? 'verdad' : 'reto' };
     var c = withStyles(ctx, function (st, strict) {
+      if (k === 'v' && st === 'salseo' && Math.random() < SALSEO_HOT) { var cs = draw('verdades18', A, Object.assign({}, ctx, { style: null, cats: null }), null, meta); if (cs) return cs; }
       if (isHot(st)) return draw(k === 'v' ? 'verdades18' : 'retos18', A, Object.assign({}, ctx, { style: null }), null, meta) || (strict ? null : draw(k === 'v' ? 'verdades' : 'retos', A, Object.assign({}, ctx, { style: null }), null, meta));
       return draw(k === 'v' ? 'verdades' : 'retos', A, Object.assign({}, ctx, { style: st, strict: strict }), null, meta);
     });
@@ -602,15 +610,17 @@
     var cfg = G.cfg('pareja');
     var lv = await G.modal({
       icon: G.ic.heart, title: '¿Cómo empezamos?', html: '<p>' + G.pill(couple[0]) + ' y ' + G.pill(couple[1]) + ', elegid el nivel.</p>',
-      buttons: [{ label: 'Subiendo poco a poco', value: 'ramp', cls: 'pri' }, { label: 'Romántico', value: 'romantico' }, { label: 'Picante', value: 'picante' }, { label: 'Fuego', value: 'fuego' }], dismiss: null
+      buttons: [{ label: 'Subiendo poco a poco', value: 'ramp', cls: 'pri' }, { label: 'Romántico', value: 'romantico' }, { label: 'Calentón · por encima de la ropa', value: 'calenton' }, { label: 'Picante · manos, dedos y oral', value: 'picante' }, { label: 'Fuego · todo, también follar', value: 'fuego' }], dismiss: null
     });
     if (!lv) return;
     cfg.level = lv; G.save();
     if (!(await G.hotIntro('pareja', { players: couple, pairOnly: true, title: 'Lo que tenéis a mano' }))) return;
     var count = 0;
-    var ORDER = ['romantico', 'picante', 'fuego'];
-    function curLevel() { if (cfg.level !== 'ramp') return cfg.level; return count < 16 ? 'romantico' : count < 38 ? 'picante' : 'fuego'; }
-    var NAMES = { romantico: 'Romántico', picante: 'Picante', fuego: 'Fuego' };
+    var ORDER = ['romantico', 'calenton', 'picante', 'fuego'];
+    /* subiendo: va muy poco a poco */
+    function curLevel() { if (cfg.level !== 'ramp') return ORDER.indexOf(cfg.level) >= 0 ? cfg.level : 'romantico'; return count < 12 ? 'romantico' : count < 30 ? 'calenton' : count < 50 ? 'picante' : 'fuego'; }
+    var NAMES = { romantico: 'Romántico', calenton: 'Calentón', picante: 'Picante', fuego: 'Fuego' };
+    var lastL = curLevel();
     var ctx = { mode: 'pareja', players: couple.slice(), memo: {}, pairOnly: true, theme: 'pareja' };
     var turns = Turns(ctx.players);
     var game = G.deckGame({
@@ -618,6 +628,7 @@
       next: function () {
         count++;
         var A = turns.next(), L = curLevel();
+        if (L !== lastL) { lastL = L; G.toast('Sube el nivel: ' + NAMES[L]); }
         ctx.cats = catsOn('pareja');
         var c = draw('pareja', A, ctx, function (x) { return x.level === L; }, { src: NAMES[L] })
           || draw('pareja', A, ctx, function (x) { return ORDER.indexOf(x.level) <= ORDER.indexOf(L); }, { src: NAMES[L] })
@@ -682,9 +693,9 @@
   function clOk(m, n, styles) { return !(m.min && n < m.min) && styles.some(function (st) { return clFits(m, st); }); }
   function mixState() {
     var mx = S.mix || (S.mix = {});
-    if (!Array.isArray(mx.styles) || !mx.styles.length) mx.styles = ['chill', 'fiesta', 'salseo'];
+    if (!Array.isArray(mx.styles) || !mx.styles.length) mx.styles = ['fiesta', 'salseo'];
     mx.styles = mx.styles.filter(function (st) { return CL_STY.indexOf(st) >= 0; });
-    if (!mx.styles.length) mx.styles = ['chill', 'fiesta', 'salseo'];
+    if (!mx.styles.length) mx.styles = ['fiesta', 'salseo'];
     if (!Array.isArray(mx.subs) || !mx.subs.length) mx.subs = CL_DEF.slice();
     mx.subs = mx.subs.filter(function (id) { return !!clById(id); });
     if (mx.ramp == null) mx.ramp = true;
@@ -694,7 +705,7 @@
     var mx = mixState(), n = G.act().length;
     var sty = mx.styles.slice(), sel = mx.subs.slice();
     if (!S.adult) sty = sty.filter(function (st) { return st !== 'x18'; });
-    if (!sty.length) sty = ['chill', 'fiesta', 'salseo'];
+    if (!sty.length) sty = ['fiesta', 'salseo'];
     function draw0() {
       var hot = sty.indexOf('x18') >= 0;
       var html = '<h2 class="stitle">' + G.ic.spark + 'G-SHOT clásico</h2><p class="shint">Elige el estilo y qué cartas salen. Se van mezclando solas.</p>' +
@@ -756,6 +767,11 @@
         if (m.hotOnly) return draw(m.hotOnly, A, hc, null, meta);
         if (typeof m.hot18 === 'string') return draw(m.hot18, A, hc, null, meta);
         return draw(m.src[0][0], A, hc, function (x) { return x.cats.indexOf('picante') >= 0; }, meta);
+      }
+      if (st === 'salseo' && m.hot18 && m.id !== 'reto' && Math.random() < SALSEO_HOT) {
+        var sc = Object.assign({}, ctx, { style: null, cats: null });
+        var cs = typeof m.hot18 === 'string' ? draw(m.hot18, A, sc, null, meta) : draw(m.src[0][0], A, sc, function (x) { return x.cats.indexOf('picante') >= 0; }, meta);
+        if (cs) return cs;
       }
       var c2 = Object.assign({}, ctx, { style: m.noVibe ? null : st, cats: null, strict: !!strict && !m.noVibe });
       var srcs = shuffle(m.src.slice());

@@ -71,9 +71,15 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 ## Sonido
 - Sin sonidos al tocar botones: solo suenan las bombas, los dados, las fichas, los disparos, las ruletas, los eventos, el confeti y los premios. Funciona aunque el móvil esté en silencio.
 
+## Novedades 3.8
+
+- **En pareja con cuatro niveles:** Romántico, Calentón (roces y tocamientos por encima de la ropa), Picante (manos, dedos y oral) y Fuego (todo, también follar). «Subiendo poco a poco» pasa de uno a otro muy despacio y avisa al cambiar. El modo Calentón aparte desaparece: ahora es un nivel de En pareja.
+- **XXX y Bestia** traen también cartas de follar, posturas y oral.
+- **Salseo de adultos:** el estilo Salseo de los juegos de fiesta mezcla confesiones picantes (¿has hecho un trío?, rollos, follamigos, nudes, cuernos…) que se cuentan, no se hacen.
+- **Fuera lo infantil:** quitadas las cartas de colegio (trabalenguas, abecedario, hablar como un robot, chistes malos…).
+
 ## Novedades 3.7
 
-- **Calentón** (pareja, +18): besos, roces y tocamientos por encima de la ropa, en tres niveles (Calentando, Roces y A punto) que suben muy poco a poco (cada 6, 10 o 15 cartas).
 - **Tragos:** Normal 1-2, Medio 3-4 y Fuerte 5-6.
 - **El +18 solo vive en su pestaña:** G-SHOT clásico y el resto de juegos de fiesta y mesa van de chill, fiesta y salseo (chisme, secretos y mierda, sin ser +18).
 - **Suben más despacio:** «Ir subiendo» cambia de estilo cada 12 cartas, En pareja tarda más en pasar a picante y a fuego, y el Reto contrarreloj sube cada 5 retos por defecto.

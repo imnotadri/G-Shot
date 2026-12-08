@@ -187,67 +187,6 @@
     choose();
   };
 
-  /* ═════════════ CALENTÓN ═════════════
-     Para la pareja, antes de lo bueno: besos, roces y tocamientos por encima de la ropa, subiendo muy poco a poco. */
-  MODES.calenton = { tab: 'hot', wide: true, title: 'Calentón', sub: 'Roces y guarreo por encima de la ropa', theme: 'guarreo', min: 2, hot: true, events: false,
-    opts: [{ k: 'ritmo', l: 'Sube de nivel cada', s: 'Cuantas más cartas, más despacio se calienta', v: [['6', '6 cartas'], ['10', '10 cartas'], ['15', '15 cartas']], d: '10' }] };
-  var CAL = {
-    1: ['{A}, besa a {P} despacio en los labios durante 20 segundos sin usar las manos.', '{A}, pégate a {P} y acaríciale el pelo mientras le miras a los ojos 30 segundos.', '{A}, recorre con la punta de los dedos el brazo de {P}, del hombro a la mano, tres veces.',
-      '{A}, dale a {P} besitos por toda la cara: frente, mejillas, nariz… y al final la boca.', '{A}, abraza a {P} por detrás y bésale el cuello 15 segundos.', '{A}, susúrrale a {P} al oído qué es lo que más te pone de su cuerpo.',
-      '{A}, muérdele suavecito el labio a {P}.', '{A}, masajea los hombros de {P} 40 segundos, despacio.', '{A}, siéntate en las piernas de {P} hasta la próxima carta.',
-      '{A}, bésale la mano a {P} y ve subiendo a besos por el brazo hasta el cuello.', '{A}, mira a {P} a los ojos 20 segundos sin reíros. Quien se ría, bebe.', '{A}, pasa la nariz por el cuello de {P} muy despacio, respirando cerca.',
-      '{A}, acaricia la espalda de {P} por encima de la ropa 30 segundos.', '{A}, dale a {P} un beso de película, de los largos.', '{A}, dile a {P} qué fue lo primero que te gustó de su cuerpo.',
-      '{A}, coge la cara de {P} con las dos manos y bésale como si hiciera un mes que no os veis.', '{A}, bailad pegados 30 segundos, con tus manos en la cintura de {P}.', '{A}, besa a {P} detrás de la oreja y quédate ahí 10 segundos.',
-      '{A}, acaríciale la nuca a {P} mientras le besas 20 segundos.', '{A}, dale a {P} un beso en cada sitio donde tenga cosquillas.', '{A}, coge las manos de {P} y ponlas en tu cintura. Besaos 20 segundos sin moveros de ahí.',
-      '{A}, cuéntale a {P} al oído un recuerdo vuestro que te ponga.', '{A}, juega con los dedos de {P} y bésale cada uno.', '{A}, túmbate con la cabeza en las piernas de {P} y deja que te acaricie la cara 30 segundos.'],
-    2: ['{A}, acaricia los muslos de {P} por encima de la ropa durante 30 segundos.', '{A}, siéntate a horcajadas encima de {P} y besaos 30 segundos.', '{A}, recorre el cuerpo de {P} con las manos por encima de la ropa, de los hombros a las caderas, muy despacio.',
-      '{A}, agarra a {P} de la cintura, pégale a ti y bésale el cuello.', '{A}, mete las manos por debajo de la camiseta de {P}, solo por la espalda, 20 segundos.', '{A}, apriétale el culo a {P} mientras le besas.',
-      '{A}, ponte detrás de {P} y acaríciale la barriga y las caderas por encima de la ropa.', '{A}, besa a {P} por encima de la ropa: hombro, pecho y barriga.', '{A}, pégate a {P} y moveos lento como si bailarais, 30 segundos.',
-      '{A}, acaricia la parte de dentro de los muslos de {P} por encima del pantalón, sin llegar más arriba. 20 segundos.', '{A}, túmbate y deja que {P} se ponga encima un minuto: solo besos y roces con ropa.', '{A}, pon la mano de {P} sobre tu pecho y besaos 20 segundos.',
-      '{A}, muerde suave el cuello de {P} y luego sopla.', '{A}, agarra a {P} del pelo con suavidad y bésale con ganas.', '{A}, acaricia el pecho de {P} por encima de la ropa 20 segundos.',
-      '{A}, dile a {P} al oído lo que le harías ahora si nadie os interrumpiera, sin tocarle.', '{A}, cierra los ojos y deja que {P} te acaricie donde quiera por encima de la ropa 30 segundos.', '{A}, lleva a {P} contra la pared con cuidado y bésale.',
-      '{A}, quítale a {P} una prenda que no sea ropa interior.', '{A}, siéntate entre las piernas de {P}, de espaldas, y deja que te acaricie el cuerpo por encima de la ropa.', '{A}, besa a {P} mientras le desabrochas un botón… y solo uno.',
-      '{A}, pasa la lengua por los labios de {P} sin llegar a besarle. Que aguante 10 segundos.', '{A}, acaríciale a {P} la tripa por debajo de la camiseta 20 segundos.', '{A}, ponte encima de {P} sin dejar caer el peso y bésale el cuello hasta que pida más.'],
-    3: ['{A}, quítale la camiseta a {P} muy despacio, besando lo que vayas destapando.', '{A}, acaricia a {P} por encima de la ropa interior 20 segundos.', '{A}, besa el pecho y la barriga de {P}, bajando despacio hasta la cintura del pantalón. Ahí paras.',
-      '{A}, encima de {P}, moveos como si no llevarais ropa durante 30 segundos.', '{A}, desabrocha el pantalón de {P} con una mano mientras le besas.', '{A}, quédate en ropa interior y deja que {P} te mire 15 segundos.',
-      '{A}, frota a {P} por encima del pantalón donde más le guste, 20 segundos.', '{A}, besa el interior de los muslos de {P} por encima de la ropa.', '{A}, contra la pared, acaricia a {P} por todo el cuerpo por debajo de la ropa (la ropa interior no se toca).',
-      '{A}, dile a {P} con detalle lo primero que vas a hacerle cuando acabéis de jugar.', '{A}, quítate una prenda de forma sexy para {P}.', '{A}, tumba a {P} y recorre su cuerpo a besos, del cuello al ombligo.',
-      '{A}, deja que {P} te toque donde quiera por encima de la ropa interior 20 segundos, sin moverte.', '{A}, provoca a {P} un minuto sin besarle en la boca. Si {P} te besa antes, bebe.', '{A}, muerde a {P} por encima de la ropa donde te dé la gana.',
-      '{A}, siéntate encima de {P} en ropa interior y besaos 30 segundos.', '{A}, quítale los pantalones a {P}.', '{A}, acaricia la espalda desnuda de {P} con las uñas, despacio.',
-      '{A}, juega con el borde de la ropa interior de {P} con los dedos, sin quitarla. 20 segundos.', '{A}, restriégate contra {P} hasta que uno de los dos diga basta.', '{A}, besa a {P} por encima de la ropa interior… y para justo ahí.',
-      '{A}, con los ojos de {P} tapados, elige tú dónde besarle tres veces.', '{A}, coge la mano de {P} y guíala por tu cuerpo por encima de la ropa interior.', '{A}, la última antes de lo bueno: decid a la vez si seguís jugando o lo dejáis para la cama.']
-  };
-  var CALN = ['Calentando', 'Roces', 'A punto'];
-  RUN.calenton = async function () {
-    var two = await G.pickPair(); if (!two) return;
-    var every = +(G.cfg('calenton').ritmo || 10), round = 0, used = {}, t0 = Date.now();
-    var sh = pairShell('calenton', two, { theme: 'guarreo', onFinish: function () { simpleEnd('calenton', two, t0, round); }, onGear: function () { G.modeSettings('calenton', function () { every = +(G.cfg('calenton').ritmo || 10); bar(); }); } });
-    sh.stage.classList.add('col');
-    sh.stage.innerHTML = '<div class="crlv"></div><div class="cardslot"></div>';
-    var slot = $('.cardslot', sh.stage);
-    function level() { return Math.min(3, 1 + Math.floor(round / every)); }
-    function bar() { var l = level(); $('.crlv', sh.stage).innerHTML = '<span>Nivel</span>' + [1, 2, 3].map(function (k) { return '<i class="' + (k <= l ? 'on' : '') + '"></i>'; }).join('') + '<b>' + CALN[l - 1] + '</b><em>' + Math.min(round % every + 1, every) + ' de ' + every + '</em>'; }
-    function next() {
-      var l = level(), A = two[round % 2], P = two[(round + 1) % 2];
-      var list = CAL[l].filter(function (t) { return !used[t]; });
-      if (!list.length) { CAL[l].forEach(function (t) { delete used[t]; }); list = CAL[l]; }
-      var t = pick(list); used[t] = 1;
-      var m = /(\d+) segundos/.exec(t), secs = m ? +m[1] : (/un minuto/.test(t) ? 60 : 0);
-      bar();
-      var c = { kind: 'text', theme: l === 3 ? 'xxx' : l === 2 ? 'guarreo' : 'pareja', label: CALN[l - 1], icon: l === 1 ? 'J' : 'V', A: A, who: A, timer: secs || null,
-        html: G.render(t, { A: A, P: P }), foot: G.render(l === 3 ? '¿Te rajas? Prenda fuera o {S2}.' : '¿No lo haces? Bebe {S2}.', { A: A }) };
-      c.track = true;
-      put(slot, c);
-      if (G.night) G.night.seen(c);
-      ctrls(sh, [{ cls: 'pri wide', html: 'Le toca a ' + esc(P.name) + G.ic.next, go: function () {
-        round++;
-        if (round % every === 0 && level() > (round - 1 >= 0 ? Math.min(3, 1 + Math.floor((round - 1) / every)) : 1)) { G.toast('¡Sube el nivel: ' + CALN[level() - 1] + '!'); SFX.event && SFX.event(); }
-        next();
-      } }]);
-    }
-    next();
-  };
-
   /* ═════════════ FIESTA AUTOMÁTICA ═════════════
      Va cambiando de juego sola: unas cartas de cada cosa y, entre medias, el cartel de lo que viene. */
   var SEGS = [

@@ -82,14 +82,14 @@
       tips: ['Cuanto más avanza la ronda, más probable es que toque.']
     },
     pareja: {
-      p: 'Para dos: vuestra pareja o dos personas que se gustan.',
-      steps: ['Elegid quiénes jugáis y si empezar romántico, picante, fuego o ir subiendo.', 'Las cartas se escriben para quién es quién y solo con lo que tengáis a mano.', 'Todo se puede pasar bebiendo.'],
-      tips: []
+      p: 'Para dos: vuestra pareja o dos personas que se gustan. Cuatro niveles y, si queréis, va subiendo solo muy poco a poco.',
+      steps: ['Romántico: miradas, besos y preguntas bonitas.', 'Calentón: roces y tocamientos por encima de la ropa.', 'Picante: manos, dedos y oral.', 'Fuego: todo, también follar.'],
+      tips: ['Con «Subiendo poco a poco» pasáis de un nivel a otro tras unas cuantas cartas y os avisa al cambiar.', 'Solo salen cosas con lo que tengáis a mano, y todo se puede pasar bebiendo.']
     },
     sutil: { p: 'Tensión, miradas y caricias entre quienes sois compatibles.', hot: true },
     guarreo: { p: 'Besos, roces y prendas entre quienes sois compatibles.', hot: true },
-    xxx: { p: 'Preliminares y lo que venga, entre quienes sois compatibles.', hot: true },
-    bestia: { p: 'Sin frenos. Solo si estáis todos a tope.', hot: true },
+    xxx: { p: 'Prendas, manos, oral y también follar, entre quienes sois compatibles.', hot: true },
+    bestia: { p: 'Sin frenos: de todo, también follar, posturas y dominación (solo a quien le va). Solo si estáis todos a tope.', hot: true },
     dadopicante: {
       p: 'Acción, zona y cómo: lo dicen los dados.',
       steps: ['Tira los dados: sale una acción y una zona (y en los niveles altos, cómo).', 'Se hace con la pareja o con alguien compatible, con cronómetro.', 'Si no os apetece, bebes.'],
@@ -110,11 +110,6 @@
     p: 'La copa del rey: las cartas rodean la copa y cada número tiene su norma. Quien saque el cuarto rey se bebe la copa.',
     steps: ['Por turnos, toca «Robar carta»: sale una de las que rodean la copa.', 'Cada carta tiene su norma (las tienes aquí abajo) y se cumple en el momento.', 'Los tres primeros reyes echan un chorrito en la copa del rey.', 'Quien saque el cuarto rey, se bebe la copa. Y se acaba la partida.'],
     tips: ['Las normas se cumplen en el momento: nada de normas que duran toda la partida.', 'Si quien saca el cuarto rey no bebe alcohol, elige quién se bebe la copa.']
-  };
-  HELP.calenton = {
-    p: 'Para la pareja, antes de lo bueno: besos, roces y tocamientos por encima de la ropa. Empieza suave y va subiendo muy poco a poco.',
-    steps: ['Elegid quiénes jugáis.', 'Por turnos, cada carta es para uno: lo cumple con el otro. Si lleva tiempo, toca el reloj.', 'Hay tres niveles: Calentando, Roces y A punto. Se sube cada 10 cartas (se cambia en la rueda).', 'Si alguien se raja, bebe (o en el último nivel, prenda fuera).'],
-    tips: ['Todo por encima de la ropa hasta el final: la gracia es aguantar.']
   };
   HELP.conoces = {
     p: 'Para parejas: uno contesta en secreto sobre sí mismo y el otro tiene que adivinar qué ha contestado. Se pasa el móvil y se van turnando.',
@@ -162,8 +157,7 @@
     ruleta: ['Ruleta', 'Ha caído en «Reparte 3»: [Hugo] reparte 3 tragos como quiera.', ''],
     dados: ['Dados', 'Blanco: 4 · Rojo: «Reparte». [Leo] reparte 4 tragos.', ''],
     rusa: ['¡Pimba!', 'Le ha tocado la bala a [Nerea]: bebe 3 tragos.', 'Se recarga y sigue la ronda'],
-    pareja: ['Picante', '[Hugo], dale a [Vega] un beso donde más le guste.', 'O bebe 3 tragos'],
-    calenton: ['Roces', '[Leo], acaricia los muslos de [Vega] por encima de la ropa durante 30 segundos.', 'Si no, bebe 2 tragos'],
+    pareja: ['Calentón', '[Hugo], acaricia los muslos de [Vega] por encima de la ropa durante 30 segundos.', 'O bebe 2 tragos'],
     conoces: ['Pregunta', '¿Qué pediría [Irene] en un restaurante italiano? Pizza · Pasta · Risotto · Ensalada', '[Dani] adivina lo que ha contestado'],
     cuerpo: ['Ruleta del cuerpo', '[Leo]: besa el cuello de [Nerea] durante 15 segundos.', 'Si te rajas, bebe o quítate una prenda'],
     vapareja: ['Atrevimiento', '[Vega], dale a [Hugo] un masaje de hombros de un minuto.', 'Si no, bebe 2 tragos'],
@@ -238,10 +232,11 @@
       ['Sonido y música', 'de fondo, suave y bajita, si os apetece.'],
       ['En cada juego', 'la rueda cambia el estilo, quita categorías o apaga los eventos.']] },
     { a: 'pareja', t: '+18', d: 'Solo en su pestaña', c: '#e11d48', b: [
-      ['Aparte', 'lo +18 solo sale en su pestaña; el resto es chisme y fiesta.'],
+      ['Aparte', 'lo que se hace +18 solo sale en su pestaña. En el resto, el estilo Salseo trae confesiones picantes (tríos, rollos, nudes…), pero solo se cuentan.'],
       ['Confirmad', 'que todos sois mayores de edad para abrirla.'],
       ['Entre dos', 'que se gustan. Quien tiene pareja, solo con su pareja.'],
-      ['Sube despacio', 'empieza suave y va calentando poco a poco.']] },
+      ['En pareja', 'cuatro niveles: romántico, calentón (por encima de la ropa), picante (manos, dedos y oral) y fuego (todo).'],
+      ['XXX y Bestia', 'de todo, también follar. Sube despacio y empieza suave.']] },
     { a: 'g_instalar', t: 'Instalarla', d: 'En la pantalla de inicio', c: '#14b8a6', b: [
       ['Safari', '→ Compartir → «Añadir a pantalla de inicio».'],
       ['Sin conexión', 'funciona igual y se actualiza sola.'],
@@ -251,7 +246,7 @@
       ['Agua', 'entre ronda y ronda.'],
       ['Nadie conduce', 'después. Nunca.']] }
   ];
-  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa', 'pareja', 'calenton', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
+  var GAMES = ['mezcla', 'auto', 'encaso', 'previa', 'yonunca', 'verdad', 'probable', 'salseo', 'prefieres', 'trivial', 'cultura', 'bomba', 'impostor', 'oca', 'botella', 'ruleta', 'dados', 'kingscup', 'rusa', 'pareja', 'sutil', 'guarreo', 'xxx', 'bestia', 'dadopicante', 'conoces', 'cuerpo', 'contrarreloj', 'vapareja'];
   G.guide = function () {
     var html = '<h2 class="stitle">' + G.ic.help + 'Cómo se juega</h2>' +
       '<button type="button" class="gtile gall" data-i="rules"><span class="gta">' + GA.get('dados') + '</span><span class="gtt"><b>Reglas de cada juego</b><small>Con dibujo, pasos y una carta de ejemplo</small></span>' + G.ic.next + '</button>' +
@@ -290,9 +285,9 @@
 
   /* estilos explicados con cartas de verdad de cada uno */
   var LVTXT = {
-    chill: 'Para empezar o con gente que no conocéis tanto. Preguntas y retos tranquilos.',
+    chill: 'Para empezar o con gente que no conocéis tanto: preguntas y retos de adulto, pero sin pasarse.',
     fiesta: 'Previa con ganas: más tragos, retos con movimiento y algo de desfase.',
-    salseo: 'Chisme, secretos, exes y confesiones. Sin ser +18, pero con mucha chicha.',
+    salseo: 'Chisme, secretos, exes, cuernos y confesiones picantes: tríos, rollos, nudes… Se cuentan, no se hacen.',
     x18: 'Picante de verdad: ligues, sexo y contacto. Solo si todos sois +18 y os apetece.',
     xxx: 'Lo más fuerte. Nunca se activa solo: solo si lo marcas tú.'
   };

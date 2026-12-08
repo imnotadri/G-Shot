@@ -446,3 +446,191 @@ if (GS.pareja) {
     "{A}, elige dónde besar a {P} durante 30 segundos.", "J| Los dos en ropa interior hasta la próxima carta."
   );
 }
+
+/* ─────────── FUERA LO INFANTIL ───────────
+   Cartas de colegio (trabalenguas, abecedario, hablar como un robot…) que no pegan en una previa de adultos */
+(function () {
+  var NIÑOS = /abecedario|trabalenguas|tabla del|como un robot|como un pirata|de mimo|pata coja|calcet[ií]n en la oreja|imita a un animal|cara de enfado|dent[ií]frico|frutas en|hasta 10 en tres idiomas|chiste malo|Pasapalabra|poema de cuatro|reverencia|rabieta|tu profe|compañeros de primaria|como una estatua|dibuja a|te peine|dibuje algo en la mano|pasarela|del revés hasta|sin cerrar la boca|ponle un mote|tres emojis|reseña de esta fiesta|telediario|canción de diez segundos|tararea|declaración de amor como en una telenovela|dormido en el cine|comido algo del suelo|peli de dibujos|con mi mascota|mi nombre en Google|en pijama|encerrado o encerrada en un baño|saludado a alguien que no|se coma algo del suelo|adopte diez gatos|con el GPS|se presente a Pasapalabra|vídeo de perritos|apocalipsis zombi|se olvide de su propio cumpleaños|se pierda en su propia ciudad|abrazo de oso|caras raras mientras|di 5 cosas que harías con un millón|di tres cosas buenas de ti|di 10 frutas|cuenta hasta 10|cara de enfado|habla susurrando|hazle a \{B\} tres preguntas|entrevista de trabajo a \{B\}/i;
+  function limpia(arr) { if (!arr) return; for (var i = arr.length - 1; i >= 0; i--) { var t = Array.isArray(arr[i]) ? arr[i].join(' ') : arr[i]; if (/^!c|^\s*!c|!c\s/.test(t) || !/^!/.test(t)) { if (NIÑOS.test(t)) arr.splice(i, 1); } else if (NIÑOS.test(t)) arr.splice(i, 1); } }
+  [GS.yoNunca, GS.verdades && GS.verdades.suave, GS.retos && GS.retos.suave, GS.probable, GS.salseo, GS.previa, GS.anecdotas].forEach(limpia);
+  if (GS.encaso) limpia(GS.encaso.acciones);
+})();
+
+/* ─────────── SALSEO DE VERDAD ───────────
+   Confesiones de adulto (sin tocar a nadie): lo que se cuenta en una buena previa */
+GS.yoNunca.push(
+  "!s Yo nunca he tenido un follamigo o una follamiga.", "!s Yo nunca me he liado con alguien cuyo nombre no recuerdo.", "!s Yo nunca he hecho un trío.",
+  "!s Yo nunca he tenido algo con alguien mucho mayor que yo.", "!s Yo nunca me he acostado con alguien en la primera cita.", "!s Yo nunca he mandado una foto que no debería haber mandado.",
+  "!s Yo nunca he tenido sexo con un ex después de dejarlo.", "!s Yo nunca he fingido estar más borracho o borracha para liarme con alguien.", "!s Yo nunca me he liado con alguien del trabajo.",
+  "!s Yo nunca he tenido una relación abierta.", "!s Yo nunca he hecho algo en un baño de discoteca.", "!s Yo nunca he usado Tinder estando con pareja.",
+  "!s Yo nunca he soñado algo guarro con alguien de esta mesa.", "!s Yo nunca he tenido un rollo en vacaciones que nadie sabe.", "!s Yo nunca he dicho el nombre equivocado en un momento íntimo.",
+  "!s Yo nunca me he enrollado con dos personas del mismo grupo de amigos.", "!s Yo nunca he pillado a alguien liándose en una fiesta.", "!s Yo nunca he tenido algo con el hermano o la hermana de un amigo.",
+  "!s Yo nunca he visto porno con otra persona.", "!s Yo nunca he hecho sexting con alguien que no era mi pareja.", "!s Yo nunca he tenido un crush con la pareja de un amigo.",
+  "!s Yo nunca he dejado a alguien por otra persona.", "!s Yo nunca he vuelto a casa con la ropa de la noche anterior.", "!s Yo nunca he sido «el otro» o «la otra».",
+  "!s Yo nunca he mentido sobre con cuánta gente he estado.", "!s Yo nunca he ligado por Instagram.", "!s Yo nunca me he liado con alguien solo por despecho."
+);
+GS.verdades.suave.push(
+  "!s {A}, ¿has hecho alguna vez un trío? ¿Lo repetirías?", "!s {A}, ¿con cuánta gente te has liado este año?", "!s {A}, ¿cuál es el sitio más raro donde te has liado con alguien?",
+  "!s {A}, ¿alguna vez has tenido algo con dos personas a la vez sin que lo supieran?", "!s {A}, ¿quién ha sido tu peor rollo y por qué?", "!s {A}, ¿has tenido algo con alguien de esta mesa? Sí o no.",
+  "!s {A}, ¿cuál es tu tipo y quién de aquí se acerca más?", "!s {A}, ¿qué es lo que nunca harías con un ex… y has hecho?", "!s {A}, ¿alguna vez te has liado con alguien y al día siguiente has hecho como si nada?",
+  "!s {A}, ¿cuál es tu récord de liarte con gente en una noche?", "!s {A}, ¿qué foto tuya no debería ver nadie de esta mesa?", "!s {A}, ¿te has arrepentido alguna vez de un rollo? ¿De cuál?",
+  "!s {A}, ¿has tenido algún follamigo? ¿Cómo acabó?", "!s {A}, ¿cuál fue tu primera vez y cómo fue? Sin detalles si no quieres.", "!s {A}, ¿has tenido una cita a ciegas? ¿Qué tal salió?",
+  "!s {A}, ¿alguna vez has ligado con alguien solo para conseguir algo?", "!s {A}, ¿con quién famoso te irías sin pensarlo?", "!s {A}, ¿has puesto los cuernos o te los han puesto? Elige una y cuenta.",
+  "!s {A}, ¿cuál es la locura más grande que has hecho por un ligue?", "!s {A}, ¿qué es lo más atrevido que has hecho en público?"
+);
+GS.probable.push(
+  "!s haya hecho un trío", "!s tenga un follamigo ahora mismo", "!s se haya liado con alguien del trabajo", "!s tenga fotos que no puede enseñar",
+  "!s se líe esta noche con alguien que acaba de conocer", "!s haya sido la otra persona en una relación", "!s haya tenido un rollo en un viaje de estudios",
+  "!s se haya liado con dos personas de esta mesa", "!s tenga Tinder instalado ahora mismo", "!s haya ligado en un funeral, una boda o un bautizo",
+  "!s haya vuelto con alguien solo por la noche", "!s tenga la lista de ligues más larga", "!s haya tenido algo con el hermano o la hermana de alguien",
+  "!s mande un mensaje subido de tono esta noche", "!s acabe liándose con un ex esta semana", "!s tenga una doble vida amorosa"
+);
+GS.prefieres.push(
+  ["Que tu pareja lea tu chat con tu mejor amigo", "Que tu madre lea tu chat con tu pareja", "s"], ["Un rollo increíble que nadie sepa", "Uno normalito que sepa todo el mundo", "s"],
+  ["Liarte con tu crush delante de tu ex", "Que tu ex se líe con alguien delante de ti", "s"], ["Saber con cuánta gente ha estado tu pareja", "No saberlo nunca", "s"],
+  ["Volver a tu primera vez", "Olvidar tu peor rollo", "s"], ["Tener un follamigo", "Tener pareja", "s"],
+  ["Que publiquen tu historial de Tinder", "Que publiquen tus búsquedas de Google", "s"], ["Liarte con el mejor amigo de tu ex", "Con la ex de tu mejor amigo", "s"]
+);
+GS.retos.suave.push(
+  "!s {A}, manda un «¿qué haces?» a la última persona con la que ligaste. O bebe {S2}.", "!s {A}, deja que la mesa elija una foto de tu galería y la vea todo el mundo.",
+  "!s {A}, abre tu chat más reciente con un ligue y lee el último mensaje en alto.", "!s {A}, deja que {B} te escriba la bio de Instagram para toda la noche.",
+  "!s {A}, enseña a quién tienes en «mejores amigos» de Instagram.", "!s {A}, di a quién de aquí besarías si tuvieras que besar a alguien. O bebe {S2}.",
+  "!s {A}, puntúa del 1 al 10 lo bien que besa la última persona que besaste.", "!s {A}, enseña el último mensaje que te mandó tu crush.",
+  "!f {A}, bébete tu copa de un trago o confiesa algo que nadie sepa.", "!f {A}, el resto decide un chupito mezclado para ti (o {S2}).",
+  "!f {A}, durante tres turnos solo puedes beber con la mano mala. Si fallas, bebe {S}.", "!f {A}, haz un brindis contando algo que no sabíamos de ti."
+);
+
+/* ─────────── EN PAREJA · CALENTÓN: por encima de la ropa (entre romántico y picante) ─────────── */
+if (GS.pareja) GS.pareja.calenton = [
+  "{A}, besa a {P} despacio en los labios durante 20 segundos sin usar las manos.",
+  "{A}, pégate a {P} y acaríciale el pelo mientras le miras a los ojos 30 segundos.",
+  "{A}, recorre con la punta de los dedos el brazo de {P}, del hombro a la mano, tres veces.",
+  "{A}, dale a {P} besitos por toda la cara: frente, mejillas, nariz… y al final la boca.",
+  "{A}, abraza a {P} por detrás y bésale el cuello 15 segundos.",
+  "{A}, susúrrale a {P} al oído qué es lo que más te pone de su cuerpo.",
+  "{A}, muérdele suavecito el labio a {P}.",
+  "{A}, masajea los hombros de {P} 40 segundos, despacio.",
+  "{A}, siéntate en las piernas de {P} hasta la próxima carta.",
+  "{A}, bésale la mano a {P} y ve subiendo a besos por el brazo hasta el cuello.",
+  "{A}, mira a {P} a los ojos 20 segundos sin reíros. Quien se ría, bebe.",
+  "{A}, pasa la nariz por el cuello de {P} muy despacio, respirando cerca.",
+  "{A}, acaricia la espalda de {P} por encima de la ropa 30 segundos.",
+  "{A}, dale a {P} un beso de película, de los largos.",
+  "{A}, dile a {P} qué fue lo primero que te gustó de su cuerpo.",
+  "{A}, coge la cara de {P} con las dos manos y bésale como si hiciera un mes que no os veis.",
+  "{A}, bailad pegados 30 segundos, con tus manos en la cintura de {P}.",
+  "{A}, besa a {P} detrás de la oreja y quédate ahí 10 segundos.",
+  "{A}, acaríciale la nuca a {P} mientras le besas 20 segundos.",
+  "{A}, dale a {P} un beso en cada sitio donde tenga cosquillas.",
+  "{A}, coge las manos de {P} y ponlas en tu cintura. Besaos 20 segundos sin moveros de ahí.",
+  "{A}, cuéntale a {P} al oído un recuerdo vuestro que te ponga.",
+  "{A}, juega con los dedos de {P} y bésale cada uno.",
+  "{A}, túmbate con la cabeza en las piernas de {P} y deja que te acaricie la cara 30 segundos.",
+  "{A}, acaricia los muslos de {P} por encima de la ropa durante 30 segundos.",
+  "{A}, siéntate a horcajadas encima de {P} y besaos 30 segundos.",
+  "{A}, recorre el cuerpo de {P} con las manos por encima de la ropa, de los hombros a las caderas, muy despacio.",
+  "{A}, agarra a {P} de la cintura, pégale a ti y bésale el cuello.",
+  "{A}, mete las manos por debajo de la camiseta de {P}, solo por la espalda, 20 segundos.",
+  "{A}, apriétale el culo a {P} mientras le besas.",
+  "{A}, ponte detrás de {P} y acaríciale la barriga y las caderas por encima de la ropa.",
+  "{A}, besa a {P} por encima de la ropa: hombro, pecho y barriga.",
+  "{A}, pégate a {P} y moveos lento como si bailarais, 30 segundos.",
+  "{A}, acaricia la parte de dentro de los muslos de {P} por encima del pantalón, sin llegar más arriba. 20 segundos.",
+  "{A}, túmbate y deja que {P} se ponga encima un minuto: solo besos y roces con ropa.",
+  "{A}, pon la mano de {P} sobre tu pecho y besaos 20 segundos.",
+  "{A}, muerde suave el cuello de {P} y luego sopla.",
+  "{A}, agarra a {P} del pelo con suavidad y bésale con ganas.",
+  "{A}, acaricia el pecho de {P} por encima de la ropa 20 segundos.",
+  "{A}, dile a {P} al oído lo que le harías ahora si nadie os interrumpiera, sin tocarle.",
+  "{A}, cierra los ojos y deja que {P} te acaricie donde quiera por encima de la ropa 30 segundos.",
+  "{A}, lleva a {P} contra la pared con cuidado y bésale.",
+  "{A}, quítale a {P} una prenda que no sea ropa interior.",
+  "{A}, siéntate entre las piernas de {P}, de espaldas, y deja que te acaricie el cuerpo por encima de la ropa.",
+  "{A}, besa a {P} mientras le desabrochas un botón… y solo uno.",
+  "{A}, pasa la lengua por los labios de {P} sin llegar a besarle. Que aguante 10 segundos.",
+  "{A}, acaríciale a {P} la tripa por debajo de la camiseta 20 segundos.",
+  "{A}, ponte encima de {P} sin dejar caer el peso y bésale el cuello hasta que pida más.",
+  "{A}, quítale la camiseta a {P} muy despacio, besando lo que vayas destapando.",
+  "{A}, acaricia a {P} por encima de la ropa interior 20 segundos.",
+  "{A}, besa el pecho y la barriga de {P}, bajando despacio hasta la cintura del pantalón. Ahí paras.",
+  "{A}, encima de {P}, moveos como si no llevarais ropa durante 30 segundos.",
+  "{A}, desabrocha el pantalón de {P} con una mano mientras le besas.",
+  "{A}, quédate en ropa interior y deja que {P} te mire 15 segundos.",
+  "{A}, frota a {P} por encima del pantalón donde más le guste, 20 segundos.",
+  "{A}, besa el interior de los muslos de {P} por encima de la ropa.",
+  "{A}, contra la pared, acaricia a {P} por todo el cuerpo por debajo de la ropa (la ropa interior no se toca).",
+  "{A}, dile a {P} con detalle lo primero que vas a hacerle cuando acabéis de jugar.",
+  "{A}, quítate una prenda de forma sexy para {P}.",
+  "{A}, tumba a {P} y recorre su cuerpo a besos, del cuello al ombligo.",
+  "{A}, deja que {P} te toque donde quiera por encima de la ropa interior 20 segundos, sin moverte.",
+  "{A}, provoca a {P} un minuto sin besarle en la boca. Si {P} te besa antes, bebe.",
+  "{A}, muerde a {P} por encima de la ropa donde te dé la gana.",
+  "{A}, siéntate encima de {P} en ropa interior y besaos 30 segundos.",
+  "{A}, quítale los pantalones a {P}.",
+  "{A}, acaricia la espalda desnuda de {P} con las uñas, despacio.",
+  "{A}, juega con el borde de la ropa interior de {P} con los dedos, sin quitarla. 20 segundos.",
+  "{A}, restriégate contra {P} hasta que uno de los dos diga basta.",
+  "{A}, besa a {P} por encima de la ropa interior… y para justo ahí.",
+  "{A}, con los ojos de {P} tapados, elige tú dónde besarle tres veces.",
+  "{A}, coge la mano de {P} y guíala por tu cuerpo por encima de la ropa interior.",
+  "J| Besaos sin parar hasta que uno de los dos se ría. Quien se ría, bebe {S}.",
+  "J| Un minuto de besos y manos por encima de la ropa. Nada de quitar nada."
+];
+
+/* ─────────── EN PAREJA · PICANTE (manos, dedos y oral) y FUEGO (todo) ─────────── */
+if (GS.pareja) {
+  GS.pareja.picante.push(
+    "{A}, mete la mano por dentro de la ropa interior de {P} y acaríciale despacio 30 segundos.",
+    "{A}, tócale a {P} por encima de la ropa interior hasta que se le escape un suspiro.",
+    "%Bm {A}, acaríciale el clítoris a {P} con dos dedos, muy despacio, un minuto.",
+    "%Bm {A}, métele un dedo a {P} mientras le besas el cuello.",
+    "%Bh {A}, hazle una paja a {P} despacio durante un minuto.",
+    "%Bh {A}, sácale la polla a {P} y acaríciala sin prisa 30 segundos.",
+    "%Am {A}, coge la mano de {P} y llévala donde quieres que te toque.",
+    "%Ah {A}, coge la mano de {P} y llévala donde quieres que te toque.",
+    "{A}, desnuda a {P} de cintura para abajo y bésale los muslos hasta llegar arriba. Ahí paras.",
+    "%Bh {A}, chúpasela a {P} 30 segundos y para de golpe.",
+    "%Bm {A}, cómeselo a {P} 30 segundos y para de golpe.",
+    "{A}, usa solo la lengua por el cuerpo de {P} un minuto, donde quieras.",
+    "{A}, túmbate y deja que {P} te toque con las manos donde quiera un minuto.",
+    "{A}, tócate delante de {P} 30 segundos sin que te pueda tocar.",
+    "J| Tocaos a la vez con las manos, mirándoos a los ojos, 30 segundos.",
+    "J| Quitaos la ropa interior el uno al otro sin usar las manos."
+  );
+  GS.pareja.fuego.push(
+    "J| Follad un minuto en la postura que elija {A}.",
+    "J| Follad un minuto en la postura que elija {P}.",
+    "%Am {A}, súbete encima de {P} y fóllatel{P:o|a} despacio, que no pueda moverse.",
+    "%Ah {A}, fóllate a {P} por detrás un minuto, agarrándol{P:e|a} de la cintura.",
+    "J| Follad contra la pared lo que dure una canción.",
+    "J| Follad en el sofá. Quien acabe primero, bebe {S}.",
+    "J| Del 1 al 10, decid a qué ritmo queréis follar ahora. Gana el número más alto un minuto.",
+    "J| Follad en silencio total un minuto. Quien gima, bebe {S}.",
+    "{A}, elige un sitio de la casa donde no lo hayáis hecho nunca. Id ya.",
+    "J| Follad mirándoos a los ojos sin parpadear todo lo que podáis."
+  );
+}
+
+/* ─────────── XXX y BESTIA: además de todo lo anterior, también se folla ─────────── */
+GS.xxx.push(
+  "#posturas {A}, elige postura y follad con {P} un minuto.",
+  "#posturas {A}, misionero con {P} un minuto, mirándoos a los ojos.",
+  "#posturas %Am {A}, encima de {P}: tú mandas el ritmo un minuto.",
+  "#posturas {A}, a cuatro patas con {P} un minuto. Quién se pone, lo decidís a piedra, papel o tijera.",
+  "#crono {A}, follad con {P} lo que dure una canción entera.",
+  "#oral %Bh {A}, chúpasela a {P} un minuto.",
+  "#oral %Bm {A}, cómeselo a {P} un minuto.",
+  "#manos %Bm {A}, mete dos dedos a {P} despacio y no pares hasta que te lo pida.",
+  "#manos %Bh {A}, pajéale a {P} un minuto mientras le besas."
+);
+GS.bestia.push(
+  "#posturas {A}, follad con {P} cambiando de postura cada 30 segundos. Tú decides cuáles.",
+  "#posturas {A}, contra la pared con {P}, dos minutos sin parar.",
+  "#posturas {A}, follad con {P} hasta que uno de los dos no pueda más.",
+  "#crono {A}, haz que {P} se corra antes de tres minutos. Si no, bebes {S2}.",
+  "#oral {A}, 69 con {P} un minuto.",
+  "#posturas %Ah {A}, agarra a {P} del pelo con cuidado y fóllatel{P:o|a} por detrás.",
+  "#posturas %Am {A}, encima de {P} y que no pueda tocarte con las manos.",
+  "@d #dominacion {A}, decide cómo, dónde y cuánto rato folláis con {P}.",
+  "@s #dominacion {A}, deja que {P} decida cómo, dónde y cuánto rato folláis."
+);
