@@ -16,7 +16,7 @@
     function face(m, fill, val, pipc) {
       var out = '<path d="M0 0H1V1H0Z" transform="matrix(' + m.join(' ') + ')" fill="' + fill + '" stroke="' + fill + '" stroke-width=".06" stroke-linejoin="round"/>';
       (PIPS[val] || []).forEach(function (p) {
-        if (heart) out += '<path transform="matrix(' + m.join(' ') + ') translate(' + p[0] + ' ' + p[1] + ') scale(.011)" d="M0 7C-10 0-7-9 0-4 7-9 10 0 0 7Z" fill="' + pipc + '"/>';
+        if (heart) out += '<path transform="matrix(' + m.join(' ') + ') translate(' + p[0] + ' ' + (p[1] - .01) + ') scale(.0145)" d="M0 7C-10 0-7-9 0-4 7-9 10 0 0 7Z" fill="' + pipc + '"/>';
         else out += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r=".1" transform="matrix(' + m.join(' ') + ')" fill="' + pipc + '"/>';
       });
       return out;
@@ -91,16 +91,6 @@
         '<path d="M56 25c0-10 8-15 16-12s10 8 18 4" fill="none" stroke="#c9a46b" stroke-width="4" stroke-linecap="round"/>' +
         '<circle cx="92" cy="17" r="14" fill="url(#s)"/><path d="M92 6v22M81 17h22M85 10l14 14M99 10 85 24" stroke="#fff3b0" stroke-width="2" stroke-linecap="round"/>');
     },
-    oca: function () {
-      return wrap(lg('gr', 0, 80, 0, 110, [[0, '#4ade80'], [1, '#15803d']]) + lg('w', 30, 30, 90, 100, [[0, '#ffffff'], [1, '#d8d2c6']]),
-        '<ellipse cx="60" cy="98" rx="52" ry="14" fill="url(#gr)"/><path d="M20 92l3-7 3 7M92 96l3-8 3 8M40 102l2-6 2 6" stroke="#166534" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="54" cy="78" rx="30" ry="17" fill="url(#w)"/>' +
-        '<path d="M70 72c6-9 3-20 5-30 1-8 9-11 14-7 4 3 4 9-1 12-3 3-5 6-4 14" fill="url(#w)"/>' +
-        '<path d="M88 30l12 4-12 4z" fill="#ff9f1c"/><circle cx="85.5" cy="31" r="2.2" fill="#16121b"/><circle cx="86.3" cy="30.2" r=".7" fill="#fff"/>' +
-        '<path d="M32 76c9 3 20 3 28-2" stroke="#c9c1b2" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M38 66c6-4 14-5 20-3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
-        '<path d="M44 93v8M58 93v8" stroke="#ff9f1c" stroke-width="4" stroke-linecap="round"/><path d="M40 101h8M54 101h8" stroke="#ff9f1c" stroke-width="3" stroke-linecap="round"/>' +
-        '<circle cx="22" cy="24" r="9" fill="#ffd34d"/><path d="M22 8v4M22 36v4M6 24h4M34 24h4" stroke="#ffd34d" stroke-width="3" stroke-linecap="round"/>');
-    },
     botella: function () {
       return wrap(lg('g', 44, 0, 76, 0, [[0, '#7a3a06'], [.28, '#d9851f'], [.55, '#f5b44a'], [1, '#6b3405']]) + lg('l', 0, 64, 0, 92, [[0, '#ffffff'], [1, '#efe6d6']]) + lg('c', 0, 8, 0, 18, [[0, '#ffe58a'], [1, '#d99a14']]),
         shadow(60, 104, 44, 6) +
@@ -140,14 +130,6 @@
         '<path d="M26 72c10 8 22 11 34 11" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30 44c4-3 8-4 12-3" stroke="#fff" stroke-opacity=".6" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
         '<path d="M14 58c16 3 30 4 46 4s30-1 46-4" stroke="#881337" stroke-width="2.5" fill="none" stroke-linecap="round"/>' +
         '<path d="M96 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffd1e0"/>');
-    },
-    xxx: function () {
-      return wrap(lg('f', 60, 110, 60, 10, [[0, '#b91c1c'], [.45, '#ef4444'], [.8, '#ff8a00'], [1, '#ffd34d']]) + lg('c', 60, 110, 60, 50, [[0, '#ff8a00'], [1, '#ffe066']]),
-        shadow(60, 108, 32, 5) +
-        '<path d="M60 106c-22 0-36-14-36-34 0-18 12-26 18-42 5 9 7 14 13 16 0-14 9-26 20-36 0 16 21 30 21 58 0 22-14 38-36 38Z" fill="url(#f)"/>' +
-        '<path d="M60 104c-11 0-18-8-18-18 0-9 6-14 10-22 3 5 5 8 8 9 1-7 5-12 10-16 0 9 9 15 9 29 0 11-8 18-19 18Z" fill="url(#c)"/>' +
-        '<path d="M36 64c2-8 6-14 10-20" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
-        '<text x="60" y="92" text-anchor="middle" font-family="Unbounded,Figtree,sans-serif" font-weight="800" font-size="15" fill="#9a1212">XXX</text>');
     },
     bestia: function () {
       return wrap(rg('d', 50, 50, 50, [[0, '#ff6b6b'], [.55, '#dc2626'], [1, '#7f1d1d']]) + lg('h', 0, 6, 0, 40, [[0, '#fff3c4'], [1, '#e7b85c']]),
@@ -310,18 +292,6 @@
         '<path d="M60 80 57 110" stroke="url(#gd)" stroke-width="4.5" stroke-linecap="round"/><circle cx="56.6" cy="111" r="3.4" fill="url(#gd)"/>' +
         '<path d="M14 18l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#e9d5ff"/>');
     },
-    yonunca: function () {
-      var fing = function (x, y, h) { return '<rect x="' + x + '" y="' + y + '" width="11" height="' + h + '" rx="5.5" fill="url(#h)"/><path d="M' + (x + 3.2) + ' ' + (y + 5) + 'v' + Math.round(h * 0.35) + '" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>'; };
-      return wrap(lg('h', 30, 0, 90, 0, [[0, '#ffe680'], [.6, '#ffc21a'], [1, '#e88a00']]) + lg('p', 0, 50, 0, 108, [[0, '#ffd23f'], [1, '#f08c00']]) + rg('b', 0.4, 0.35, 0.7, [[0, '#ff7a9c'], [1, '#c8103f']]).replace('gradientUnits="userSpaceOnUse"', ''),
-        shadow(58, 110, 32, 5) +
-        fing(35, 30, 44) + fing(47, 20, 52) + fing(59, 24, 48) + fing(71, 36, 38) +
-        '<g transform="rotate(-38 34 80)"><rect x="28" y="60" width="12" height="32" rx="6" fill="url(#h)"/></g>' +
-        '<path d="M34 64h49v20c0 14-10 24-24.5 24S34 98 34 84Z" fill="url(#p)"/>' +
-        '<path d="M46 66v-6M58 66v-8M70 66v-6" stroke="#d97f00" stroke-opacity=".55" stroke-width="1.6" stroke-linecap="round"/>' +
-        '<circle cx="50" cy="80" r="2.6" fill="#6b3a00"/><circle cx="66" cy="80" r="2.6" fill="#6b3a00"/><path d="M53 88c3 2.4 7 2.4 10 0" stroke="#6b3a00" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
-        '<ellipse cx="45" cy="86" rx="3.4" ry="2" fill="#ff7a59" opacity=".5"/><ellipse cx="71" cy="86" rx="3.4" ry="2" fill="#ff7a59" opacity=".5"/>' +
-        '<circle cx="95" cy="26" r="15" fill="url(#b)" stroke="#fff" stroke-width="2.4"/><path d="M89 20l12 12M101 20 89 32" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/>');
-    },
     calenton: function () {
       var ticks = '';
       for (var y = 26; y <= 70; y += 11) ticks += '<path d="M66 ' + y + 'h7" stroke="#fff" stroke-opacity=".7" stroke-width="2.4" stroke-linecap="round"/>';
@@ -379,6 +349,53 @@
         '<rect x="46" y="90" width="28" height="10" rx="2" fill="#ffc93c" opacity=".85"/><path d="M60 22l4 8 9 1-6.5 6 1.5 9-8-4.2-8 4.2 1.5-9-6.5-6 9-1Z" fill="#fff"/>' +
         '<path d="M40 18v16" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>');
     },
+    oca: function () {
+      var sq = '', cols = ['#ff2e63', '#ffb020', '#3d7bff', '#22c55e', '#a855f7', '#ff7a2f', '#14c8a8', '#ec4899', '#ffd34d', '#3d7bff', '#ff2e63', '#22c55e'];
+      for (var i = 0; i < 12; i++) {
+        var a = (i / 12) * Math.PI * 2 + 0.2, x = 60 + 46 * Math.cos(a), y = 96 + 13 * Math.sin(a);
+        sq += '<ellipse cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" rx="7" ry="3.4" fill="' + cols[i] + '" stroke="#fff" stroke-opacity=".6" stroke-width=".8"/>';
+      }
+      return wrap(lg('bd', 0, 82, 0, 112, [[0, '#4ade80'], [1, '#166534']]) + lg('rim', 0, 90, 0, 116, [[0, '#a16207'], [1, '#5b3a06']]) +
+        lg('w', 30, 20, 100, 100, [[0, '#ffffff'], [.6, '#eef0f5'], [1, '#c9cfdb']]) + lg('wg', 40, 60, 80, 90, [[0, '#f4f5f9'], [1, '#cdd2dd']]) + lg('bk', 0, 26, 0, 40, [[0, '#ffc14d'], [1, '#f08c00']]),
+        '<ellipse cx="60" cy="100" rx="56" ry="17" fill="url(#rim)"/><ellipse cx="60" cy="96" rx="56" ry="17" fill="url(#bd)"/>' + sq +
+        '<ellipse cx="60" cy="96" rx="22" ry="6" fill="#ffd34d" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><ellipse cx="56" cy="95" rx="20" ry="4" fill="#000" opacity=".18"/>' +
+        '<path d="M50 88v8M60 88v8" stroke="#f08c00" stroke-width="3.4" stroke-linecap="round"/><path d="M46 96h8M56 96h8" stroke="#f08c00" stroke-width="3" stroke-linecap="round"/>' +
+        '<path d="M28 70c0-11 9-18 22-18h9c5 0 8-4 7-9l-2-10c-1-7 4-12 10-12 6 0 10 5 10 10 0 4-2 7-4 11-3 4-3 8 0 12 3 4 5 8 5 13 0 11-11 18-26 18H44c-10 0-16-6-16-15Z" fill="url(#w)" stroke="#b9c0cc" stroke-width="1.2"/>' +
+        '<path d="M36 72c7-8 19-10 29-4-5 8-17 11-29 4Z" fill="url(#wg)" stroke="#b9c0cc" stroke-width="1.2" stroke-linejoin="round"/><path d="M42 73c5-3 11-3 16-1" stroke="#b9c0cc" stroke-width="1.2" fill="none" stroke-linecap="round"/>' +
+        '<path d="M84 25l15 5-15 6Z" fill="url(#bk)" stroke="#c76b00" stroke-width="1" stroke-linejoin="round"/><path d="M84 30.5h12" stroke="#c76b00" stroke-width="1" opacity=".6"/>' +
+        '<circle cx="79" cy="27" r="2.6" fill="#16121b"/><circle cx="79.9" cy="26.1" r=".9" fill="#fff"/>' +
+        '<path d="M70 22c2-3 5-4 8-4" stroke="#fff" stroke-width="2.6" stroke-linecap="round" fill="none"/><path d="M34 62c4-6 10-9 16-9" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+        '<path d="M14 26l2 5.4 5.4 2-5.4 2-2 5.4-2-5.4-5.4-2 5.4-2z" fill="#ffd34d"/><path d="M104 54l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z" fill="#fff" opacity=".85"/>');
+    },
+    yonunca: function () {
+      var fing = function (x, y, h) { return '<rect x="' + x + '" y="' + y + '" width="12" height="' + h + '" rx="6" fill="url(#h)"/><path d="M' + (x + 3.4) + ' ' + (y + 6) + 'v' + Math.round(h * 0.3) + '" stroke="#fff" stroke-opacity=".6" stroke-width="2.6" stroke-linecap="round"/><path d="M' + (x + 2.5) + ' ' + (y + 4.5) + 'h7" stroke="#e8a200" stroke-opacity=".0" stroke-width="1"/>'; };
+      return wrap(lg('h', 30, 0, 92, 0, [[0, '#ffe680'], [.55, '#ffc21a'], [1, '#ea8a00']]) + lg('pm', 30, 50, 90, 110, [[0, '#ffd84a'], [1, '#f39200']]) + rg('b', 0.4, 0.35, 0.7, [[0, '#ff7a9c'], [1, '#c8103f']]).replace('gradientUnits="userSpaceOnUse"', ''),
+        shadow(58, 112, 32, 5) +
+        '<g transform="rotate(-6 58 80)">' +
+        fing(34, 32, 46) + fing(47, 20, 58) + fing(60, 24, 54) + fing(73, 36, 42) +
+        '<path d="M37 78c-6-5-10-11-13-18-2-4 1-8 5-8 3 0 5 2 7 5l6 9" fill="url(#h)" stroke="#e08a00" stroke-width="1" stroke-linejoin="round"/>' +
+        '<path d="M34 66h51v18c0 15-11 26-25.5 26S34 99 34 84Z" fill="url(#pm)"/>' +
+        '<path d="M40 66q3 3 6 0M53 66q3 3 6 0M66 66q3 3 6 0" stroke="#e08a00" stroke-opacity=".55" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+        '<circle cx="51" cy="82" r="2.8" fill="#6b3a00"/><circle cx="67" cy="82" r="2.8" fill="#6b3a00"/><circle cx="51.9" cy="81.1" r=".9" fill="#fff"/><circle cx="67.9" cy="81.1" r=".9" fill="#fff"/>' +
+        '<path d="M54 90c3 2.6 7 2.6 10 0" stroke="#6b3a00" stroke-width="2.6" fill="none" stroke-linecap="round"/>' +
+        '<ellipse cx="45" cy="88" rx="3.6" ry="2.2" fill="#ff7a59" opacity=".5"/><ellipse cx="73" cy="88" rx="3.6" ry="2.2" fill="#ff7a59" opacity=".5"/></g>' +
+        '<circle cx="96" cy="26" r="15" fill="url(#b)" stroke="#fff" stroke-width="2.6"/><path d="M90 20l12 12M102 20 90 32" stroke="#fff" stroke-width="3.8" stroke-linecap="round"/>');
+    },
+    xxx: function () {
+      return wrap(lg('f', 60, 110, 60, 6, [[0, '#b91c1c'], [.45, '#ef4444'], [.8, '#ff8a00'], [1, '#ffd34d']]) + lg('c', 60, 108, 60, 46, [[0, '#ff8a00'], [1, '#ffe066']]) + lg('bd', 0, 84, 0, 112, [[0, '#2a1218'], [1, '#12070a']]),
+        shadow(60, 112, 34, 5) +
+        '<path d="M60 102c-22 0-36-14-36-34 0-18 12-26 18-42 5 9 7 14 13 16 0-14 9-26 20-36 0 16 21 30 21 58 0 22-14 38-36 38Z" fill="url(#f)"/>' +
+        '<path d="M60 100c-11 0-18-8-18-18 0-9 6-14 10-22 3 5 5 8 8 9 1-7 5-12 10-16 0 9 9 15 9 29 0 11-8 18-19 18Z" fill="url(#c)"/>' +
+        '<path d="M36 60c2-8 6-14 10-20" stroke="#fff" stroke-opacity=".55" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+        '<rect x="30" y="88" width="60" height="22" rx="11" fill="url(#bd)" stroke="#ff4d6d" stroke-width="2"/>' +
+        '<text x="60" y="104.5" text-anchor="middle" font-family="Unbounded,Figtree,sans-serif" font-weight="900" font-size="14" letter-spacing="1.5" fill="#fff">XXX</text>');
+    },
+    dadopicante: function () {
+      return wrap('', shadow(60, 106, 46, 6) +
+        cube(40, 22, 25, ['#ff8fb1', '#ec4899', '#9d174d', '#ffffff'], [5, 3, 4], true) +
+        cube(78, 46, 25, ['#ffffff', '#f3e3ec', '#d4b8c8', '#e11d74'], [6, 2, 1], true) +
+        '<path d="M104 14l2.4 6 6 2.4-6 2.4-2.4 6-2.4-6-6-2.4 6-2.4z" fill="#ffd1e0"/><path d="M14 74l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".8"/>');
+    },
     /* dibujitos de las cartas (cabecera de cada carta según su tipo) */
     k_reto: function () {
       return wrap(lg('b', 30, 6, 90, 114, [[0, '#fff3b0'], [.45, '#ffc21a'], [1, '#f97316']]),
@@ -428,10 +445,6 @@
       return wrap(rg('s', 50, 46, 56, [[0, '#ffd1e0'], [.5, '#ff4d8d'], [1, '#b8124a']]),
         '<path d="' + p + 'Z" fill="url(#s)" stroke="#8a0d39" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="60" r="16" fill="#fff" opacity=".9"/><path d="M60 50l3 6.4 7 1-5 4.8 1.2 7L60 66l-6.2 3.2 1.2-7-5-4.8 7-1Z" fill="#ff2e63"/>');
     },
-    dadopicante: function () {
-      return wrap('', shadow(60, 106, 40, 6) + cube(60, 24, 32, ['#ff8fb1', '#ec4899', '#9d174d', '#ffffff'], [1, 3, 2], true) +
-        '<path d="M98 16l2.4 6 6 2.4-6 2.4L98 33l-2.4-6-6-2.4 6-2.4z" fill="#ffd1e0"/><path d="M20 30l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" opacity=".8"/>');
-    }
   };
   A.get = function (id) { return ART[id] ? ART[id]() : ''; };
   /* dibujito para la cabecera de cada carta, según su tipo */

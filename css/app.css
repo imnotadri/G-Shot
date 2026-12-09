@@ -50,7 +50,9 @@ b, strong { font-weight: 800; }
 
 /* ── avatar / ficha ── */
 .av { --s: 34px; width: var(--s); height: var(--s); flex: none; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 55%), var(--pc); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .2), 0 3px 8px -2px rgba(0, 0, 0, .5), 0 0 0 2px rgba(255, 255, 255, .9); }
-.av svg { width: 62%; height: 62%; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .25)); }
+.av { position: relative; overflow: hidden; }
+.av::after { content: ''; position: absolute; inset: 7%; border-radius: 50%; border: calc(var(--s) * .035) solid rgba(255, 255, 255, .22); pointer-events: none; }
+.av svg { position: relative; z-index: 1; width: 60%; height: 60%; filter: drop-shadow(0 calc(var(--s) * .02) 0 rgba(0, 0, 0, .22)) drop-shadow(0 calc(var(--s) * .04) calc(var(--s) * .05) rgba(0, 0, 0, .25)); }
 .av.xs { --s: 22px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .9); }
 .av.big { --s: 56px; }
 .av.huge { --s: 108px; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .2), 0 10px 30px -6px rgba(0, 0, 0, .6), 0 0 0 4px #fff; }
@@ -597,7 +599,7 @@ b, strong { font-weight: 800; }
 .sty-todo .syi { background: linear-gradient(135deg, #ff2e63, #8b5cf6); }
 .sty-chill { --sc: #14b8a6; } .sty-fiesta { --sc: #ff7a2f; } .sty-salseo { --sc: #8b5cf6; } .sty-x18 { --sc: #ec4899; } .sty-xxx { --sc: #e11d48; }
 .stygrid.sm { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); gap: 6px; }
-.stygrid.cl { grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.stygrid.cl { grid-template-columns: repeat(2, 1fr); gap: 6px; }
 .stygrid.sm .sty, .stygrid.cl .sty { grid-template-columns: 1fr; grid-template-rows: auto auto; justify-items: center; text-align: center; padding: 9px 4px 8px; min-height: 0; row-gap: 5px; border-radius: 16px; }
 .stygrid.sm .sty .syi, .stygrid.cl .sty .syi { grid-row: auto; width: 32px; height: 32px; border-radius: 11px; }
 .stygrid.sm .sty .syi svg, .stygrid.cl .sty .syi svg { width: 19px; height: 19px; }

@@ -3,7 +3,7 @@
   'use strict';
   var G = window.G, S = G.S, $ = G.$, $$ = G.$$, esc = G.esc, pick = G.pick, shuffle = G.shuffle, RUN = G.RUN, MODES = G.MODES;
   var VCH = { chill: 'c', fiesta: 'f', salseo: 's', x18: 'x', xxx: 'x' };
-  var ST5 = ['chill', 'fiesta', 'salseo'];
+  var ST5 = ['fiesta', 'salseo'];
   function ico(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; }
   Object.assign(G.KIC, {
     EX: ico('<path d="M4 5.5h16v10H10l-5 4v-4H4Z"/><path d="M12 8.3v3.4M12 13.6v.2"/>'),

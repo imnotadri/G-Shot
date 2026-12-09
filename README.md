@@ -71,6 +71,12 @@ Al elegir estilo, «Ver ejemplos de cada estilo» enseña cartas reales de cada 
 ## Sonido
 - Sin sonidos al tocar botones: solo suenan las bombas, los dados, las fichas, los disparos, las ruletas, los eventos, el confeti y los premios. Funciona aunque el móvil esté en silencio.
 
+## Novedades 3.9
+
+- **Clásico con chicha:** fuera las preguntas de instituto (exámenes, resacas, «cuenta tu peor viaje», sentadillas, el baile del pollito, moneda en la frente…). Dentro verdades, retos y yo nunca que cuesta hacer o contar: fetiches, con cuánta gente, nudes, pagar por sexo, a quién de la mesa…, el móvil desbloqueado, leer chats con el ex, llamar al ex, historias que sube la mesa. Anécdotas rehechas enteras.
+- **Estilos:** solo Fiesta y Salseo (Chill desaparece); en Salseo más de la mitad de las cartas son confesiones picantes.
+- **Dibujos:** nuevos La Oca (oca sobre su tablero), Yo nunca, XXX y Dado picante; fichas de jugador más trabajadas (oca, cohete, trébol, corona, peón, cerezas, luna, fuego) con brillo y aro; casillas de la Oca redibujadas (oca, puente, posada, dados, pozo, cárcel, calavera, trago, duelo, pareja, turbo y reto).
+
 ## Novedades 3.8
 
 - **En pareja con cuatro niveles:** Romántico, Calentón (roces y tocamientos por encima de la ropa), Picante (manos, dedos y oral) y Fuego (todo, también follar). «Subiendo poco a poco» pasa de uno a otro muy despacio y avisa al cambiar. El modo Calentón aparte desaparece: ahora es un nivel de En pareja.

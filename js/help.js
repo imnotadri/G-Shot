@@ -7,7 +7,7 @@
   var HELP = {
     mezcla: {
       p: 'El modo de siempre: tú eliges el estilo y qué tipo de cartas salen, y se van mezclando solas.',
-      steps: ['Marca uno o varios estilos: Chill, Fiesta o Salseo.', 'Marca qué sale: Yo nunca, Verdad, Reto, Más probable, Salseo, Mímica, Duelos, Tragos…', 'Con varios estilos e «Ir subiendo», empieza tranqui y se va calentando.', 'Cada carta dice a quién le toca. Si no la cumple, bebe lo que pone abajo.'],
+      steps: ['Marca uno o varios estilos: Fiesta o Salseo.', 'Marca qué sale: Yo nunca, Verdad, Reto, Más probable, Salseo, Mímica, Duelos, Tragos…', 'Con varios estilos e «Ir subiendo», empieza tranqui y se va calentando.', 'Cada carta dice a quién le toca. Si no la cumple, bebe lo que pone abajo.'],
       tips: ['Si un estilo no tiene cartas de ese tipo (por ejemplo, mímica de salseo), sale otra de las que hayas marcado.']
     },
     previa: {
@@ -214,7 +214,7 @@
       ['Desliza', 'a la derecha para la siguiente y a la izquierda para volver.'],
       ['Abajo', 'pone lo que se bebe si no se cumple. Toca «Hecho» o «Bebe».'],
       ['El reloj', 'de algunas cartas se toca para empezar la cuenta atrás.']] },
-    { a: 'mezcla', t: 'Estilos', d: 'Chill, Fiesta y Salseo', c: '#8b5cf6', styles: true },
+    { a: 'mezcla', t: 'Estilos', d: 'Fiesta y Salseo', c: '#8b5cf6', styles: true },
     { a: 'g_trofeo', t: 'Premios', d: 'Podio al acabar la noche', c: '#f59e0b', b: [
       ['Finalizar', 'arriba termina la partida y empiezan los premios.'],
       ['Votad', 'entre todos al alma de la fiesta y más cosas.'],
@@ -293,7 +293,7 @@
   };
   G.styleExamples = function (mode, back) {
     var M = G.MODES[mode] || G.MODES.mezcla, ST = G.STYLES;
-    var list = (M.styles || ['chill', 'fiesta', 'salseo']).filter(function (k) { return !G.isHotStyle(k) || S.adult; });
+    var list = (M.styles || ['fiesta', 'salseo']).filter(function (k) { return !G.isHotStyle(k) || S.adult; });
     /* nombres inventados: en los ejemplos nunca salen los vuestros */
     var FAKE = [
       { id: 'ej1', name: 'Nora', g: 'm', likes: 'h', color: '#ff2e63', token: 'corazon', on: true },
@@ -310,7 +310,7 @@
         return c && c.html ? c.html : '';
       } catch (e) { return ''; }
     }
-    var html = '<h2 class="stitle">' + G.ic.spark + 'Estilos: cuál elegir</h2><p class="shint">Puedes marcar varios (por ejemplo, solo Chill y Salseo). Con «Ir subiendo» empieza suave y se va calentando. Los nombres de los ejemplos son inventados.</p><div class="stex">' +
+    var html = '<h2 class="stitle">' + G.ic.spark + 'Estilos: cuál elegir</h2><p class="shint">Puedes marcar uno o los dos. Con «Ir subiendo» empieza por Fiesta y pasa a Salseo. Los nombres de los ejemplos son inventados.</p><div class="stex">' +
       list.map(function (k) {
         var a = ex(k, 'v'), b = ex(k, 'r');
         return '<div class="stx s-' + k + '" style="--d:' + list.indexOf(k) * 70 + 'ms"><div class="stxh">' + G.styleIcon(k) + '<b>' + esc(ST[k].n) + '</b></div><p>' + esc(LVTXT[k] || ST[k].d) + '</p>' + (a ? '<q>' + a + '</q>' : '') + (b ? '<q>' + b + '</q>' : '') + '</div>';
@@ -324,7 +324,7 @@
   var SLIDES = [
     ['mezcla', 'Bienvenidos a G-SHOT', 'Juegos para la previa y lo que venga. Funciona sin conexión y suena aunque el móvil esté en silencio.'],
     ['impostor', 'Primero, quién juega', 'Cread a cada jugador una vez: nombre, si es chico o chica, qué le gusta y su ficha. Las cartas se escriben solas para cada uno.'],
-    ['salseo', 'Elige juego y estilo', 'Chill, Fiesta o Salseo. Marca uno o varios, o deja que vaya subiendo solo. Lo +18, en su pestaña.'],
+    ['salseo', 'Elige juego y estilo', 'Fiesta o Salseo. Marca uno o varios, o deja que vaya subiendo solo. Lo +18, en su pestaña.'],
     ['previa', 'Desliza y bebe', 'Desliza la carta a la derecha para pasar y a la izquierda para volver. Todo se puede pasar bebiendo. Solo para mayores de 18: bebed con cabeza.']
   ];
   G.welcome = function (again) {

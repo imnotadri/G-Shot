@@ -68,7 +68,7 @@
 
   /* ───────── modos ───────── */
   /* el +18 solo vive en la pestaña +18: el resto de juegos van de chill, fiesta y salseo */
-  var ST4 = ['chill', 'fiesta', 'salseo'], ST5 = ST4, ST6 = ST4;
+  var ST4 = ['fiesta', 'salseo'], ST5 = ST4, ST6 = ST4;
   var MODES = G.MODES = {
     mezcla: { tab: 'fiesta', title: 'G-SHOT clásico', sub: 'Eliges estilo y qué sale', theme: 'mezcla', min: 2, wide: true },
     previa: { tab: 'fiesta', title: 'La Previa', sub: 'Retos, duelos, mímica y más', theme: 'previa', min: 2, cats: GS.catsFiesta.previa, styles: ST4 },
@@ -408,7 +408,7 @@
         cfg.styles = sortSt(ssel); delete cfg.style; G.sess('st.' + mode, 1); changed = true; G.save();
         if (ssel.some(isHot) && !G.sess('hot')) {
           var ok = await G.hotIntro(mode);
-          if (!ok) { cfg.styles = cfg.styles.filter(function (k) { return !isHot(k); }); if (!cfg.styles.length) cfg.styles = ['chill', 'fiesta', 'salseo']; G.save(); }
+          if (!ok) { cfg.styles = cfg.styles.filter(function (k) { return !isHot(k); }); if (!cfg.styles.length) cfg.styles = ['fiesta', 'salseo']; G.save(); }
           G.modeSettings(mode, onChange, true);
         } else if (fromGate) G.modeSettings(mode, onChange, true);
       }, function () { G.modeSettings(mode, onChange, changed); });
@@ -523,7 +523,7 @@
 
   var RUN = G.RUN = {};
   /* según el estilo que toque: cartas +18 o normales (filtradas por chill, fiesta o salseo) */
-  var SALSEO_HOT = 0.45;
+  var SALSEO_HOT = 0.55;
   function styled(id) {
     return function (A, ctx) {
       return withStyles(ctx, function (st, strict) {
@@ -685,7 +685,7 @@
     { id: 'xxx', name: 'XXX', hotOnly: 'xxx', theme: 'xxx' },
     { id: 'bestia', name: 'Bestia', hotOnly: 'bestia', theme: 'bestia' }
   ];
-  var CL_STY = ['chill', 'fiesta', 'salseo'], CL_LV = { chill: 0, fiesta: 1, salseo: 2, x18: 3 };
+  var CL_STY = ['fiesta', 'salseo'], CL_LV = { chill: 0, fiesta: 1, salseo: 2, x18: 3 };
   var CL_DEF = ['yonunca', 'verdad', 'reto', 'probable', 'prefieres', 'salseo', 'mimica', 'duelos', 'todos', 'tragos'];
   G.CLASSIC = CLASSIC;
   function clById(id) { return CLASSIC.find(function (m) { return m.id === id; }); }

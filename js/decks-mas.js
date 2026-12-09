@@ -634,3 +634,123 @@ GS.bestia.push(
   "@d #dominacion {A}, decide cómo, dónde y cuánto rato folláis con {P}.",
   "@s #dominacion {A}, deja que {P} decida cómo, dónde y cuánto rato folláis."
 );
+
+/* ═══════════ G-SHOT CLÁSICO CON CHICHA ═══════════
+   Fuera las preguntas de instituto (exámenes, resacas, el baile del pollito…).
+   Lo que funciona en una previa: secretos, sexo contado, cosas que dan vergüenza y que hacen discutir.
+   Lo que se cuenta puede ser fuerte; lo que se hace con el cuerpo sigue estando solo en +18. */
+(function () {
+  var JUGOSO = /(liad|liarte|lías|lió|ex\b|ex |ligue|crush|mensaje|foto|galería|móvil|chat|padres|llamaste|beso|besa|sexo|foll|desnud|vergonz|cuernos|secreto|celos|mentir|mentira|pillad|perre|historia|audio|lígate|ligar|amanecido|despertar.*al lado)/i;
+  var COLE = /(examen|suspend|clase|colegio|del cole|instituto|profe|resaca|sobreviv|sentadillas|flexiones|burpees|el pino|en plancha|pollito|Macarena|anuncio para|tutorial|pulso|con el culo|coreograf|discurso de boda|rey del mundo|reina del mundo|sin música|estribillo|fiestas del cole|canción del verano|Nochevieja|baile estrella|subes a una mesa|peor chupito|lo peor que has bebido|6 de la mañana|after más cutre|fiesta más cutre|mejor fiesta|cuántas copas|gastado en una sola noche|no vuelvo a beber|lo más tonto que has perdido|excusa pusiste|peor despertar|viaje|reído|ridículo en público)/i;
+  function poda(arr, keepF) {
+    if (!arr) return;
+    for (var i = arr.length - 1; i >= 0; i--) {
+      var t = Array.isArray(arr[i]) ? arr[i].join(' ') : arr[i];
+      var chill = /^!c/.test(t), fiesta = /^!f/.test(t);
+      if (COLE.test(t) || chill || (fiesta && keepF && !JUGOSO.test(t))) arr.splice(i, 1);
+    }
+  }
+  poda(GS.verdades.suave, true); poda(GS.retos.suave, true); poda(GS.yoNunca, false); poda(GS.probable, false); poda(GS.salseo, false);
+  /* anécdotas: se rehacen enteras */
+  GS.anecdotas.length = 0;
+  /* la previa: fuera las preguntas y retos flojos */
+  for (var i = GS.previa.length - 1; i >= 0; i--) if (COLE.test(GS.previa[i]) || /^!c #(preguntas|retos)/.test(GS.previa[i])) GS.previa.splice(i, 1);
+})();
+
+GS.anecdotas.push(
+  "!s cuenta tu polvo más desastroso", "!s cuenta cómo fue tu primera vez", "!s cuenta el ligue del que más te avergüenzas", "!s cuenta la vez que te pillaron en pleno lío",
+  "!s cuenta la peor cita de tu vida con todos los detalles", "!s cuenta la vez que más celos pasaste y qué hiciste", "!s cuenta la vez que te liaste con alguien que tenía pareja",
+  "!s cuenta el mensaje más guarro que te han mandado", "!s cuenta la forma más rastrera en que te han dejado", "!s cuenta la locura más grande que has hecho por sexo",
+  "!s cuenta la mentira que más tiempo has mantenido", "!s cuenta la noche de la que más te arrepientes", "!s cuenta la vez que pillaste a alguien en algo turbio",
+  "!s cuenta la vez que alguien te vio desnud{A:o|a} sin querer", "!s cuenta algo que hayas hecho que nadie de aquí te perdonaría", "!s cuenta el rollo más raro que has tenido",
+  "!s cuenta la vez que más vergüenza has pasado en la cama", "!s cuenta cómo pillaste a alguien poniéndote los cuernos (o cómo te pillaron a ti)", "!s cuenta el secreto más gordo que has guardado de un amigo, sin nombres",
+  "!s cuenta la vez que te pusiste celos{A:o|a} sin motivo y la liaste", "!f cuenta el lugar más raro donde te has liado con alguien de fiesta", "!f cuenta con quién te liaste borrach{A:o|a} y no deberías",
+  "!f cuenta cómo acabaste en casa de un desconocido", "!f cuenta la vez que te despertaste sin saber con quién estabas"
+);
+
+GS.verdades.suave.push(
+  "!s {A}, ¿te ponen los pies? Sin mentir.", "!s {A}, ¿has pensado alguna vez en pagar por sexo?", "!s {A}, ¿cuál es tu fetiche más raro?",
+  "!s {A}, ¿con cuántas personas te has acostado? Número exacto o bebe {S2}.", "!s {A}, ¿has fingido alguna vez un orgasmo? ¿Con quién?", "!s {A}, ¿cuál ha sido el peor polvo de tu vida?",
+  "!s {A}, ¿has mandado nudes? ¿A cuánta gente?", "!s {A}, ¿tienes ahora mismo alguna foto o vídeo guarro en el móvil?", "!s {A}, ¿has follado en un sitio público? ¿Dónde?",
+  "!s {A}, ¿te has liado alguna vez con alguien de tu mismo sexo? ¿Qué tal?", "!s {A}, ¿cuándo fue la última vez que viste porno?", "!s {A}, ¿qué es lo más guarro que has buscado en internet?",
+  "!s {A}, ¿con quién de esta mesa te acostarías si nadie se enterara?", "!s {A}, ¿con quién de esta mesa no te acostarías ni por un millón?", "!s {A}, ¿cuál es la cosa más guarra que te han pedido en la cama?",
+  "!s {A}, ¿te han pillado alguna vez follando? ¿Quién?", "!s {A}, ¿has follado en casa de tus padres con ellos dentro?", "!s {A}, ¿cuánto tiempo llevas sin follar? Exacto.",
+  "!s {A}, ¿qué prefieres: mandar o que te manden en la cama?", "!s {A}, ¿has estado con alguien solo por su dinero o por lo que te daba?", "!s {A}, ¿alguna vez has dejado a alguien a medias en la cama?",
+  "!s {A}, ¿qué parte del cuerpo de alguien de esta mesa te gusta más?", "!s {A}, ¿has tenido sueños guarros con alguien que no deberías?", "!s {A}, ¿qué fantasía no le has contado nunca a nadie?",
+  "!s {A}, ¿quién de aquí te cae peor? Nombre o bebe {S2}.", "!s {A}, ¿a quién de esta mesa has criticado esta semana y qué dijiste?", "!s {A}, ¿qué piensas de verdad de la pareja de {B}? Sin suavizar.",
+  "!s {A}, ¿qué secreto de {B} sabes que {B} no sabe que sabes?", "!s {A}, si tuvieras que echar a alguien de este grupo, ¿a quién?", "!s {A}, ¿quién de aquí es el más falso o la más falsa? Mírale a los ojos al decirlo.",
+  "!s {A}, ¿con quién de esta mesa te has liado o casi?", "!s {A}, ¿has tenido celos de alguien de aquí? ¿De quién y por qué?", "!s {A}, ¿qué es lo que más te molesta de {B}? Sin cortarte.",
+  "!s {A}, ¿le has mentido a alguien de esta mesa sobre algo gordo? ¿Qué?", "!s {A}, puntúa del 1 al 10 lo bueno o buena que está cada uno de la mesa.", "!s {A}, ¿quién de aquí está más bueno o más buena? Di el nombre.",
+  "!s {A}, ¿cuál es la mentira más gorda que le has contado a una pareja?", "!s {A}, ¿has robado algo alguna vez? ¿Qué?", "!s {A}, ¿qué es lo más turbio que has hecho para saber algo de un ex?",
+  "!s {A}, ¿qué es lo más bajo que has hecho por dinero?", "!s {A}, ¿qué es lo que más vergüenza te da de tu cuerpo?", "!s {A}, ¿has stalkeado a alguien de esta mesa? ¿Qué buscabas?",
+  "!s {A}, lee en alto el mensaje más guarro que tengas en el móvil o bebe {S2}.", "!s {A}, ¿qué es lo que nunca le contarías a tu pareja?", "!s {A}, ¿de quién de aquí te has pillado alguna vez?",
+  "!s {A}, ¿alguna vez te has liado con el ex de alguien de esta mesa?", "!s {A}, ¿quién de aquí crees que folla peor? Razona.", "!s {A}, ¿has pensado en dejar a tu pareja por otra persona?",
+  "!f {A}, ¿con quién te liaste borrach{A:o|a} y te arrepientes?", "!f {A}, ¿te has despertado al lado de alguien sin saber quién era?", "!f {A}, ¿te has liado con dos personas la misma noche?",
+  "!f {A}, ¿has follado en el baño de una discoteca?", "!f {A}, ¿qué es lo más guarro que has hecho borrach{A:o|a}?", "!f {A}, ¿a quién le has escrito borrach{A:o|a} algo que no debías? ¿Qué le pusiste?"
+);
+
+GS.retos.suave.push(
+  "!s {A}, deja que {B} escriba un mensaje a quien quiera de tus contactos y lo mande. O bebe {S2}.", "!s {A}, enseña tus últimas 5 fotos de la galería sin elegir. O bebe {S2}.",
+  "!s {A}, lee en alto los últimos 3 mensajes con tu ex. O bebe {S2}.", "!s {A}, llama a tu ex y dile que te has acordado de él o de ella. O bebe {S2}.",
+  "!s {A}, deja que la mesa suba una historia a tu Instagram con el texto que quieran (mañana la borras). O bebe {S2}.", "!s {A}, enseña tu historial de búsqueda de las últimas 24 horas. O bebe {S2}.",
+  "!s {A}, dale tu móvil desbloqueado a {B} un minuto. O bebe {S2}.", "!s {A}, escribe «estoy pensando en ti» a la última persona con la que ligaste. O bebe {S2}.",
+  "!s {A}, imita tu cara de orgasmo. O bebe {S2}.", "!s {A}, enseña tu última conversación con un ligue. O bebe {S2}.",
+  "!s {A}, di en alto a quién de la mesa besarías, con quién te acostarías y con quién no te liarías nunca. O bebe {S2}.", "!s {A}, cambia tu foto de perfil por la que elija la mesa durante 24 horas. O bebe {S2}.",
+  "!s {A}, deja que {B} mire tus chats archivados 30 segundos. O bebe {S2}.", "!s {A}, cuenta con detalle tu último polvo. O bebe {S2}.",
+  "!s {A}, haz una confesión que nadie de aquí sepa. Si a la mesa no le parece fuerte, bebe {S2}.", "!s {A}, deja que {B} te haga la pregunta que quiera. Contestas o bebes {S2}.",
+  "!s {A}, ponte de rodillas y declárate a {B} mirándole a los ojos 20 segundos.", "!s {A}, gime durante 10 segundos de la forma más creíble posible. O bebe {S2}.",
+  "!s {A}, enseña la foto más comprometida que puedas enseñar. O bebe {S2}.", "!s {A}, manda a tu crush un audio de 5 segundos diciendo su nombre. O bebe {S2}.",
+  "!s {A}, deja que {B} lea tu último audio enviado en alto (o ponlo). O bebe {S2}.", "!s {A}, di quién de la mesa crees que folla mejor y por qué. O bebe {S2}.",
+  "!s {A}, cuenta el último cotilleo gordo que te han contado, con nombres. O bebe {S2}.", "!s {A}, deja que la mesa vote si tu último ligue era guapo o feo enseñando su foto. O bebe {S2}.",
+  "!f {A}, perrea a {B} 15 segundos (sin tocar). O bebe {S2}.", "!f {A}, bébete de un trago lo que quede en tu vaso o confiesa algo gordo.",
+  "!f {A}, haz un striptease de una prenda (calcetines y chaquetas no cuentan). O bebe {S2}.", "!f {A}, sal a la calle o al balcón y grita el nombre de tu ex. O bebe {S2}.",
+  "!f {A}, {B} te prepara un chupito con lo que haya en la mesa. Para dentro o bebe {S2}.", "!f {A}, deja que {B} te elija el mote más vergonzoso de la noche. Te llamamos así hasta el final."
+);
+
+GS.yoNunca.push(
+  "!s Yo nunca me he puesto con unos pies.", "!s Yo nunca he pensado en pagar por sexo.", "!s Yo nunca he follado en un coche.", "!s Yo nunca he follado en la playa.",
+  "!s Yo nunca me he acostado con alguien que acababa de conocer esa misma noche.", "!s Yo nunca me he acostado con dos personas distintas el mismo día.", "!s Yo nunca le he mandado una nude a quien no debía.",
+  "!s Yo nunca me he acostado con alguien que tenía pareja.", "!s Yo nunca me he grabado follando.", "!s Yo nunca he usado juguetes con alguien.",
+  "!s Yo nunca me he tocado en el trabajo.", "!s Yo nunca he follado con el ex de un amigo o una amiga.", "!s Yo nunca he fingido un orgasmo.",
+  "!s Yo nunca he tenido un gatillazo o he dejado a alguien a medias.", "!s Yo nunca me han pillado mis padres en plena faena.", "!s Yo nunca he buscado porno de algo que me daría vergüenza contar.",
+  "!s Yo nunca he pensado en alguien de esta mesa en la cama.", "!s Yo nunca me he liado con alguien diez años mayor que yo.", "!s Yo nunca he usado esposas o vendas en la cama.",
+  "!s Yo nunca he follado por despecho.", "!s Yo nunca he ligado con mi jefe, mi jefa o un profe.", "!s Yo nunca me he enamorado de alguien de esta mesa.",
+  "!s Yo nunca he hecho sexting en el trabajo.", "!s Yo nunca he tenido sexo telefónico o por videollamada.", "!s Yo nunca he mirado el móvil de mi pareja mientras dormía.",
+  "!s Yo nunca he criticado a alguien de esta mesa hoy.", "!s Yo nunca he mentido en algo de lo que he dicho esta noche.", "!s Yo nunca he tenido un rollo con alguien de quien un amigo estaba pillado.",
+  "!s Yo nunca he dicho «te quiero» sin sentirlo.", "!s Yo nunca he vuelto con un ex solo por follar."
+);
+
+GS.probable.push(
+  "!s haya pagado alguna vez por sexo", "!s tenga un fetiche que no se atreve a contar", "!s se haya acostado con más gente de la que dice", "!s haya fingido un orgasmo esta semana",
+  "!s haya mandado nudes a alguien de su agenda que no debía", "!s le pongan los pies", "!s haya follado en el baño de una discoteca", "!s tenga un vídeo guarro en el móvil",
+  "!s le haya puesto los cuernos a alguien de aquí", "!s se acueste con alguien esta noche", "!s acabe en un trío", "!s haya mentido a su pareja hoy"
+);
+
+
+/* La previa: fuera lo de colegio (moneda en la frente, rap, vueltas…) y dentro duelos y rondas con salseo */
+(function () {
+  var JUGOSO = /(liad|liarte|ex\b|ex |ligue|crush|mensaje|foto|galería|móvil|chat|beso|besa|sexo|foll|desnud|vergonz|cuernos|secreto|celos|mentir|mentira|perre|nudes|Tinder|app|pareja|prenda)/i;
+  for (var i = GS.previa.length - 1; i >= 0; i--) {
+    var t = GS.previa[i], v = (t.match(/^!(\w+)/) || [])[1] || '', k = (t.match(/#(\w+)/) || [])[1] || '';
+    var soloChill = v === 'c', flojo = (k === 'retos' || k === 'duelos' || k === 'mimica' || k === 'preguntas') && v.indexOf('s') < 0 && !JUGOSO.test(t);
+    if (soloChill || flojo) GS.previa.splice(i, 1);
+  }
+})();
+GS.previa.push(
+  "!s D| #duelos {A} contra {B}: quien tenga más ex, bebe {S2}. Contad en alto.", "!s D| #duelos {A} contra {B}: quien lleve más tiempo sin follar, bebe {S2}. Sin mentir.",
+  "!s D| #duelos {A} contra {B}: enseñad a la vez vuestra última foto de la galería. La mesa vota la peor; esa persona bebe {S}.", "!s D| #duelos {A} contra {B}: quien se haya liado con más gente este año, bebe {S}.",
+  "!s D| #duelos {A} contra {B}: decid a la vez quién de la mesa os gusta más. Si coincidís, bebéis los dos {S2}.", "!s D| #duelos {A} contra {B}: quien tenga más chats archivados, bebe {S}.",
+  "!s D| #duelos {A} contra {B}: el que tenga la última búsqueda más vergonzosa, bebe {S2}. Enseñadla.", "!s D| #duelos {A} contra {B}: quien haya mentido más esta semana, bebe {S}. La mesa decide.",
+  "!f D| #duelos {A} contra {B}: os miráis a 10 centímetros sin reír. Quien se ría, bebe {S}.", "!f D| #duelos {A} contra {B}: a la vez, vaso al centro y de un trago. El último en acabar, bebe {S} más.",
+  "!s T| #todos Todos los que hayan mandado nudes alguna vez, beben {S}.", "!s T| #todos Todos los que se hayan liado con alguien de esta mesa, beben {S2}. Y se dice con quién.",
+  "!s T| #todos Todos los que tengan una app de ligar instalada, beben {S}.", "!s T| #todos Todos los que hayan puesto los cuernos, beben {S2}. Sin preguntas… de momento.",
+  "!s T| #todos Todos los que hayan follado este mes, beben {S}.", "!s T| #todos Todos los que hayan pensado hoy en alguien que no es su pareja, beben {S}.",
+  "!s T| #todos Todos los que hayan stalkeado a un ex esta semana, beben {S}.", "!s T| #todos Todos los que tengan un secreto que nadie de aquí sabe, beben {S}.",
+  "!s T| #todos Todos señalan a la vez a quien más folla. El más señalado reparte {S2}.", "!s T| #todos Todos señalan a la vez a quien más miente. El más señalado bebe {S2}.",
+  "!s T| #todos Todos señalan a la vez a quien peor elige pareja. El más señalado bebe {S2}.", "!s T| #todos Todos señalan a la vez a quien es más probable que acabe liándose esta noche. Bebe {S}.",
+  "!s #ranking Ordenaos de quién ha estado con más gente a quien menos. El primero bebe {S2}.", "!s #ranking Ordenaos de quién lleva más tiempo sin follar a quien menos. El primero bebe {S2}.",
+  "!s #ranking Ordenaos de quién tiene más secretos a quien menos. El primero cuenta uno o bebe {S2}.", "!s #ranking Ordenaos de quién es más celoso a quien menos. El primero bebe {S}.",
+  "!s #preguntas {A}, ¿con quién de aquí te liarías esta noche? Di nombre o bebe {S2}.", "!s #preguntas {A}, ¿qué es lo más fuerte que sabes de alguien de esta mesa? Sin nombre… o con, si te atreves.",
+  "!s #preguntas {A}, ¿quién de esta mesa crees que tiene más fotos guarras en el móvil? Esa persona bebe {S}.", "!s #preguntas {A}, ¿has soñado con alguien de esta mesa? ¿Qué pasaba?",
+  "!s #retos {A}, deja que {B} elija una foto tuya de la galería y la enseñe. O bebe {S2}.", "!s #retos {A}, lee en alto el último mensaje que mandaste a un ligue. O bebe {S2}."
+);

@@ -18,21 +18,21 @@
 
   /* ───────── fichas: 15 diseños, no se repiten ───────── */
   var TOKENS = {
-    peon: { n: 'Peón', d: '<circle cx="12" cy="6.8" r="3.3"/><path d="M8.6 12.4c0-1.5 1.5-2.6 3.4-2.6s3.4 1.1 3.4 2.6h-1.5l1.3 5.4H8.8l1.3-5.4Z"/><rect x="6.5" y="17.6" width="11" height="2.9" rx="1.45"/>' },
-    oca: { n: 'Oca', d: '<path transform="scale(.5)" d="M14 41C6 41 3.5 33 9.5 28.5 14.5 25 21 27 25.5 26 27.5 22 25.5 17 26.5 12.5 27.5 8 33.5 7.5 35.5 11.5 36 16 33.5 20 34 27.5 38.5 31 38.5 41 30 41Z"/><path transform="scale(.5)" d="M35 11 43 13.2 35 15.4Z" fill="#ffc93c"/><circle cx="15.8" cy="5.9" r=".9" fill="var(--pc)"/>' },
+    peon: { n: 'Peón', d: '<circle cx="12" cy="6.4" r="3.5"/><path d="M8.4 11.8c0-1.4 1.6-2.4 3.6-2.4s3.6 1 3.6 2.4H14l1.3 5.8H8.7L10 11.8Z"/><path d="M6.2 18.2c0-.6.5-1 1-1h9.6c.6 0 1 .4 1 1v1.6c0 .7-.5 1.2-1.2 1.2H7.4c-.7 0-1.2-.5-1.2-1.2Z"/>' },
+    oca: { n: 'Oca', d: '<path d="M3.5 15c0-2.8 2.3-4.6 5.2-4.6h3.6c1 0 1.6-.8 1.4-1.8l-.7-3.2C12.7 3.5 14.1 2 15.9 2c1.7 0 3 1.3 3 3 0 1.2-.5 2.1-1.2 3.3-.7 1.2-.6 2.6.2 3.7.9 1.3 1.6 2.5 1.6 4.1 0 3.6-3.2 5.9-7.6 5.9H9.2C5.8 22 3.5 19.2 3.5 15Z"/><path d="M18.4 4.1l4.1 1.2-4.1 1.4Z" fill="#ffb020"/><circle cx="16.3" cy="4.6" r=".9" fill="var(--pc)"/><path d="M7.2 15.4c2.1-1.8 5.4-2 8-.5-1.6 2.3-5.3 3-8 .5Z" fill="var(--pc)" opacity=".22"/>' },
     chupito: { n: 'Chupito', d: '<path d="M6 3.5h12l-1.8 17H7.8Z"/><path d="M7.2 10h9.6l-1.1 9.6H8.3Z" fill="var(--pc)" opacity=".45"/>' },
-    corona: { n: 'Corona', d: '<path d="M3.5 8.5l4.3 3.4L12 5l4.2 6.9 4.3-3.4-1.6 9.6H5.1Z"/><rect x="5" y="18.6" width="14" height="2.2" rx="1.1"/>' },
+    corona: { n: 'Corona', d: '<path d="M3 8.6l4.6 3.7L12 5.3l4.4 7 4.6-3.7-1.7 9.8H4.7Z"/><circle cx="3" cy="7.6" r="1.5"/><circle cx="12" cy="4" r="1.6"/><circle cx="21" cy="7.6" r="1.5"/><rect x="4.6" y="18.6" width="14.8" height="2.6" rx="1.3"/><circle cx="12" cy="14.8" r="1.4" fill="var(--pc)"/><circle cx="7.8" cy="15.4" r=".9" fill="var(--pc)"/><circle cx="16.2" cy="15.4" r=".9" fill="var(--pc)"/>' },
     corazon: { n: 'Corazón', d: '<path d="M12 20.5S3.5 15.6 3.5 9.6A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8.5 2.6c0 6-8.5 10.9-8.5 10.9Z"/>' },
     estrella: { n: 'Estrella', d: '<path d="M12 2.8l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.7l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8Z"/>' },
     rayo: { n: 'Rayo', d: '<path d="M13.5 2 5 13.6h5.6L9.4 22 19 9.8h-5.7Z"/>' },
     calavera: { n: 'Calavera', d: '<path d="M12 3C7.3 3 4.5 6.3 4.5 10.2c0 2.4 1.1 4.2 2.7 5.2V20h9.6v-4.6c1.6-1 2.7-2.8 2.7-5.2C19.5 6.3 16.7 3 12 3Z"/><circle cx="9" cy="10.6" r="2" fill="var(--pc)"/><circle cx="15" cy="10.6" r="2" fill="var(--pc)"/><path d="M12 13.4l-1.2 2h2.4Z" fill="var(--pc)"/><path d="M10.4 17.5v2.4M13.6 17.5v2.4" stroke="var(--pc)" stroke-width="1.2"/>' },
     diamante: { n: 'Diamante', d: '<path d="M7 4h10l4 5-9 11.5L3 9Z"/><path d="M3 9h18M9.5 4 8 9l4 11.5L16 9l-1.5-5" fill="none" stroke="var(--pc)" stroke-width="1.1" opacity=".55"/>' },
     dado: { n: 'Dado', d: '<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="8.5" cy="8.5" r="1.6" fill="var(--pc)"/><circle cx="12" cy="12" r="1.6" fill="var(--pc)"/><circle cx="15.5" cy="15.5" r="1.6" fill="var(--pc)"/>' },
-    luna: { n: 'Luna', d: '<path d="M15.5 3.2A9 9 0 1 0 20.8 16 7.6 7.6 0 0 1 15.5 3.2Z"/>' },
-    cereza: { n: 'Cerezas', d: '<circle cx="8" cy="16" r="3.8"/><circle cx="16.6" cy="17" r="3.4"/><path d="M8 12.3C9 8 12 5 17 3.5M16.6 13.7c-.6-3.2-1.4-6.5.4-10.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/>' },
-    fuego: { n: 'Fuego', d: '<path d="M12 21.5c-4.2 0-7-2.8-7-6.6 0-3.6 2.4-5.3 3.5-8.4 1 1.7 1.4 2.8 2.5 3.1 0-2.8 1.7-5.2 3.8-7.1 0 3.2 4.2 5.9 4.2 11.5 0 4.6-2.8 7.5-7 7.5Z"/>' },
-    cohete: { n: 'Cohete', d: '<path d="M12 2.5c3.4 2.3 5 6 5 10.3l2.6 2.9-1 4-3.7-1.9H9.1l-3.7 1.9-1-4L7 12.8c0-4.3 1.6-8 5-10.3Z"/><circle cx="12" cy="10" r="2" fill="var(--pc)"/>' },
-    trebol: { n: 'Trébol', d: '<circle cx="12" cy="7.6" r="3.7"/><circle cx="7.5" cy="12.8" r="3.7"/><circle cx="16.5" cy="12.8" r="3.7"/><path d="M12 12.5v8.5" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' }
+    luna: { n: 'Luna', d: '<path d="M15.5 3.2A9 9 0 1 0 20.8 16 7.6 7.6 0 0 1 15.5 3.2Z"/><circle cx="8.6" cy="9.4" r="1.4" fill="var(--pc)" opacity=".25"/><circle cx="10.4" cy="16" r="2" fill="var(--pc)" opacity=".25"/><circle cx="6.4" cy="14" r=".9" fill="var(--pc)" opacity=".25"/>' },
+    cereza: { n: 'Cerezas', d: '<circle cx="8" cy="16.2" r="3.9"/><circle cx="16.6" cy="17" r="3.5"/><path d="M8 12.3C9 8 12 5 17 3.5M16.6 13.7c-.6-3.2-1.4-6.5.4-10.2" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><path d="M17 3.6c2.4-1.3 4.6-.8 5.6.8-2.4 1.3-4.6.9-5.6-.8Z" fill="#3fbf5f"/><circle cx="6.6" cy="14.8" r="1" fill="var(--pc)" opacity=".3"/>' },
+    fuego: { n: 'Fuego', d: '<path d="M12 21.5c-4.2 0-7-2.8-7-6.6 0-3.6 2.4-5.3 3.5-8.4 1 1.7 1.4 2.8 2.5 3.1 0-2.8 1.7-5.2 3.8-7.1 0 3.2 4.2 5.9 4.2 11.5 0 4.6-2.8 7.5-7 7.5Z"/><path d="M12 20.4c-2 0-3.3-1.4-3.3-3.2 0-1.8 1.2-2.6 1.8-4.1.5.9.8 1.4 1.3 1.5.1-1.4.9-2.6 1.9-3.5 0 1.6 1.7 2.9 1.7 5.6 0 2.3-1.4 3.7-3.4 3.7Z" fill="var(--pc)" opacity=".3"/>' },
+    cohete: { n: 'Cohete', d: '<path d="M12 1.8c3.2 2.4 4.8 6 4.8 10.4V17H7.2v-4.8C7.2 7.8 8.8 4.2 12 1.8Z"/><path d="M7.2 11.8 3.8 15.6v3.6l3.4-2ZM16.8 11.8l3.4 3.8v3.6l-3.4-2Z"/><circle cx="12" cy="9.4" r="2.2" fill="var(--pc)"/><path d="M9.4 17.6h5.2l-1.1 3-1.5 1.8-1.5-1.8Z" fill="#ffb020"/>' },
+    trebol: { n: 'Trébol', d: '<circle cx="12" cy="7" r="4"/><circle cx="7" cy="12.6" r="4"/><circle cx="17" cy="12.6" r="4"/><path d="M11 11.5h2l1.8 9.5H9.2Z"/>' }
   };
   var TOKEN_IDS = Object.keys(TOKENS);
   var COLORS = ['#ff2e63', '#3d7bff', '#ffb020', '#14c8a8', '#8b5cf6', '#ff7a2f', '#ec4899', '#22c55e', '#06b6d4', '#e11d48', '#a855f7', '#64748b'];
@@ -140,7 +140,8 @@
     var i = S.players.indexOf(p);
     if (i >= 0) S.players.splice(i, 1);
   }
-  function glyph(p) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">' + t.d + '</svg>'; }
+  var GW = '<defs><linearGradient id="tkw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#ece6f4"/></linearGradient></defs>';
+  function glyph(p) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg viewBox="0 0 24 24" fill="url(#tkw)" aria-hidden="true">' + GW + t.d + '</svg>'; }
   function avatar(p, cls) { return '<span class="av' + (cls ? ' ' + cls : '') + '" style="--pc:' + p.color + '">' + glyph(p) + '</span>'; }
   function pill(p) { return '<span class="nm" style="--pc:' + p.color + '"><span class="nt">' + glyph(p) + '</span>' + esc(p.name) + '</span>'; }
   function glyphSVG(p, color) { var t = TOKENS[p.token] || TOKENS.peon; return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#fff" style="--pc:' + (color || p.color) + '">' + t.d.replace(/var\(--pc\)/g, color || p.color) + '</svg>'; }
